@@ -1,0 +1,11 @@
+{
+    "effect.elementcombat.blaze": "烈焰",
+    "effect.elementcombat.frozen": "冰封",
+    "effect.elementcombat.shocked": "感电",
+    "effect.elementcombat.fire_attack": "火龙的祝福",
+    "effect.elementcombat.ice_attack": "冰龙的恩惠",
+    "effect.elementcombat.lightning_attack": "电龙的庇护",
+    "effect.elementcombat.melt": "融化",
+    "effect.elementcombat.superconduct": "超导",
+    "effect.elementcombat.overload": "超载"
+}

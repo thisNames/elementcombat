@@ -1,0 +1,11 @@
+{
+    "effect.elementcombat.blaze": "Blaze",
+    "effect.elementcombat.frozen": "Frozen",
+    "effect.elementcombat.shocked": "Shocked",
+    "effect.elementcombat.fire_attack": "Fire Dragon's Might",
+    "effect.elementcombat.ice_attack": "Ice Dragon's Might",
+    "effect.elementcombat.lightning_attack": "Lightning Dragon's Might",
+    "effect.elementcombat.melt": "Melt",
+    "effect.elementcombat.superconduct": "Superconduct",
+    "effect.elementcombat.overload": "Overload"
+}

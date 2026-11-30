@@ -1,0 +1,18 @@
+{
+    "lightning_strike": {
+        "category": "neutral",
+        "sounds": [
+            "elementcombat:lightning_strike_0",
+            "elementcombat:lightning_strike_1",
+            "elementcombat:lightning_strike_2",
+            "elementcombat:lightning_strike_3",
+            "elementcombat:lightning_strike_4"
+        ]
+    },
+    "superconduct": {
+        "category": "neutral",
+        "sounds": [
+            "elementcombat:superconduct_0"
+        ]
+    }
+}
