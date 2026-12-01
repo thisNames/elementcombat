@@ -1,0 +1,62 @@
+package com.animator70.elementcombat.element.lightning.network;
+
+import com.animator70.elementcombat.element.lightning.client.ClientLightningRenderer;
+
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 闪电链粒子包：在客户端播放闪电链粒子效果。
+ * 直接携带各连接点的坐标（而非实体 ID），避免实体被转换/移除后按 ID 找不到、闪电视觉丢失。
+ */
+public class ChainLightningPacket {
+    private final List<Vec3> positions;
+
+    public ChainLightningPacket(List<Vec3> positions) {
+        this.positions = positions;
+    }
+
+    public ChainLightningPacket(FriendlyByteBuf buf) {
+        int count = buf.readInt();
+        this.positions = new ArrayList<>(count);
+
+        for (int i = 0; i < count; i++) {
+            this.positions.add(new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()));
+        }
+    }
+
+    public void encode(FriendlyByteBuf buf) {
+        buf.writeInt(this.positions.size());
+
+        for (Vec3 pos : this.positions) {
+            buf.writeDouble(pos.x);
+            buf.writeDouble(pos.y);
+            buf.writeDouble(pos.z);
+        }
+    }
+
+    /**
+     * 处理包：在客户端播放闪电链粒子效果
+     */
+    @SuppressWarnings("deprecation")
+    public void handle(Supplier<NetworkEvent.Context> contextSupplier) {
+        NetworkEvent.Context context = contextSupplier.get();
+
+        context.enqueueWork(() -> {
+            DistExecutor.runWhenOn(Dist.CLIENT, () -> {
+                return () -> {
+                    ClientLightningRenderer.spawn(this.positions);
+                };
+            });
+        });
+
+        context.setPacketHandled(true);
+    }
+}

@@ -2,6 +2,9 @@ package com.animator70.elementcombat.network;
 
 import com.animator70.elementcombat.ElementCombat;
 import com.animator70.elementcombat.config.ElementCombatConfig;
+import com.animator70.elementcombat.config.network.ConfigSyncPacket;
+import com.animator70.elementcombat.element.ice.network.SetFrozenPacket;
+import com.animator70.elementcombat.element.lightning.network.ChainLightningPacket;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;

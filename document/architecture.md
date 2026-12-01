@@ -1,0 +1,224 @@
+# Element Combat 架构说明
+
+> 本文档记录本模组从「技术分层（NA）」重构为「业务领域（AN）」后的最终架构，以及后续扩展（新增元素、新增触发方式）的方法。
+
+---
+
+## 一、架构理念：NA → AN
+
+原项目采用**技术分层（NA）**结构：根目录下按技术类型分目录（`network/`、`client/`、`api/`、`effect/`、`event/`…），每个技术目录里堆积多个业务模块。这种结构适合快速实现，但模块散落在不同技术目录里，扩展与维护不便。
+
+重构目标为**业务领域（AN）**结构：每个业务领域独立成目录，领域内包含该领域所需的全部技术子目录（`client/`、`effect/`、`network/`…），实现**高内聚**。核心原则：
+
+1. **各元素目录模块独立**：每个元素只存放自己依赖的功能，对外只暴露一个入口。
+2. **外部统一收敛**：外部通过契约 + 注册表访问各模块，不直接耦合具体实现。
+3. **公共工具方法提取**：跨模块复用的工具收敛到 `api` 层。
+
+---
+
+## 二、最终目录结构（架构图）
+
+```
+src/main/java/com/animator70/elementcombat/
+│
+├─ ElementCombat.java                     组装层（唯一知道所有模块的地方）
+│
+├─ network/                               网络基础设施（全局单例）
+│  └─ ModNetwork.java                     通道注册 + 发送原语
+│
+├─ api/                                   公共层（无反向依赖）
+│  ├─ element/
+│  │  ├─ IElement.java                    元素契约（唯一对外接口）
+│  │  ├─ ElementType.java                 元素类型枚举（FIRE / ICE / LIGHTNING）
+│  │  └─ ElementRegistry.java             元素注册表（外部统一收敛点）
+│  └─ combat/
+│     ├─ AttackMultipliers.java           等级倍率换算（每级 +25%）
+│     ├─ KnockbackHelper.java             击退工具
+│     └─ EntityTransformHelper.java       实体转换（苦力怕→闪电苦力怕等）
+│
+├─ config/                                配置领域
+│  ├─ ElementCombatConfig.java            通用（COMMON）配置
+│  └─ network/
+│     ├─ ConfigSyncHandler.java           玩家登录时同步配置
+│     └─ ConfigSyncPacket.java            配置同步包（服务端 → 客户端）
+│
+├─ reaction/                              元素反应领域（跨元素共享）
+│  ├─ ReactionEngine.java                 反应引擎（判定 + 伤害计算，通过契约查询元素状态）
+│  ├─ ReactionInit.java                   注册 3 个反应标记 + 超导音效
+│  └─ effect/
+│     ├─ MeltEffect.java                  融化标记（冰 + 火）
+│     ├─ SuperconductEffect.java          超导标记（冰 + 电）
+│     └─ OverloadEffect.java              超载标记（火 + 电）
+│
+├─ element/                               元素领域（各元素高内聚）
+│  ├─ fire/
+│  │  ├─ FireElement.java                 implements IElement（对外唯一入口）
+│  │  ├─ FireInit.java                    注册 fire_attack + blaze
+│  │  └─ effect/
+│  │     ├─ FireAttackEffect.java         火攻击 buff
+│  │     └─ BlazeEffect.java              烈焰状态（点燃语义标记）
+│  │
+│  ├─ ice/
+│  │  ├─ IceElement.java                  implements IElement（对外唯一入口）
+│  │  ├─ IceInit.java                     注册 ice_attack + frozen
+│  │  ├─ effect/
+│  │  │  ├─ IceAttackEffect.java          冰攻击 buff
+│  │  │  └─ FrozenEffect.java             冰封状态（语义标记）
+│  │  ├─ capability/FrozenCapability.java 冰冻状态 Capability
+│  │  ├─ event/FrozenEvents.java          冰封效果生命周期同步
+│  │  ├─ network/SetFrozenPacket.java     冰冻状态同步包
+│  │  └─ client/FrozenRenderHandler.java  冰块渲染（纯视觉）
+│  │
+│  └─ lightning/
+│     ├─ LightningElement.java            implements IElement（含闪电链冷却）
+│     ├─ LightningInit.java               注册 lightning_attack + shocked + 雷声音效
+│     ├─ effect/
+│     │  ├─ LightningAttackEffect.java     电攻击 buff
+│     │  └─ ShockedEffect.java             感电状态（每 tick 定身）
+│     ├─ chain/ChainLightningHelper.java  闪电链逻辑（AOE + 逐级递减）
+│     ├─ event/LightningCooldownEvents.java 冷却记录清理
+│     ├─ network/ChainLightningPacket.java  闪电链同步包
+│     └─ client/
+│        ├─ LightningChainParticle.java   闪电链粒子
+│        └─ ClientLightningRenderer.java  粒子绘制代理
+│
+└─ trigger/                               触发领域（决定「什么条件下触发元素」）
+   ├─ ITrigger.java                       触发器契约
+   ├─ TriggerRegistry.java                触发器注册表
+   ├─ TriggerDispatcher.java              攻击事件（LivingHurtEvent）分发
+   ├─ effect/EffectTrigger.java           持有效果触发（当前唯一实现）
+   └─ item/ItemTrigger.java               手持物品触发（预留空实现）
+```
+
+---
+
+## 三、依赖方向（核心约束）
+
+依赖严格**单向、无环**：
+
+```
+┌───────────────────────────────────────────────────────────────┐
+│                    ElementCombat（组装层）                     │
+│    注册配置 / 触发各领域 Init / 注册元素 / 注册触发器 / 注册网络    │
+└───────────────────────────┬───────────────────────────────────┘
+                            │ 组装（唯一知道所有模块）
+        ┌───────────────────┼────────────────────┐
+        ▼                   ▼                    ▼
+   ┌─────────┐        ┌──────────┐  调用反应  ┌──────────┐
+   │ trigger │        │ element  ├──────────► │ reaction │
+   └────┬────┘        └────┬─────┘            └────┬─────┘
+        │                  │                       │
+        │ 通过 ElementRegistry │  实现 IElement 契约      │
+        └──────────►┌───────┴────────────────────┐│
+                    │   api（契约 + 公共工具）       │◄┘
+                    └───────────┬─────────────────┘
+                                │
+                         ┌──────┴──────┐
+                         │   config    │
+                         └─────────────┘
+```
+
+| 层 | 职责 | 依赖方向 |
+|---|---|---|
+| `config` | 全局配置 | 被所有层引用，不依赖任何业务层 |
+| `api` | 契约 + 公共工具 | 被 `element` / `trigger` / `reaction` 引用，**不反向依赖它们** |
+| `element` | 各元素实现 | 依赖 `api`、`config`、`reaction` |
+| `reaction` | 反应引擎 + 反应标记 | 依赖 `api`、`config`（通过契约查询元素状态） |
+| `trigger` | 触发方式 | 依赖 `api`（通过 `ElementRegistry` 访问元素） |
+| `ElementCombat` | 组装层 | 唯一知道所有模块的地方 |
+
+---
+
+## 四、关键设计决策
+
+### 1. 接口 + 注册表（依赖倒置原则）
+`api` 只定义契约 `IElement` + `ElementRegistry`；各元素实现 `IElement` 并注册进 `ElementRegistry`；`trigger` 通过 `ElementRegistry` 访问元素，**不直接 import 任何具体元素类**。这实现了「外部统一收敛」且「API 无反向依赖」。
+
+### 2. 元素状态归各元素 + 契约查询（避免循环依赖）
+`frozen` / `blaze` / `shocked` 三个「元素状态效果」是各元素攻击施加的效果（如 `ShockedEffect` 每 tick 定身），语义上归各元素领域。反应引擎需要读取这些状态时，通过 `IElement.statusEffect()` 契约 + `ElementRegistry` 查询，而非直接 import 具体元素类，从而避免「元素 → 反应 → 元素」的循环依赖。反应领域只保留纯反应标记（`melt` / `superconduct` / `overload`）。
+
+### 3. 注册模式（内聚 + Forge 注册时序）
+每个领域的 `XxxInit` 持有自己的 `DeferredRegister` 与 `RegistryObject`；主类构造时统一调用各 `Init.X.register(modEventBus)`。内聚的是「注册内容」，注册时机仍由主类统一触发（Forge 强制要求）。
+
+### 4. 客户端隔离
+各元素 `client/` 下的类通过 `@OnlyIn(Dist.CLIENT)` / `@EventBusSubscriber(Dist.CLIENT)` 隔离，服务端不会类加载到客户端类。
+
+### 5. 契约参数用 int 等级
+`IElement.onHit(attacker, target, int amplifier)` 传等级而非 `MobEffectInstance`，使契约与 `trigger` 不依赖具体 effect 实例。
+
+---
+
+## 五、如何新增一个元素
+
+以新增「风元素（wind）」为例：
+
+1. **创建元素目录** `element/wind/`：
+   ```
+   element/wind/
+   ├─ WindElement.java        implements IElement
+   ├─ WindInit.java           注册 wind_attack
+   └─ effect/WindAttackEffect.java
+   ```
+
+2. **在 `api/element/ElementType.java` 增加枚举值**：
+   ```java
+   public enum ElementType {
+       FIRE, ICE, LIGHTNING, WIND
+   }
+   ```
+
+3. **实现 `WindElement`**：
+   ```java
+   public class WindElement implements IElement {
+       @Override public ElementType type() { return ElementType.WIND; }
+       @Override public MobEffect attackEffect() { return WindInit.WIND_ATTACK.get(); }
+       @Override public MobEffect statusEffect() { return WindInit.WIND_STATUS.get(); }
+       @Override public float onHit(LivingEntity attacker, LivingEntity target, int amplifier) {
+           // 施加风元素效果，返回额外伤害
+           return 0.0F;
+       }
+   }
+   ```
+
+4. **在主类 `ElementCombat` 注册**：
+   ```java
+   WindInit.MOB_EFFECTS.register(modEventBus);
+   ElementRegistry.register(new WindElement());
+   ```
+
+5. **如需新元素状态/反应**：新元素状态效果归本元素目录（`element/wind/effect/` 注册，经 `statusEffect()` 暴露）；新反应判定在 `reaction` 领域的 `ReactionEngine` 中补充。
+
+完成后 `EffectTrigger` **零改动**即可自动支持新元素（因为它遍历 `ElementRegistry.all()`）。
+
+---
+
+## 六、如何新增一种触发方式
+
+以「手持物品触发」为例（已预留 `ItemTrigger`）：
+
+1. **在 `trigger/item/ItemTrigger.java` 实现 `dispatch`**：
+   ```java
+   public class ItemTrigger implements ITrigger {
+       @Override public float dispatch(LivingEntity attacker, LivingEntity target) {
+           // 检查攻击者手持物品，匹配则触发对应元素
+           return 0.0F;
+       }
+   }
+   ```
+
+2. **在主类注册**（已注册，若新增类型则新增一行）：
+   ```java
+   TriggerRegistry.register(new ItemTrigger());
+   ```
+
+`TriggerDispatcher` 会遍历所有触发器并累加伤害，无需改动。
+
+---
+
+## 七、重构行为一致性
+
+本次重构为纯架构搬移，**行为零变化**：
+
+- 元素遍历顺序 `fire → ice → lightning` 保持一致（`EnumMap` 按枚举声明顺序迭代）。
+- 所有 effect / 音效注册名保持不变，`lang/*.json` 与 `sounds.json` 无需改动。
+- 硬编码常量（如 `ELEMENT_MARKER_DURATION`）随类原样迁移，数值未变。

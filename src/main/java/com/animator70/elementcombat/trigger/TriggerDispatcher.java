@@ -1,0 +1,42 @@
+package com.animator70.elementcombat.trigger;
+
+import com.animator70.elementcombat.ElementCombat;
+
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/**
+ * 触发分发器：监听攻击事件，把所有触发器贡献的额外伤害累加后一次性结算。
+ * 遍历全部触发器（不命中即 return），支持多种触发方式同时生效。
+ */
+@Mod.EventBusSubscriber(modid = ElementCombat.MODID)
+public class TriggerDispatcher {
+
+    @SubscribeEvent
+    public static void onLivingHurt(LivingHurtEvent event) {
+        Entity sourceEntity = event.getSource().getEntity();
+
+        // 攻击者必须是活体实体
+        if (!(sourceEntity instanceof LivingEntity attacker)) {
+            return;
+        }
+        // 客户端不处理
+        if (attacker.level().isClientSide) {
+            return;
+        }
+
+        LivingEntity target = event.getEntity();
+
+        float extraDamage = 0.0F;
+
+        for (ITrigger trigger : TriggerRegistry.all()) {
+            extraDamage += trigger.dispatch(attacker, target);
+        }
+
+        event.setAmount(event.getAmount() + extraDamage);
+    }
+}
