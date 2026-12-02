@@ -139,14 +139,19 @@ src/main/java/com/animator70/elementcombat/
 ### 3. 触发内容归 trigger（element 不感知触发方式）
 触发效果（`fire_attack` / `ice_attack` / `lightning_attack`）只是「持有效果触发」方式的资格标记，属于 trigger 领域。元素（element）只暴露 `type()` + `statusEffect()` + `onHit()`，完全不感知「怎么被触发」。trigger 领域统一持有「触发内容 → 元素」映射（`EffectTrigger` 里 effect → ElementType；未来 `ItemTrigger` 里 item → ElementType）。新增触发方式时 element 零改动。
 
-### 4. 注册模式（内聚 + Forge 注册时序）
-每个领域的 `XxxInit` 持有自己的 `DeferredRegister` 与 `RegistryObject`；主类构造时统一调用各 `Init.X.register(modEventBus)`。内聚的是「注册内容」，注册时机仍由主类统一触发（Forge 强制要求）。
+### 4. 注册模式（模块自注册 + 常量解耦）
+每个领域的 `XxxInit` 持有自己的 `DeferredRegister` 与 `RegistryObject`，并暴露 `register(IEventBus)` 方法自行挂载；主类构造时按模块分组调用。`MODID` 提取到 `ElementCombatConstants`，各模块不再反向 import 主类。注册时机仍由主类统一触发（Forge 强制要求）。
 
 ### 5. 客户端隔离
 各元素 `client/` 下的类通过 `@OnlyIn(Dist.CLIENT)` / `@EventBusSubscriber(Dist.CLIENT)` 隔离，服务端不会类加载到客户端类。
 
 ### 6. 契约参数用 int 等级
 `IElement.onHit(attacker, target, int amplifier)` 传等级而非 `MobEffectInstance`，使契约与 `trigger` 不依赖具体 effect 实例。
+
+### 7. 反应引擎：硬编码（已知表）
+元素反应是编译期已知的固定规则（火+雷=超载等），当前在 `ReactionEngine` 按「每个元素一个 `applyXxxReactions` 方法」硬编码穷举，运行时 O(1)。本质是「已知表」：规则固定、可读性最强、零配置。
+
+> 未来扩展：若需「用户通过配置决定元素反应」，规则变为运行时才确定的「未知表」，则必须改为表驱动（规则对象 + 引擎遍历），并处理效果资源映射与客户端同步，成本高一个量级。仅在确有可配置需求时再做。
 
 ---
 
@@ -183,7 +188,7 @@ src/main/java/com/animator70/elementcombat/
 
 4. **在主类注册元素与其状态**：
    ```java
-   WindInit.MOB_EFFECTS.register(modEventBus);
+   WindInit.register(modEventBus);
    ElementRegistry.register(new WindElement());
    ```
 
