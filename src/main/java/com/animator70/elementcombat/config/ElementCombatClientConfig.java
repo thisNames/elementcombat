@@ -18,6 +18,7 @@ public class ElementCombatClientConfig {
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
+        // 雷元素（视觉）
         builder.push("element");
         builder.push("lightning");
 

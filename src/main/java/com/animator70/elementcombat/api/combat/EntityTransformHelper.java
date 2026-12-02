@@ -10,7 +10,7 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.Level;
 
 /**
- * 实体转换工具：默认魔法电只把苦力怕转闪电苦力怕；原版雷击电走 thunderHit（猪→僵尸猪灵等）。
+ * 实体转换工具：把苦力怕转闪电苦力怕；原版雷击电走 thunderHit（猪→僵尸猪灵等）。
  */
 public final class EntityTransformHelper {
 
@@ -18,7 +18,7 @@ public final class EntityTransformHelper {
     }
 
     /**
-     * 变体转换：根据配置选择魔法电转换或原版雷击转换。
+     * 变体转换：根据配置选择直接转换或原版雷击转换。
      */
     public static void applyConversion(Level level, LivingEntity entity) {
         if (ElementCombatConfig.LIGHTNING_USE_VANILLA.get()) {
@@ -31,7 +31,7 @@ public final class EntityTransformHelper {
     /**
      * 只有苦力怕受伤的世界达成！
      * 只把苦力怕转换成闪电苦力怕：通过 Access Transformer 直接设置 DATA_IS_POWERED 同步字段，
-     * 不走原版 thunderHit（魔法电模式无需雷击转换的其他变体，也不涉及点燃）。
+     * 不走原版 thunderHit（无需雷击转换的其他变体，也不涉及点燃）。
      */
     private static void applyMagicCreeperConversion(LivingEntity entity) {
         if (entity instanceof Creeper creeper && !creeper.isPowered()) {
