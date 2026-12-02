@@ -28,13 +28,11 @@ public class IceElement implements IElement {
     }
 
     @Override
-    public float onHit(LivingEntity attacker, LivingEntity target, int amplifier) {
-        double iceMultiplier = AttackMultipliers.of(
-                amplifier,
-                ElementCombatConfig.ICE_MAX_LEVEL.get());
+    public float onHit(LivingEntity attacker, LivingEntity target, int level) {
+        double iceMultiplier = AttackMultipliers.of(level);
 
-        // 冰封标记的等级镜像冰元素攻击的等级（缓慢/挖掘疲劳保持固定 III）
-        int frozenAmplifier = amplifier;
+        // 冰封标记等级 = 元素攻击等级（level 1 起 → amplifier 0 起）；缓慢/挖掘疲劳保持固定 III
+        int frozenAmplifier = level - 1;
         int duration = (int) Math.round(ElementCombatConfig.ICE_SLOW_DURATION.get() * iceMultiplier);
 
         // 冰克制火：直接灭火
@@ -50,7 +48,7 @@ public class IceElement implements IElement {
         target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, duration, ElementCombatConfig.ICE_SLOW_AMPLIFIER.get()));
 
         // 元素反应：检查目标已有元素标记并触发对应反应，返回反应伤害（不结算）
-        double reactionDamage = ReactionEngine.applyFrozenReactions(target, amplifier);
+        double reactionDamage = ReactionEngine.applyFrozenReactions(target, level);
 
         return (float) reactionDamage;
     }

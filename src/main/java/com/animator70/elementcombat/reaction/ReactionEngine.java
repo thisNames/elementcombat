@@ -37,21 +37,19 @@ public final class ReactionEngine {
     /**
      * 冰（frozen）被施加：检查目标已有的其他元素标记并触发对应反应，返回总反应伤害（不含结算）。
      */
-    public static double applyFrozenReactions(LivingEntity target, int iceAmplifier) {
-        int effectiveLevel = Math.min(iceAmplifier, ElementCombatConfig.ICE_MAX_LEVEL.get());
+    public static double applyFrozenReactions(LivingEntity target, int iceLevel) {
         double total = 0.0D;
 
         total += react(
                 target,
-                iceAmplifier,
+                iceLevel,
                 statusOf(ElementType.FIRE),
-                ReactionInit.MELT.get(), effectiveLevel);
+                ReactionInit.MELT.get());
         total += react(
                 target,
-                iceAmplifier,
+                iceLevel,
                 statusOf(ElementType.LIGHTNING),
-                ReactionInit.SUPERCONDUCT.get(),
-                effectiveLevel);
+                ReactionInit.SUPERCONDUCT.get());
 
         return total;
     }
@@ -59,23 +57,20 @@ public final class ReactionEngine {
     /**
      * 火（blaze）被施加：检查目标已有的其他元素标记并触发对应反应，返回总反应伤害（不含结算）。
      */
-    public static double applyBlazeReactions(LivingEntity target, int fireAmplifier) {
-        int effectiveLevel = Math.min(fireAmplifier, ElementCombatConfig.FIRE_MAX_LEVEL.get());
+    public static double applyBlazeReactions(LivingEntity target, int fireLevel) {
         double total = 0.0D;
 
         total += react(
                 target,
-                fireAmplifier,
+                fireLevel,
                 statusOf(ElementType.ICE),
-                ReactionInit.MELT.get(),
-                effectiveLevel);
+                ReactionInit.MELT.get());
 
         total += react(
                 target,
-                fireAmplifier,
+                fireLevel,
                 statusOf(ElementType.LIGHTNING),
-                ReactionInit.OVERLOAD.get(),
-                effectiveLevel);
+                ReactionInit.OVERLOAD.get());
 
         return total;
     }
@@ -83,22 +78,19 @@ public final class ReactionEngine {
     /**
      * 电（shocked）被施加：检查目标已有的其他元素标记并触发对应反应，返回总反应伤害（不含结算）。
      */
-    public static double applyShockedReactions(LivingEntity target, int lightningAmplifier) {
-        int effectiveLevel = Math.min(lightningAmplifier, ElementCombatConfig.LIGHTNING_MAX_LEVEL.get());
+    public static double applyShockedReactions(LivingEntity target, int lightningLevel) {
         double total = 0.0D;
 
         total += react(
                 target,
-                lightningAmplifier,
+                lightningLevel,
                 statusOf(ElementType.ICE),
-                ReactionInit.SUPERCONDUCT.get(),
-                effectiveLevel);
+                ReactionInit.SUPERCONDUCT.get());
         total += react(
                 target,
-                lightningAmplifier,
+                lightningLevel,
                 statusOf(ElementType.FIRE),
-                ReactionInit.OVERLOAD.get(),
-                effectiveLevel);
+                ReactionInit.OVERLOAD.get());
 
         return total;
     }
@@ -125,10 +117,9 @@ public final class ReactionEngine {
      */
     private static double react(
             LivingEntity target,
-            int appliedAmplifier,
+            int appliedLevel,
             MobEffect existingEffect,
-            MobEffect reactionMarker,
-            int effectiveLevel) {
+            MobEffect reactionMarker) {
         // 是否启用了元素反应
         if (!ElementCombatConfig.REACTION_ENABLED.get()) {
             return 0.0D;
@@ -151,13 +142,12 @@ public final class ReactionEngine {
         }
 
         // 等级 1 起：I 级 = 1，乘积最高 3×3=9 → 90%
-        int appliedLevel = appliedAmplifier + 1;
         int existingLevel = existing.getAmplifier() + 1;
         double percentage = appliedLevel * existingLevel * 0.1D;
 
         // 打反应标记（冷却随等级：等级越高冷却越长，与伤害成正比）
         int cooldown = (int) (ElementCombatConfig.REACTION_BASE_DURATION.get()
-                * (1.0D + effectiveLevel * ElementCombatConfig.REACTION_COOLDOWN_PER_LEVEL.get()));
+                * (1.0D + (appliedLevel - 1) * ElementCombatConfig.REACTION_COOLDOWN_PER_LEVEL.get()));
         target.addEffect(new MobEffectInstance(reactionMarker, cooldown, 0));
 
         // 反应特效（只有新反应才会走到这里，天然防抖）

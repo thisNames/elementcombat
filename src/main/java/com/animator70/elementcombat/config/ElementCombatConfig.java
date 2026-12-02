@@ -67,7 +67,7 @@ public class ElementCombatConfig {
                 .defineInRange("reactionBaseDuration", 40, 1, 1200);
 
         REACTION_COOLDOWN_PER_LEVEL = builder
-                .comment("反应冷却每级增量系数：冷却 = 基础 × (1 + 有效等级 × 此值)。")
+                .comment("反应冷却每级增量系数：冷却 = 基础 × (1 + (等级 - 1) × 此值)。")
                 .defineInRange("cooldownPerLevel", 0.5D, 0.0D, 10.0D);
 
         builder.pop();
@@ -79,11 +79,11 @@ public class ElementCombatConfig {
         builder.push("lightning");
 
         LIGHTNING_SEARCH_RANGE = builder
-                .comment("闪电链搜索半径上限（格）：等级 0 即为起始半径，每级 +rangePerLevel 格，不超过此值。")
+                .comment("闪电链搜索半径上限（格）：随等级每级 +rangePerLevel 格，不超过此值。")
                 .defineInRange("searchRange", 14, 1, 48);
 
         LIGHTNING_SEARCH_RANGE_BASE = builder
-                .comment("闪电链搜索半径起始值（等级 0 时的半径），每级 +rangePerLevel 格，封顶 searchRange。")
+                .comment("闪电链搜索半径起始值（格），随等级每级 +rangePerLevel 格，封顶 searchRange。")
                 .defineInRange("searchRangeBase", 8, 1, 48);
 
         LIGHTNING_RANGE_PER_LEVEL = builder
@@ -95,7 +95,7 @@ public class ElementCombatConfig {
                 .defineInRange("maxTargets", 9, 1, 32);
 
         LIGHTNING_MAX_TARGETS_BASE = builder
-                .comment("闪电链目标数量起始值（等级 0），每级 +targetsPerLevel，封顶 maxTargets。")
+                .comment("闪电链目标数量起始值，随等级每级 +targetsPerLevel，封顶 maxTargets。")
                 .defineInRange("maxTargetsBase", 6, 1, 32);
 
         LIGHTNING_TARGETS_PER_LEVEL = builder
@@ -172,7 +172,7 @@ public class ElementCombatConfig {
         builder.push("combat");
 
         COMBAT_LEVEL_MULTIPLIER = builder
-                .comment("元素攻击每级强度增量系数：强度 = 1 + 有效等级 × 此值。0.25 表示每级 +25%。")
+                .comment("元素攻击每级强度增量系数：强度 = 1 + (等级 - 1) × 此值。0.25 表示每级 +25%。")
                 .defineInRange("levelMultiplier", 0.25D, 0.0D, 10.0D);
 
         builder.pop();

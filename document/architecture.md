@@ -144,7 +144,7 @@ src/main/java/com/animator70/elementcombat/
 各元素 `client/` 下的类通过 `@OnlyIn(Dist.CLIENT)` / `@EventBusSubscriber(Dist.CLIENT)` 隔离，服务端不会类加载到客户端类。
 
 ### 6. 契约参数用 int 等级
-`IElement.onHit(attacker, target, int amplifier)` 传等级而非 `MobEffectInstance`，使契约与 `trigger` 不依赖具体 effect 实例。
+`IElement.onHit(attacker, target, int level)` 传等级（1 起，I 级 = 1）而非 `MobEffectInstance`，使契约与 `trigger` 不依赖具体 effect 实例。触发层负责 `amplifier + 1` 转换并封顶，元素层只认 1 起的 level。
 
 ### 7. 反应引擎：硬编码（已知表）
 元素反应是编译期已知的固定规则（火+电=超载等），当前在 `ReactionEngine` 按「每个元素一个 `applyXxxReactions` 方法」硬编码穷举，运行时 O(1)。本质是「已知表」：规则固定、可读性最强、零配置。
@@ -180,7 +180,7 @@ src/main/java/com/animator70/elementcombat/
    public class WindElement implements IElement {
        @Override public ElementType type() { return ElementType.WIND; }
        @Override public MobEffect statusEffect() { return WindInit.WIND_STATUS.get(); }
-       @Override public float onHit(LivingEntity attacker, LivingEntity target, int amplifier) {
+       @Override public float onHit(LivingEntity attacker, LivingEntity target, int level) {
            // 施加风元素效果，返回额外伤害
            return 0.0F;
        }
@@ -193,9 +193,10 @@ src/main/java/com/animator70/elementcombat/
    ElementRegistry.register(new WindElement());
    ```
 
-5. **如需触发该元素**：在 `trigger/effect/` 新增触发效果（如 `wind_attack`），并在 `EffectTrigger` 增加一行映射：
+5. **如需触发该元素**：在 `trigger/effect/` 新增触发效果（如 `wind_attack`），在 `ElementCombatConfig` 增加 `WIND_MAX_LEVEL`，并在 `EffectTrigger` 增加一行映射：
    ```java
-   total += tryTrigger(attacker, target, TriggerEffects.WIND_ATTACK, ElementType.WIND);
+   total += tryTrigger(attacker, target, TriggerEffects.WIND_ATTACK, ElementType.WIND,
+           ElementCombatConfig.WIND_MAX_LEVEL.get());
    ```
 
 6. **如需新元素状态/反应**：新元素状态效果归本元素目录注册；新反应判定在 `reaction` 领域 `ReactionEngine` 中补充。

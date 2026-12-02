@@ -12,13 +12,12 @@ public final class AttackMultipliers {
     }
 
     /**
-     * 根据攻击等级（amplifier）计算效果强度系数。
+     * 根据攻击等级计算效果强度系数。
      *
-     * @param amplifier 攻击等级的 amplifier（0 表示 I 级）
-     * @param maxLevel  攻击等级上限（来自配置），超出部分按上限计算
-     * @return 强度系数（1.0 起步，每级 +0.25）
+     * @param level 攻击等级（1 起，I 级 = 1），上限已由触发层封顶
+     * @return 强度系数（1.0 起步，每级 +配置倍率）
      */
-    public static double of(int amplifier, int maxLevel) {
-        return 1.0D + Math.min(amplifier, maxLevel) * ElementCombatConfig.COMBAT_LEVEL_MULTIPLIER.get();
+    public static double of(int level) {
+        return 1.0D + (level - 1) * ElementCombatConfig.COMBAT_LEVEL_MULTIPLIER.get();
     }
 }

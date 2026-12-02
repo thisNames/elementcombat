@@ -3,6 +3,7 @@ package com.animator70.elementcombat.trigger.effect;
 import com.animator70.elementcombat.api.element.ElementRegistry;
 import com.animator70.elementcombat.api.element.ElementType;
 import com.animator70.elementcombat.api.element.IElement;
+import com.animator70.elementcombat.config.ElementCombatConfig;
 import com.animator70.elementcombat.trigger.ITrigger;
 
 import net.minecraft.world.effect.MobEffect;
@@ -21,9 +22,12 @@ public class EffectTrigger implements ITrigger {
     public float dispatch(LivingEntity attacker, LivingEntity target) {
         float total = 0.0F;
 
-        total += tryTrigger(attacker, target, TriggerEffects.FIRE_ATTACK, ElementType.FIRE);
-        total += tryTrigger(attacker, target, TriggerEffects.ICE_ATTACK, ElementType.ICE);
-        total += tryTrigger(attacker, target, TriggerEffects.LIGHTNING_ATTACK, ElementType.LIGHTNING);
+        total += tryTrigger(attacker, target, TriggerEffects.FIRE_ATTACK, ElementType.FIRE,
+                ElementCombatConfig.FIRE_MAX_LEVEL.get());
+        total += tryTrigger(attacker, target, TriggerEffects.ICE_ATTACK, ElementType.ICE,
+                ElementCombatConfig.ICE_MAX_LEVEL.get());
+        total += tryTrigger(attacker, target, TriggerEffects.LIGHTNING_ATTACK, ElementType.LIGHTNING,
+                ElementCombatConfig.LIGHTNING_MAX_LEVEL.get());
 
         return total;
     }
@@ -32,7 +36,8 @@ public class EffectTrigger implements ITrigger {
             LivingEntity attacker,
             LivingEntity target,
             RegistryObject<MobEffect> effect,
-            ElementType type) {
+            ElementType type,
+            int maxLevel) {
         MobEffectInstance instance = attacker.getEffect(effect.get());
         if (instance == null) {
             return 0.0F;
@@ -43,6 +48,8 @@ public class EffectTrigger implements ITrigger {
             return 0.0F;
         }
 
-        return element.onHit(attacker, target, instance.getAmplifier());
+        // 触发层统一做 0→1 转换 + 封顶（[1, maxLevel]），元素层只认 level
+        int level = Math.max(1, Math.min(instance.getAmplifier() + 1, maxLevel));
+        return element.onHit(attacker, target, level);
     }
 }

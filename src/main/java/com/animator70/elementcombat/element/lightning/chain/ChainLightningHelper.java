@@ -41,30 +41,28 @@ public class ChainLightningHelper {
      * @param level     当前世界
      * @param target    被击中的目标（闪电链的中心）
      * @param attacker  攻击者（拥有雷元素效果的实体）
-     * @param amplifier 雷元素的攻击等级，用于增强伤害并镜像为感电的等级
+     * @param attackLevel 雷元素的攻击等级（1 起），用于增强伤害并镜像为感电的等级
      */
     public static float createChainLightning(
             Level level,
             LivingEntity target,
             LivingEntity attacker,
-            int amplifier) {
+            int attackLevel) {
         // 目标已死或无敌则直接返回
         if (target.isDeadOrDying() || target.isInvulnerable()) {
             return 0.0F;
         }
 
         // —— 从配置读取参数 ——
-        int maxLevel = ElementCombatConfig.LIGHTNING_MAX_LEVEL.get();
-        int effectiveLevel = Math.min(amplifier, maxLevel);
-        double damageMultiplier = AttackMultipliers.of(amplifier, maxLevel);
+        double damageMultiplier = AttackMultipliers.of(attackLevel);
 
         int range = Math.min(
                 ElementCombatConfig.LIGHTNING_SEARCH_RANGE.get(),
-                ElementCombatConfig.LIGHTNING_SEARCH_RANGE_BASE.get() + effectiveLevel * ElementCombatConfig.LIGHTNING_RANGE_PER_LEVEL.get());
+                ElementCombatConfig.LIGHTNING_SEARCH_RANGE_BASE.get() + (attackLevel - 1) * ElementCombatConfig.LIGHTNING_RANGE_PER_LEVEL.get());
 
         int maxTargets = Math.min(
                 ElementCombatConfig.LIGHTNING_MAX_TARGETS.get(),
-                ElementCombatConfig.LIGHTNING_MAX_TARGETS_BASE.get() + effectiveLevel * ElementCombatConfig.LIGHTNING_TARGETS_PER_LEVEL.get());
+                ElementCombatConfig.LIGHTNING_MAX_TARGETS_BASE.get() + (attackLevel - 1) * ElementCombatConfig.LIGHTNING_TARGETS_PER_LEVEL.get());
 
         float centerDamage = (float) (ElementCombatConfig.LIGHTNING_CENTER_DAMAGE.get() * damageMultiplier);
         float chainDamageBase = (float) (ElementCombatConfig.LIGHTNING_CHAIN_DAMAGE_BASE.get() * damageMultiplier);
@@ -78,7 +76,7 @@ public class ChainLightningHelper {
         visited.add(target);
 
         // 中心目标：计算伤害 + 施加感电/变体转换，但不结算伤害（伤害由调用方合并到玩家攻击里）
-        float centerTotal = centerLightning(level, target, amplifier, centerDamage);
+        float centerTotal = centerLightning(level, target, attackLevel, centerDamage);
 
         // 被攻击到的身上播放雷声
         target.playSound(LightningInit.LIGHTNING_STRIKE.get(), 1.0F, 1.0F);
@@ -100,7 +98,7 @@ public class ChainLightningHelper {
             chain.add(chained);
 
             float damage = chainDamageBase * Math.max(1.0F - i * chainDamageDecay, 0.1F);
-            hurtWithLightning(level, chained, attacker, damage, amplifier);
+            hurtWithLightning(level, chained, attacker, damage, attackLevel);
         }
 
         // ------ 仅在服务端发送包（客户端由包处理器生成闪电链粒子）------
@@ -223,15 +221,15 @@ public class ChainLightningHelper {
     private static float centerLightning(
             Level level,
             LivingEntity entity,
-            int amplifier,
+            int attackLevel,
             float damage) {
-        double reactionDamage = ReactionEngine.applyShockedReactions(entity, amplifier);
+        double reactionDamage = ReactionEngine.applyShockedReactions(entity, attackLevel);
         float totalDamage = damage + (float) reactionDamage;
 
-        // 添加感电标记
+        // 添加感电标记（level 1 起 → amplifier 0 起）
         entity.addEffect(
                 new MobEffectInstance(LightningInit.SHOCKED.get(), ElementCombatConfig.ELEMENT_MARKER_DURATION.get(),
-                        amplifier));
+                        attackLevel - 1));
         // 实体转换
         EntityTransformHelper.applyConversion(level, entity);
 
@@ -246,8 +244,8 @@ public class ChainLightningHelper {
             LivingEntity entity,
             LivingEntity attacker,
             float damage,
-            int amplifier) {
-        double reactionDamage = ReactionEngine.applyShockedReactions(entity, amplifier);
+            int attackLevel) {
+        double reactionDamage = ReactionEngine.applyShockedReactions(entity, attackLevel);
         float totalDamage = damage + (float) reactionDamage;
 
         // 是否使用原版雷击
@@ -261,7 +259,7 @@ public class ChainLightningHelper {
         entity.addEffect(new MobEffectInstance(
                 LightningInit.SHOCKED.get(),
                 ElementCombatConfig.ELEMENT_MARKER_DURATION.get(),
-                amplifier));
+                attackLevel - 1));
 
         // 转换
         EntityTransformHelper.applyConversion(level, entity);

@@ -26,10 +26,10 @@ public interface IElement {
     /**
      * 攻击命中目标时施加本元素效果。
      *
-     * @param attacker  攻击者
-     * @param target    目标
-     * @param amplifier 攻击等级（0 表示 I 级）
+     * @param attacker 攻击者
+     * @param target   目标
+     * @param level    攻击等级（1 起，I 级 = 1），已由触发层封顶
      * @return 本元素贡献的额外伤害（不在此结算，由调用方统一累加）
      */
-    float onHit(LivingEntity attacker, LivingEntity target, int amplifier);
+    float onHit(LivingEntity attacker, LivingEntity target, int level);
 }

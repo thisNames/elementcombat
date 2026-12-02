@@ -28,13 +28,11 @@ public class FireElement implements IElement {
     }
 
     @Override
-    public float onHit(LivingEntity attacker, LivingEntity target, int amplifier) {
-        double fireMultiplier = AttackMultipliers.of(
-                amplifier,
-                ElementCombatConfig.FIRE_MAX_LEVEL.get());
+    public float onHit(LivingEntity attacker, LivingEntity target, int level) {
+        double fireMultiplier = AttackMultipliers.of(level);
 
-        // 烈焰标记的等级镜像火元素攻击的等级（例：3 级火元素 → 3 级烈焰）
-        int blazeAmplifier = amplifier;
+        // 烈焰标记等级 = 元素攻击等级（level 1 起 → amplifier 0 起）
+        int blazeAmplifier = level - 1;
 
         // 燃烧时间随等级增加（冰克制火：目标身上有冰封状态时不点燃）
         if (!ReactionEngine.hasStatus(target, ElementType.ICE)) {
@@ -46,7 +44,7 @@ public class FireElement implements IElement {
                 ElementCombatConfig.ELEMENT_MARKER_DURATION.get(), blazeAmplifier));
 
         // 元素反应：检查目标已有元素标记并触发对应反应，返回反应伤害（不结算）
-        double reactionDamage = ReactionEngine.applyBlazeReactions(target, amplifier);
+        double reactionDamage = ReactionEngine.applyBlazeReactions(target, level);
 
         // 击退
         KnockbackHelper.knockback(target, attacker, (float) fireMultiplier);

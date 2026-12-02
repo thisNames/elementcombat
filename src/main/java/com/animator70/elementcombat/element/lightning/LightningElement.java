@@ -32,7 +32,7 @@ public class LightningElement implements IElement {
     }
 
     @Override
-    public float onHit(LivingEntity attacker, LivingEntity target, int amplifier) {
+    public float onHit(LivingEntity attacker, LivingEntity target, int level) {
         long now = attacker.level().getGameTime();
         long cooldown = ElementCombatConfig.LIGHTNING_COOLDOWN.get();
         Long lastTrigger = LAST_TRIGGER_TIME.get(attacker.getUUID());
@@ -45,7 +45,7 @@ public class LightningElement implements IElement {
                     attacker.level(),
                     target,
                     attacker,
-                    amplifier);
+                    level);
         }
 
         return 0.0F;
