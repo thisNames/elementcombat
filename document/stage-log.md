@@ -11,7 +11,7 @@
 | 3 | 注册与解耦 | 模块自注册；element 不感知 trigger 触发方式 | `7d7fd1e` |
 | 4 | 架构文档 | 记录 AN 架构与扩展方法 | `5a9e920` |
 | 5 | 配置重构 | COMMON + CLIENT 分层，按业务领域分组；新增配置/计算文档 | `37e357b` |
-| 6 | level 语义重构 | 元素攻击等级 amplifier（0 起）→ level（1 起） | 未提交 |
+| 6 | level 语义重构 | 元素攻击等级 amplifier（0 起）→ level（1 起） | `6516e92` |
 
 ## level 语义重构（最新阶段）
 
