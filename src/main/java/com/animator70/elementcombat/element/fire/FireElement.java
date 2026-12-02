@@ -31,21 +31,21 @@ public class FireElement implements IElement {
     public float onHit(LivingEntity attacker, LivingEntity target, int amplifier) {
         double fireMultiplier = AttackMultipliers.of(
                 amplifier,
-                ElementCombatConfig.FIRE_ATTACK_MAX_LEVEL.get());
+                ElementCombatConfig.FIRE_MAX_LEVEL.get());
 
-        // 烈焰标记的等级镜像火元素之力的等级（例：3 级火元素 → 3 级烈焰）
+        // 烈焰标记的等级镜像火元素攻击的等级（例：3 级火元素 → 3 级烈焰）
         int blazeAmplifier = amplifier;
 
         // 燃烧时间随等级增加（冰克制火：目标身上有冰封状态时不点燃）
         if (!ReactionEngine.hasStatus(target, ElementType.ICE)) {
-            target.setSecondsOnFire((int) Math.round(5 * fireMultiplier));
+            target.setSecondsOnFire((int) Math.round(ElementCombatConfig.FIRE_BURN_DURATION.get() * fireMultiplier));
         }
         // 添加烈焰标记
         target.addEffect(new MobEffectInstance(
                 FireInit.BLAZE.get(),
-                ReactionEngine.ELEMENT_MARKER_DURATION, blazeAmplifier));
+                ElementCombatConfig.ELEMENT_MARKER_DURATION.get(), blazeAmplifier));
 
-        // 元素反应：火 + 冰(融化) / 火 + 电(超载)，返回反应伤害（不结算）
+        // 元素反应：检查目标已有元素标记并触发对应反应，返回反应伤害（不结算）
         double reactionDamage = ReactionEngine.applyBlazeReactions(target, amplifier);
 
         // 击退

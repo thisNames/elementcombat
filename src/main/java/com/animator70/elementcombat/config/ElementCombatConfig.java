@@ -3,148 +3,177 @@ package com.animator70.elementcombat.config;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 /**
- * 通用（COMMON）配置。
+ * 服务端（COMMON）配置：数值、机制等仅在服务端读取的配置。
+ * 按业务领域分组（AN 架构），与 client 配置语义一致。
  */
 public class ElementCombatConfig {
-    // 配置规格：构建完成后交给主类注册
     public static final ForgeConfigSpec SPEC;
 
-    // —— 闪电链 ——
-    // 搜索半径上限（格）
-    public static final ForgeConfigSpec.IntValue CHAIN_RANGE;
-    // 搜索半径起始值（等级 0）
-    public static final ForgeConfigSpec.IntValue CHAIN_RANGE_BASE;
-    // 受到闪电链伤害的实体数量上限（不含中心目标）
-    public static final ForgeConfigSpec.IntValue CHAIN_MAX_TARGETS;
-    // 目标数量起始值（等级 0）
-    public static final ForgeConfigSpec.IntValue CHAIN_MAX_TARGETS_BASE;
-    // 电龙之力 buff 的最大有效等级
-    public static final ForgeConfigSpec.IntValue LIGHTNING_ATTACK_MAX_LEVEL;
-    // 中心目标伤害
-    public static final ForgeConfigSpec.DoubleValue CHAIN_CENTER_DAMAGE;
-    // 被链目标的基础伤害（后续逐级递减）
-    public static final ForgeConfigSpec.DoubleValue CHAIN_DAMAGE_BASE;
-    // 每个后续被链目标的伤害递减比例
-    public static final ForgeConfigSpec.DoubleValue CHAIN_DAMAGE_DECAY;
-    // 闪电链外层光晕颜色
-    public static final ForgeConfigSpec.IntValue CHAIN_OUTER_COLOR;
-    // 闪电链内芯颜色
-    public static final ForgeConfigSpec.IntValue CHAIN_INNER_COLOR;
-    // 闪电链外层光晕不透明度
-    public static final ForgeConfigSpec.DoubleValue CHAIN_OUTER_OPACITY;
-    // 闪电链内芯不透明度
-    public static final ForgeConfigSpec.DoubleValue CHAIN_INNER_OPACITY;
-    // 闪电链触发冷却（tick）
-    public static final ForgeConfigSpec.IntValue CHAIN_COOLDOWN;
-    // 闪电链粒子同步半径（格）
-    public static final ForgeConfigSpec.DoubleValue CHAIN_SYNC_DISTANCE;
-    // 电龙攻击是否使用原版雷击机制（变体转换 + 点燃），否则使用魔法电
-    public static final ForgeConfigSpec.BooleanValue USE_VANILLA_LIGHTNING;
-    // 魔法电模式下是否把苦力怕转换成闪电苦力怕（小彩蛋，不带火）
-    public static final ForgeConfigSpec.BooleanValue MAGIC_CREEPER_CONVERSION;
-
-    // —— 元素反应 ——
-    // 元素反应总开关
+    // —— 反应引擎 ——
     public static final ForgeConfigSpec.BooleanValue REACTION_ENABLED;
+    public static final ForgeConfigSpec.DoubleValue REACTION_BASE_DAMAGE;
+    public static final ForgeConfigSpec.IntValue ELEMENT_MARKER_DURATION;
+    public static final ForgeConfigSpec.IntValue REACTION_BASE_DURATION;
+    public static final ForgeConfigSpec.DoubleValue REACTION_COOLDOWN_PER_LEVEL;
 
-    // —— 火龙 / 冰龙攻击 ——
-    // 火龙之力 buff 的最大有效等级
-    public static final ForgeConfigSpec.IntValue FIRE_ATTACK_MAX_LEVEL;
-    // 冰龙之力 buff 的最大有效等级
-    public static final ForgeConfigSpec.IntValue ICE_ATTACK_MAX_LEVEL;
+    // —— 雷元素（闪电链）——
+    public static final ForgeConfigSpec.IntValue LIGHTNING_SEARCH_RANGE;
+    public static final ForgeConfigSpec.IntValue LIGHTNING_SEARCH_RANGE_BASE;
+    public static final ForgeConfigSpec.IntValue LIGHTNING_RANGE_PER_LEVEL;
+    public static final ForgeConfigSpec.IntValue LIGHTNING_MAX_TARGETS;
+    public static final ForgeConfigSpec.IntValue LIGHTNING_MAX_TARGETS_BASE;
+    public static final ForgeConfigSpec.IntValue LIGHTNING_TARGETS_PER_LEVEL;
+    public static final ForgeConfigSpec.IntValue LIGHTNING_MAX_LEVEL;
+    public static final ForgeConfigSpec.DoubleValue LIGHTNING_CENTER_DAMAGE;
+    public static final ForgeConfigSpec.DoubleValue LIGHTNING_CHAIN_DAMAGE_BASE;
+    public static final ForgeConfigSpec.DoubleValue LIGHTNING_CHAIN_DAMAGE_DECAY;
+    public static final ForgeConfigSpec.IntValue LIGHTNING_COOLDOWN;
+    public static final ForgeConfigSpec.DoubleValue LIGHTNING_SYNC_DISTANCE;
+    public static final ForgeConfigSpec.BooleanValue LIGHTNING_USE_VANILLA;
+    public static final ForgeConfigSpec.BooleanValue LIGHTNING_CREEPER_CONVERSION;
+
+    // —— 火元素 ——
+    public static final ForgeConfigSpec.IntValue FIRE_MAX_LEVEL;
+    public static final ForgeConfigSpec.DoubleValue FIRE_BURN_DURATION;
+
+    // —— 冰元素 ——
+    public static final ForgeConfigSpec.IntValue ICE_MAX_LEVEL;
+    public static final ForgeConfigSpec.IntValue ICE_SLOW_DURATION;
+    public static final ForgeConfigSpec.IntValue ICE_SLOW_AMPLIFIER;
+
+    // —— 战斗（公共）——
+    public static final ForgeConfigSpec.DoubleValue COMBAT_LEVEL_MULTIPLIER;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
-        // 电龙攻击
-        builder.comment("电龙攻击（闪电链）相关配置").push("chainLightning");
+        // 反应引擎
+        builder.push("reaction");
 
-        CHAIN_RANGE = builder
-                .comment("闪电链搜索半径上限（格）：等级 0 即为起始半径，每升一级 +2 格，不超过此值。")
+        REACTION_ENABLED = builder
+                .comment("元素反应总开关。true = 开启（默认）；false = 关闭。")
+                .define("enabled", true);
+
+        REACTION_BASE_DAMAGE = builder
+                .comment("反应基础伤害：单个反应伤害 = 基础伤害 × (施加等级 × 已有等级 × 0.1)。")
+                .defineInRange("baseDamage", 10.0D, 0.0D, 1000.0D);
+
+        ELEMENT_MARKER_DURATION = builder
+                .comment("元素状态标记（烈焰/冰封/感电）的统一持续时长（tick）。3 秒 = 60 tick。")
+                .defineInRange("elementMarkerDuration", 60, 1, 1200);
+
+        REACTION_BASE_DURATION = builder
+                .comment("反应标记的基础持续时长（tick），作为冷却计时器。2 秒 = 40 tick。")
+                .defineInRange("reactionBaseDuration", 40, 1, 1200);
+
+        REACTION_COOLDOWN_PER_LEVEL = builder
+                .comment("反应冷却每级增量系数：冷却 = 基础 × (1 + 有效等级 × 此值)。")
+                .defineInRange("cooldownPerLevel", 0.5D, 0.0D, 10.0D);
+
+        builder.pop();
+
+        // 元素
+        builder.push("element");
+
+        // 雷元素（闪电链）
+        builder.push("lightning");
+
+        LIGHTNING_SEARCH_RANGE = builder
+                .comment("闪电链搜索半径上限（格）：等级 0 即为起始半径，每级 +rangePerLevel 格，不超过此值。")
                 .defineInRange("searchRange", 14, 1, 48);
 
-        CHAIN_RANGE_BASE = builder
-                .comment("闪电链搜索半径起始值（等级 0 时的半径），每升一级 +2 格，封顶 searchRange。")
+        LIGHTNING_SEARCH_RANGE_BASE = builder
+                .comment("闪电链搜索半径起始值（等级 0 时的半径），每级 +rangePerLevel 格，封顶 searchRange。")
                 .defineInRange("searchRangeBase", 8, 1, 48);
 
-        CHAIN_MAX_TARGETS = builder
-                .comment("最多受到闪电链伤害的实体数量上限（不包含被击中的中心目标）：等级 0 即为起始数量，每升一级 +1，不超过此值。")
+        LIGHTNING_RANGE_PER_LEVEL = builder
+                .comment("闪电链搜索半径每级成长量（格）。")
+                .defineInRange("rangePerLevel", 2, 0, 16);
+
+        LIGHTNING_MAX_TARGETS = builder
+                .comment("最多受到闪电链伤害的实体数量上限（不含被击中的中心目标）。")
                 .defineInRange("maxTargets", 9, 1, 32);
 
-        CHAIN_MAX_TARGETS_BASE = builder
-                .comment("闪电链目标数量起始值（等级 0），每升一级 +1，封顶 maxTargets。")
+        LIGHTNING_MAX_TARGETS_BASE = builder
+                .comment("闪电链目标数量起始值（等级 0），每级 +targetsPerLevel，封顶 maxTargets。")
                 .defineInRange("maxTargetsBase", 6, 1, 32);
 
-        LIGHTNING_ATTACK_MAX_LEVEL = builder
-                .comment("电龙之力（lightning_attack）buff 的最大有效等级，超过部分按此上限计算。")
-                .defineInRange("lightningAttackMaxLevel", 3, 1, 10);
+        LIGHTNING_TARGETS_PER_LEVEL = builder
+                .comment("闪电链目标数量每级成长量。")
+                .defineInRange("targetsPerLevel", 1, 0, 16);
 
-        CHAIN_CENTER_DAMAGE = builder
+        LIGHTNING_MAX_LEVEL = builder
+                .comment("雷元素攻击（lightning_attack）的最大有效等级，超过部分按此上限计算。")
+                .defineInRange("maxLevel", 3, 1, 10);
+
+        LIGHTNING_CENTER_DAMAGE = builder
                 .comment("中心目标（被击中的实体）受到的闪电伤害。")
                 .defineInRange("centerDamage", 5.0D, 0.0D, 100.0D);
 
-        CHAIN_DAMAGE_BASE = builder
+        LIGHTNING_CHAIN_DAMAGE_BASE = builder
                 .comment("第一个被链目标受到的基础闪电伤害，后续目标按 chainDamageDecay 逐级递减。")
                 .defineInRange("chainDamageBase", 4.0D, 0.0D, 100.0D);
 
-        CHAIN_DAMAGE_DECAY = builder
-                .comment("每个后续被链目标的伤害递减比例（0~1）。例如 0.125 表示每级递减 12.5%，基础伤害越大递减越明显。")
+        LIGHTNING_CHAIN_DAMAGE_DECAY = builder
+                .comment("每个后续被链目标的伤害递减比例（0~1）。例如 0.125 表示每级递减 12.5%。")
                 .defineInRange("chainDamageDecay", 0.125D, 0.0D, 1.0D);
 
-        CHAIN_OUTER_COLOR = builder
-                .comment("闪电链外层光晕颜色（十六进制 0xRRGGBB）。默认亮紫 0xB44DFF。")
-                .defineInRange("outerColor", 0xB44DFF, 0x000000, 0xFFFFFF);
-
-        CHAIN_INNER_COLOR = builder
-                .comment("闪电链内芯颜色（十进制整数）。例如白色 0xFFFFFF = 16777215。")
-                .defineInRange("innerColor", 0xFFFFFF, 0x000000, 0xFFFFFF);
-
-        CHAIN_OUTER_OPACITY = builder
-                .comment("闪电链外层光晕的不透明度系数（0~1）。1.0 为完全不透明。")
-                .defineInRange("outerOpacity", 0.9D, 0.0D, 1.0D);
-
-        CHAIN_INNER_OPACITY = builder
-                .comment("闪电链内芯的不透明度系数（0~1）。1.0 为完全不透明。")
-                .defineInRange("innerOpacity", 1.0D, 0.0D, 1.0D);
-
-        CHAIN_COOLDOWN = builder
+        LIGHTNING_COOLDOWN = builder
                 .comment("闪电链触发的冷却时间（tick）。防止手速过快时闪电链频繁叠加。")
                 .defineInRange("cooldown", 10, 0, 200);
 
-        CHAIN_SYNC_DISTANCE = builder
-                .comment("闪电链粒子效果的同步半径（格）：只向该范围内玩家发送粒子包。建议不小于闪电链搜索半径，否则远处玩家看不到粒子。")
+        LIGHTNING_SYNC_DISTANCE = builder
+                .comment("闪电链粒子效果的同步半径（格）：只向该范围内玩家发送粒子包。建议不小于闪电链搜索半径。")
                 .defineInRange("syncDistance", 64.0D, 8.0D, 256.0D);
 
-        USE_VANILLA_LIGHTNING = builder
-                .comment(
-                        "电龙攻击的伤害方式：true = 原版雷击电；false = 魔法电（魔法伤害，不点燃不转换，默认）。")
+        LIGHTNING_USE_VANILLA = builder
+                .comment("雷元素攻击的伤害方式：true = 原版雷击；false = 魔法电（魔法伤害，不点燃不转换，默认）。")
                 .define("useVanillaLightning", false);
 
-        MAGIC_CREEPER_CONVERSION = builder
-                .comment("魔法电模式下是否把苦力怕转换成闪电苦力怕（只有苦力怕受伤的世界达成！）。true = 转换（默认）；false = 不转换。")
+        LIGHTNING_CREEPER_CONVERSION = builder
+                .comment("魔法电模式下是否把苦力怕转换成闪电苦力怕。true = 转换（默认）；false = 不转换。")
                 .define("magicCreeperConversion", true);
 
         builder.pop();
 
-        // 元素反应
-        builder.comment("元素反应相关配置").push("elementalReactions");
+        // 火元素
+        builder.push("fire");
 
-        REACTION_ENABLED = builder
-                .comment("元素反应总开关：冰+火=融化、冰+电=超导、火+电=超载。true = 开启（默认）；false = 关闭。")
-                .define("enabled", true);
+        FIRE_MAX_LEVEL = builder
+                .comment("火元素攻击（fire_attack）的最大有效等级，超过部分按此上限计算。")
+                .defineInRange("maxLevel", 3, 1, 10);
+
+        FIRE_BURN_DURATION = builder
+                .comment("火元素攻击的基础点燃时长（秒），随等级按倍率增长。")
+                .defineInRange("burnDuration", 5.0D, 0.0D, 120.0D);
 
         builder.pop();
 
-        // 火龙/冰龙攻击
-        builder.comment("火龙 / 冰龙攻击相关配置").push("dragonAttacks");
+        // 冰元素
+        builder.push("ice");
 
-        FIRE_ATTACK_MAX_LEVEL = builder
-                .comment("火龙之力（fire_attack）buff 的最大有效等级，超过部分按此上限计算。每级 +25% 燃烧/烈焰标记时长与击退强度。")
-                .defineInRange("fireAttackMaxLevel", 3, 1, 10);
+        ICE_MAX_LEVEL = builder
+                .comment("冰元素攻击（ice_attack）的最大有效等级，超过部分按此上限计算。")
+                .defineInRange("maxLevel", 3, 1, 10);
 
-        ICE_ATTACK_MAX_LEVEL = builder
-                .comment("冰龙之力（ice_attack）buff 的最大有效等级，超过部分按此上限计算。每级 +25% 冰封/缓慢/挖掘疲劳时长。")
-                .defineInRange("iceAttackMaxLevel", 3, 1, 10);
+        ICE_SLOW_DURATION = builder
+                .comment("冰元素攻击施加缓慢/挖掘疲劳的基础时长（tick），随等级按倍率增长。")
+                .defineInRange("slowDuration", 200, 1, 1200);
+
+        ICE_SLOW_AMPLIFIER = builder
+                .comment("冰元素攻击施加缓慢/挖掘疲劳的等级（0 = I 级，2 = III 级）。")
+                .defineInRange("slowAmplifier", 2, 0, 10);
+
+        builder.pop();
+
+        builder.pop(); // element
+
+        // 战斗（公共）
+        builder.push("combat");
+
+        COMBAT_LEVEL_MULTIPLIER = builder
+                .comment("元素攻击每级强度增量系数：强度 = 1 + 有效等级 × 此值。0.25 表示每级 +25%。")
+                .defineInRange("levelMultiplier", 0.25D, 0.0D, 10.0D);
 
         builder.pop();
 

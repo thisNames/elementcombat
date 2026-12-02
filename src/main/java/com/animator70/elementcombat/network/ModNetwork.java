@@ -2,14 +2,12 @@ package com.animator70.elementcombat.network;
 
 import com.animator70.elementcombat.ElementCombatConstants;
 import com.animator70.elementcombat.config.ElementCombatConfig;
-import com.animator70.elementcombat.config.network.ConfigSyncPacket;
 import com.animator70.elementcombat.element.ice.network.SetFrozenPacket;
 import com.animator70.elementcombat.element.lightning.network.ChainLightningPacket;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
@@ -43,13 +41,6 @@ public class ModNetwork {
                 .consumerMainThread(ChainLightningPacket::handle)
                 .add();
 
-        // 配置同步包
-        CHANNEL.messageBuilder(ConfigSyncPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(ConfigSyncPacket::encode)
-                .decoder(ConfigSyncPacket::new)
-                .consumerMainThread(ConfigSyncPacket::handle)
-                .add();
-
         // 冰冻状态同步包
         CHANNEL.messageBuilder(SetFrozenPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(SetFrozenPacket::encode)
@@ -63,16 +54,9 @@ public class ModNetwork {
                 center.getX() + 0.5,
                 center.getY() + 0.5,
                 center.getZ() + 0.5,
-                ElementCombatConfig.CHAIN_SYNC_DISTANCE.get(),
+                ElementCombatConfig.LIGHTNING_SYNC_DISTANCE.get(),
                 level.dimension())),
                 new ChainLightningPacket(positions));
-    }
-
-    /**
-     * 把服务端的 COMMON 配置发送给指定玩家
-     */
-    public static void sendConfigSync(ServerPlayer player) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new ConfigSyncPacket());
     }
 
     /**

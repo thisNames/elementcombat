@@ -1,0 +1,55 @@
+# Element Combat 服务端配置
+
+配置文件：`config/elementcombat-common.toml`（COMMON）—— 服务端数值、机制，按业务领域分组（AN 架构）。
+
+> 服务端逻辑只读此文件，不跨端同步。
+
+## `[reaction]` 反应引擎
+
+| 配置项 | 说明 | 默认 | 范围 |
+|---|---|---|---|
+| `enabled` | 元素反应总开关 | `true` | — |
+| `baseDamage` | 反应基础伤害 | `10.0` | `0.0 ~ 1000.0` |
+| `elementMarkerDuration` | 元素状态标记统一时长（tick） | `60` | `1 ~ 1200` |
+| `reactionBaseDuration` | 反应标记基础时长（tick，充当冷却） | `40` | `1 ~ 1200` |
+| `cooldownPerLevel` | 反应冷却每级增量系数 | `0.5` | `0.0 ~ 10.0` |
+
+## `[element.lightning]` 雷元素（闪电链）
+
+| 配置项 | 说明 | 默认 | 范围 |
+|---|---|---|---|
+| `searchRange` | 搜索半径上限（格） | `14` | `1 ~ 48` |
+| `searchRangeBase` | 半径起始值（格） | `8` | `1 ~ 48` |
+| `rangePerLevel` | 每级半径成长（格） | `2` | `0 ~ 16` |
+| `maxTargets` | 目标数上限 | `9` | `1 ~ 32` |
+| `maxTargetsBase` | 目标数起始值 | `6` | `1 ~ 32` |
+| `targetsPerLevel` | 每级目标数成长 | `1` | `0 ~ 16` |
+| `maxLevel` | buff 最大有效等级 | `3` | `1 ~ 10` |
+| `centerDamage` | 中心目标伤害 | `5.0` | `0.0 ~ 100.0` |
+| `chainDamageBase` | 链式基础伤害 | `4.0` | `0.0 ~ 100.0` |
+| `chainDamageDecay` | 链式伤害逐级递减比例 | `0.125` | `0.0 ~ 1.0` |
+| `cooldown` | 触发冷却（tick） | `10` | `0 ~ 200` |
+| `syncDistance` | 粒子同步半径（格） | `64.0` | `8.0 ~ 256.0` |
+| `useVanillaLightning` | 是否使用原版雷击（`false`=魔法电） | `false` | — |
+| `magicCreeperConversion` | 魔法电是否把苦力怕转闪电苦力怕 | `true` | — |
+
+## `[element.fire]` 火元素
+
+| 配置项 | 说明 | 默认 | 范围 |
+|---|---|---|---|
+| `maxLevel` | buff 最大有效等级 | `3` | `1 ~ 10` |
+| `burnDuration` | 燃烧基础时长（秒） | `5.0` | `0.0 ~ 120.0` |
+
+## `[element.ice]` 冰元素
+
+| 配置项 | 说明 | 默认 | 范围 |
+|---|---|---|---|
+| `maxLevel` | buff 最大有效等级 | `3` | `1 ~ 10` |
+| `slowDuration` | 缓慢/挖掘疲劳基础时长（tick） | `200` | `1 ~ 1200` |
+| `slowAmplifier` | 缓慢/挖掘疲劳等级（2 = III 级） | `2` | `0 ~ 10` |
+
+## `[combat]` 战斗（公共）
+
+| 配置项 | 说明 | 默认 | 范围 |
+|---|---|---|---|
+| `levelMultiplier` | 攻击每级强度增量系数（0.25 = 每级 +25%） | `0.25` | `0.0 ~ 10.0` |

@@ -28,7 +28,7 @@ public interface IElement {
      *
      * @param attacker  攻击者
      * @param target    目标
-     * @param amplifier 攻击 buff 等级（0 表示 I 级）
+     * @param amplifier 攻击等级（0 表示 I 级）
      * @return 本元素贡献的额外伤害（不在此结算，由调用方统一累加）
      */
     float onHit(LivingEntity attacker, LivingEntity target, int amplifier);

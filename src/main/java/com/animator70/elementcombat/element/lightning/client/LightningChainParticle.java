@@ -1,6 +1,6 @@
 package com.animator70.elementcombat.element.lightning.client;
 
-import com.animator70.elementcombat.config.ElementCombatConfig;
+import com.animator70.elementcombat.config.ElementCombatClientConfig;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -25,14 +25,14 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * 【电龙】闪电链粒子：在两个实体之间生成锯齿状闪电。
+ * 【雷】闪电链粒子：在两个实体之间生成锯齿状闪电。
  *
  * 视觉结构：
  * - 主链：一条锯齿状的链条（中点位移分形生成）；
  * - 分支：主链上随机长出侧枝，侧枝再继续分叉，形成类似菌类根茎的发散形状。
  *
  * 渲染为“外层光晕 + 内层亮芯”双层，加色混合叠加，随时间淡出。
- * 颜色从 {@link ElementCombatConfig} 读取，每个闪电使用独立随机种子保证形状不同。
+ * 颜色从 {@link ElementCombatClientConfig} 读取，每个闪电使用独立随机种子保证形状不同。
  */
 @OnlyIn(Dist.CLIENT)
 public class LightningChainParticle extends Particle {
@@ -85,10 +85,10 @@ public class LightningChainParticle extends Particle {
         this.rand = new Random(level.random.nextLong());
         this.totalLength = end.subtract(start).length();
 
-        this.outerColor = ElementCombatConfig.CHAIN_OUTER_COLOR.get();
-        this.innerColor = ElementCombatConfig.CHAIN_INNER_COLOR.get();
-        this.outerOpacity = ElementCombatConfig.CHAIN_OUTER_OPACITY.get().floatValue();
-        this.innerOpacity = ElementCombatConfig.CHAIN_INNER_OPACITY.get().floatValue();
+        this.outerColor = ElementCombatClientConfig.LIGHTNING_OUTER_COLOR.get();
+        this.innerColor = ElementCombatClientConfig.LIGHTNING_INNER_COLOR.get();
+        this.outerOpacity = ElementCombatClientConfig.LIGHTNING_OUTER_OPACITY.get().floatValue();
+        this.innerOpacity = ElementCombatClientConfig.LIGHTNING_INNER_OPACITY.get().floatValue();
 
         this.lifetime = 10 + this.rand.nextInt(5);
         this.age = 0;

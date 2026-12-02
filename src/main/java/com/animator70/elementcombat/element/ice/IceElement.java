@@ -31,11 +31,11 @@ public class IceElement implements IElement {
     public float onHit(LivingEntity attacker, LivingEntity target, int amplifier) {
         double iceMultiplier = AttackMultipliers.of(
                 amplifier,
-                ElementCombatConfig.ICE_ATTACK_MAX_LEVEL.get());
+                ElementCombatConfig.ICE_MAX_LEVEL.get());
 
-        // 冰封标记的等级镜像冰元素之力的等级（缓慢/挖掘疲劳保持固定 III）
+        // 冰封标记的等级镜像冰元素攻击的等级（缓慢/挖掘疲劳保持固定 III）
         int frozenAmplifier = amplifier;
-        int duration = (int) Math.round(200 * iceMultiplier);
+        int duration = (int) Math.round(ElementCombatConfig.ICE_SLOW_DURATION.get() * iceMultiplier);
 
         // 冰克制火：直接灭火
         target.clearFire();
@@ -43,13 +43,13 @@ public class IceElement implements IElement {
         // 添加效果
         target.addEffect(new MobEffectInstance(
                 IceInit.FROZEN.get(),
-                ReactionEngine.ELEMENT_MARKER_DURATION,
+                ElementCombatConfig.ELEMENT_MARKER_DURATION.get(),
                 frozenAmplifier));
 
-        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 2));
-        target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, duration, 2));
+        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, ElementCombatConfig.ICE_SLOW_AMPLIFIER.get()));
+        target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, duration, ElementCombatConfig.ICE_SLOW_AMPLIFIER.get()));
 
-        // 元素反应：冰 + 火(融化) / 冰 + 电(超导)，返回反应伤害（不结算）
+        // 元素反应：检查目标已有元素标记并触发对应反应，返回反应伤害（不结算）
         double reactionDamage = ReactionEngine.applyFrozenReactions(target, amplifier);
 
         return (float) reactionDamage;

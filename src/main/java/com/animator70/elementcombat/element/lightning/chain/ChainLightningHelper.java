@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 【电龙】闪电链逻辑：以被击中的目标为中心，向四周方向均衡地发散闪电，
+ * 【雷】闪电链逻辑：以被击中的目标为中心，向四周方向均衡地发散闪电，
  * 被链到的目标也会受到电击伤害。
  *
  * 整体流程：
@@ -34,17 +34,14 @@ import java.util.Set;
  * 所有数值均从 {@link ElementCombatConfig} 读取，可在配置文件中调整。
  */
 public class ChainLightningHelper {
-    // 每级固定成长量：半径每级 +2 格，目标数每级 +1（起始值与上限可配置）
-    private static final int RANGE_PER_LEVEL = 2;
-    private static final int TARGETS_PER_LEVEL = 1;
 
     /**
      * 以被击中的目标为中心生成闪电链。
      *
      * @param level     当前世界
      * @param target    被击中的目标（闪电链的中心）
-     * @param attacker  攻击者（拥有电龙之力效果的实体）
-     * @param amplifier 攻击者电龙之力 buff 的等级，用于增强伤害并镜像为感电的等级
+     * @param attacker  攻击者（拥有雷元素效果的实体）
+     * @param amplifier 雷元素的攻击等级，用于增强伤害并镜像为感电的等级
      */
     public static float createChainLightning(
             Level level,
@@ -57,21 +54,21 @@ public class ChainLightningHelper {
         }
 
         // —— 从配置读取参数 ——
-        int maxLevel = ElementCombatConfig.LIGHTNING_ATTACK_MAX_LEVEL.get();
+        int maxLevel = ElementCombatConfig.LIGHTNING_MAX_LEVEL.get();
         int effectiveLevel = Math.min(amplifier, maxLevel);
         double damageMultiplier = AttackMultipliers.of(amplifier, maxLevel);
 
         int range = Math.min(
-                ElementCombatConfig.CHAIN_RANGE.get(),
-                ElementCombatConfig.CHAIN_RANGE_BASE.get() + effectiveLevel * RANGE_PER_LEVEL);
+                ElementCombatConfig.LIGHTNING_SEARCH_RANGE.get(),
+                ElementCombatConfig.LIGHTNING_SEARCH_RANGE_BASE.get() + effectiveLevel * ElementCombatConfig.LIGHTNING_RANGE_PER_LEVEL.get());
 
         int maxTargets = Math.min(
-                ElementCombatConfig.CHAIN_MAX_TARGETS.get(),
-                ElementCombatConfig.CHAIN_MAX_TARGETS_BASE.get() + effectiveLevel * TARGETS_PER_LEVEL);
+                ElementCombatConfig.LIGHTNING_MAX_TARGETS.get(),
+                ElementCombatConfig.LIGHTNING_MAX_TARGETS_BASE.get() + effectiveLevel * ElementCombatConfig.LIGHTNING_TARGETS_PER_LEVEL.get());
 
-        float centerDamage = (float) (ElementCombatConfig.CHAIN_CENTER_DAMAGE.get() * damageMultiplier);
-        float chainDamageBase = (float) (ElementCombatConfig.CHAIN_DAMAGE_BASE.get() * damageMultiplier);
-        float chainDamageDecay = ElementCombatConfig.CHAIN_DAMAGE_DECAY.get().floatValue();
+        float centerDamage = (float) (ElementCombatConfig.LIGHTNING_CENTER_DAMAGE.get() * damageMultiplier);
+        float chainDamageBase = (float) (ElementCombatConfig.LIGHTNING_CHAIN_DAMAGE_BASE.get() * damageMultiplier);
+        float chainDamageDecay = ElementCombatConfig.LIGHTNING_CHAIN_DAMAGE_DECAY.get().floatValue();
 
         // 实体集合
         List<LivingEntity> chain = new ArrayList<>();
@@ -233,7 +230,7 @@ public class ChainLightningHelper {
 
         // 添加感电标记
         entity.addEffect(
-                new MobEffectInstance(LightningInit.SHOCKED.get(), ReactionEngine.ELEMENT_MARKER_DURATION,
+                new MobEffectInstance(LightningInit.SHOCKED.get(), ElementCombatConfig.ELEMENT_MARKER_DURATION.get(),
                         amplifier));
         // 实体转换
         EntityTransformHelper.applyConversion(level, entity);
@@ -254,7 +251,7 @@ public class ChainLightningHelper {
         float totalDamage = damage + (float) reactionDamage;
 
         // 是否使用原版雷击
-        if (ElementCombatConfig.USE_VANILLA_LIGHTNING.get()) {
+        if (ElementCombatConfig.LIGHTNING_USE_VANILLA.get()) {
             entity.hurt(level.damageSources().lightningBolt(), totalDamage);
         } else {
             entity.hurt(level.damageSources().indirectMagic(attacker, null), totalDamage);
@@ -263,7 +260,7 @@ public class ChainLightningHelper {
         // 感电定身
         entity.addEffect(new MobEffectInstance(
                 LightningInit.SHOCKED.get(),
-                ReactionEngine.ELEMENT_MARKER_DURATION,
+                ElementCombatConfig.ELEMENT_MARKER_DURATION.get(),
                 amplifier));
 
         // 转换

@@ -1,0 +1,48 @@
+package com.animator70.elementcombat.config;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+
+/**
+ * 客户端（CLIENT）配置：粒子、颜色等视觉效果，仅在客户端读取。
+ * 按业务领域分组（AN 架构），与 common 配置语义一致。
+ */
+public class ElementCombatClientConfig {
+    public static final ForgeConfigSpec SPEC;
+
+    // —— 雷元素（闪电链）视觉 ——
+    public static final ForgeConfigSpec.IntValue LIGHTNING_OUTER_COLOR;
+    public static final ForgeConfigSpec.IntValue LIGHTNING_INNER_COLOR;
+    public static final ForgeConfigSpec.DoubleValue LIGHTNING_OUTER_OPACITY;
+    public static final ForgeConfigSpec.DoubleValue LIGHTNING_INNER_OPACITY;
+
+    static {
+        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+
+        builder.push("element");
+        builder.push("lightning");
+
+        LIGHTNING_OUTER_COLOR = builder
+                .comment("闪电链外层光晕颜色（十六进制 0xRRGGBB）。默认亮紫 0xB44DFF。")
+                .defineInRange("outerColor", 0xB44DFF, 0x000000, 0xFFFFFF);
+
+        LIGHTNING_INNER_COLOR = builder
+                .comment("闪电链内芯颜色（十六进制 0xRRGGBB）。默认白色 0xFFFFFF。")
+                .defineInRange("innerColor", 0xFFFFFF, 0x000000, 0xFFFFFF);
+
+        LIGHTNING_OUTER_OPACITY = builder
+                .comment("闪电链外层光晕的不透明度系数（0~1）。1.0 为完全不透明。")
+                .defineInRange("outerOpacity", 0.9D, 0.0D, 1.0D);
+
+        LIGHTNING_INNER_OPACITY = builder
+                .comment("闪电链内芯的不透明度系数（0~1）。1.0 为完全不透明。")
+                .defineInRange("innerOpacity", 1.0D, 0.0D, 1.0D);
+
+        builder.pop();
+        builder.pop();
+
+        SPEC = builder.build();
+    }
+
+    private ElementCombatClientConfig() {
+    }
+}

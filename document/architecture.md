@@ -37,14 +37,12 @@ src/main/java/com/animator70/elementcombat/
 │     └─ EntityTransformHelper.java       实体转换（苦力怕→闪电苦力怕等）
 │
 ├─ config/                                配置领域
-│  ├─ ElementCombatConfig.java            通用（COMMON）配置
-│  └─ network/
-│     ├─ ConfigSyncHandler.java           玩家登录时同步配置
-│     └─ ConfigSyncPacket.java            配置同步包（服务端 → 客户端）
+│  ├─ ElementCombatConfig.java            服务端（COMMON）配置
+│  └─ ElementCombatClientConfig.java      客户端（CLIENT）配置
 │
 ├─ reaction/                              元素反应领域（跨元素共享）
 │  ├─ ReactionEngine.java                 反应引擎（判定 + 伤害计算，通过契约查询元素状态）
-│  ├─ ReactionInit.java                   注册 3 个反应标记 + 超导音效
+│  ├─ ReactionInit.java                   注册反应标记 + 反应音效
 │  └─ effect/
 │     ├─ MeltEffect.java                  融化标记（冰 + 火）
 │     ├─ SuperconductEffect.java          超导标记（冰 + 电）
@@ -85,7 +83,7 @@ src/main/java/com/animator70/elementcombat/
    │  ├─ TriggerEffects.java              注册触发效果（fire_attack 等资格标记）
    │  ├─ FireAttackEffect.java            火元素触发效果
    │  ├─ IceAttackEffect.java             冰元素触发效果
-   │  └─ LightningAttackEffect.java       电元素触发效果
+   │  └─ LightningAttackEffect.java       雷元素触发效果
    └─ item/ItemTrigger.java               手持物品触发（预留空实现）
 ```
 
@@ -149,9 +147,12 @@ src/main/java/com/animator70/elementcombat/
 `IElement.onHit(attacker, target, int amplifier)` 传等级而非 `MobEffectInstance`，使契约与 `trigger` 不依赖具体 effect 实例。
 
 ### 7. 反应引擎：硬编码（已知表）
-元素反应是编译期已知的固定规则（火+雷=超载等），当前在 `ReactionEngine` 按「每个元素一个 `applyXxxReactions` 方法」硬编码穷举，运行时 O(1)。本质是「已知表」：规则固定、可读性最强、零配置。
+元素反应是编译期已知的固定规则（火+电=超载等），当前在 `ReactionEngine` 按「每个元素一个 `applyXxxReactions` 方法」硬编码穷举，运行时 O(1)。本质是「已知表」：规则固定、可读性最强、零配置。
 
 > 未来扩展：若需「用户通过配置决定元素反应」，规则变为运行时才确定的「未知表」，则必须改为表驱动（规则对象 + 引擎遍历），并处理效果资源映射与客户端同步，成本高一个量级。仅在确有可配置需求时再做。
+
+### 8. 配置分层（COMMON + CLIENT，不跨端同步）
+配置按「读取端」拆两个文件：`ElementCombatConfig`（COMMON，服务端数值/机制）+ `ElementCombatClientConfig`（CLIENT，客户端视觉）。不跨端同步——服务端逻辑只读 common，客户端渲染只读 client，各自独立，避免服务端配置污染玩家本地客户端配置。完整清单见 `document/config_server.md`（服务端）与 `document/config_client.md`（客户端）。
 
 ---
 

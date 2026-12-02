@@ -18,38 +18,27 @@ import org.joml.Vector3f;
 /**
  * 元素反应引擎：集中处理元素互相触发的反应。
  *
- * 反应规则（顺序无关）：
- * - 冰 + 火 = 融化（Melt）
- * - 冰 + 电 = 超导（Superconduct）
- * - 火 + 电 = 超载（Overload）
+ * 反应规则（顺序无关）：元素两两组合触发对应反应，具体配对见各 applyXxxReactions 方法。
  *
  * 元素状态效果（frozen / blaze / shocked）归各元素领域注册，本引擎通过
  * {@link ElementRegistry} + {@link IElement#statusEffect()} 契约查询，不直接 import 具体元素类。
  *
  * 伤害公式：单个反应伤害 = 反应基础伤害 × (施加元素等级 × 已有元素等级 × 0.1)。
- * 等级按 1 起算（I 级 = 1）。反应基础伤害为代码内常量，仅「是否开启」暴露为配置总开关。
+ * 等级按 1 起算（I 级 = 1）。反应相关数值均从配置读取。
  *
  * 冷却/去重：用反应标记自身充当冷却计时器——目标已有该反应标记时不再触发。
  * 伤害合并：本类只负责「打标记 + 累加伤害」，由调用方把累加结果一次性 hurt。
  */
 public final class ReactionEngine {
-    // 元素标记（冰封/烈焰/感电）的固定时长（tick）：3 秒。决定元素反应的触发窗口。
-    public static final int ELEMENT_MARKER_DURATION = 60;
-    // 反应标记（融化/超导/超载）的基础时长（tick）：2 秒。随等级增加（冷却随等级，平衡高伤害）。
-    private static final int REACTION_BASE_DURATION = 40;
-    // 冷却每级增量系数：冷却 = 基础 × (1 + 有效等级 × 0.5)
-    private static final double REACTION_COOLDOWN_PER_LEVEL = 0.5D;
-    // 反应基础伤害：单个反应伤害 = 基础 × (等级相乘 × 0.1)
-    private static final double BASE_DAMAGE = 10.0D;
 
     private ReactionEngine() {
     }
 
     /**
-     * 冰（frozen）被施加：检查火（→融化）、电（→超导），返回总反应伤害（不含结算）。
+     * 冰（frozen）被施加：检查目标已有的其他元素标记并触发对应反应，返回总反应伤害（不含结算）。
      */
     public static double applyFrozenReactions(LivingEntity target, int iceAmplifier) {
-        int effectiveLevel = Math.min(iceAmplifier, ElementCombatConfig.ICE_ATTACK_MAX_LEVEL.get());
+        int effectiveLevel = Math.min(iceAmplifier, ElementCombatConfig.ICE_MAX_LEVEL.get());
         double total = 0.0D;
 
         total += react(
@@ -68,10 +57,10 @@ public final class ReactionEngine {
     }
 
     /**
-     * 火（blaze）被施加：检查冰（→融化）、电（→超载），返回总反应伤害（不含结算）。
+     * 火（blaze）被施加：检查目标已有的其他元素标记并触发对应反应，返回总反应伤害（不含结算）。
      */
     public static double applyBlazeReactions(LivingEntity target, int fireAmplifier) {
-        int effectiveLevel = Math.min(fireAmplifier, ElementCombatConfig.FIRE_ATTACK_MAX_LEVEL.get());
+        int effectiveLevel = Math.min(fireAmplifier, ElementCombatConfig.FIRE_MAX_LEVEL.get());
         double total = 0.0D;
 
         total += react(
@@ -92,10 +81,10 @@ public final class ReactionEngine {
     }
 
     /**
-     * 电（shocked）被施加：检查冰（→超导）、火（→超载），返回总反应伤害（不含结算）。
+     * 电（shocked）被施加：检查目标已有的其他元素标记并触发对应反应，返回总反应伤害（不含结算）。
      */
     public static double applyShockedReactions(LivingEntity target, int lightningAmplifier) {
-        int effectiveLevel = Math.min(lightningAmplifier, ElementCombatConfig.LIGHTNING_ATTACK_MAX_LEVEL.get());
+        int effectiveLevel = Math.min(lightningAmplifier, ElementCombatConfig.LIGHTNING_MAX_LEVEL.get());
         double total = 0.0D;
 
         total += react(
@@ -167,13 +156,14 @@ public final class ReactionEngine {
         double percentage = appliedLevel * existingLevel * 0.1D;
 
         // 打反应标记（冷却随等级：等级越高冷却越长，与伤害成正比）
-        int cooldown = (int) (REACTION_BASE_DURATION * (1.0D + effectiveLevel * REACTION_COOLDOWN_PER_LEVEL));
+        int cooldown = (int) (ElementCombatConfig.REACTION_BASE_DURATION.get()
+                * (1.0D + effectiveLevel * ElementCombatConfig.REACTION_COOLDOWN_PER_LEVEL.get()));
         target.addEffect(new MobEffectInstance(reactionMarker, cooldown, 0));
 
         // 反应特效（只有新反应才会走到这里，天然防抖）
         spawnReactionParticles(target, reactionMarker);
 
-        return BASE_DAMAGE * percentage;
+        return ElementCombatConfig.REACTION_BASE_DAMAGE.get() * percentage;
     }
 
     /**
@@ -190,13 +180,13 @@ public final class ReactionEngine {
         double z = target.getZ();
 
         if (reactionMarker == ReactionInit.MELT.get()) {
-            // 融化（冰+火）：白色水汽 + 火焰
+            // 融化：白色水汽 + 火焰
             serverLevel.sendParticles(ParticleTypes.CLOUD, x, y, z, 8, 0.5D, 0.5D, 0.5D, 0.1D);
             serverLevel.sendParticles(ParticleTypes.FLAME, x, y, z, 6, 0.4D, 0.4D, 0.4D, 0.1D);
 
             target.playSound(SoundEvents.GENERIC_EXTINGUISH_FIRE, 0.6F, 1.0F);
         } else if (reactionMarker == ReactionInit.SUPERCONDUCT.get()) {
-            // 超导（冰+电）：亮紫色粒子 + 大冰晶
+            // 超导：亮紫色粒子 + 大冰晶
             serverLevel.sendParticles(new DustParticleOptions(
                     new Vector3f(0.706F, 0.302F, 1.0F), 2.5F), x, y, z, 15, 1.0D, 1.0D, 1.0D, 0.25D);
 
@@ -205,7 +195,7 @@ public final class ReactionEngine {
 
             target.playSound(ReactionInit.SUPERCONDUCT_SOUND.get(), 0.2F, 0.8F);
         } else if (reactionMarker == ReactionInit.OVERLOAD.get()) {
-            // 超载（火+电）：爆炸（改小）+ 火焰（加量）
+            // 超载：爆炸（改小）+ 火焰（加量）
             serverLevel.sendParticles(ParticleTypes.EXPLOSION, x, y, z, 4, 0.3D, 0.3D, 0.3D, 0.1D);
             serverLevel.sendParticles(ParticleTypes.FLAME, x, y, z, 14, 0.5D, 0.5D, 0.5D, 0.2D);
 

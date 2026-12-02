@@ -13,7 +13,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
 /**
- * 电元素领域注册：元素状态标记（shocked）+ 雷电打击音效。
+ * 雷元素领域注册：元素状态标记（shocked）+ 雷电打击音效。
  */
 public final class LightningInit {
 

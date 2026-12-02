@@ -2,6 +2,7 @@ package com.animator70.elementcombat;
 
 import com.animator70.elementcombat.api.element.ElementRegistry;
 import com.animator70.elementcombat.config.ElementCombatConfig;
+import com.animator70.elementcombat.config.ElementCombatClientConfig;
 import com.animator70.elementcombat.element.fire.FireElement;
 import com.animator70.elementcombat.element.fire.FireInit;
 import com.animator70.elementcombat.element.ice.IceElement;
@@ -38,6 +39,7 @@ public class ElementCombat {
 
         ModNetwork.register();
         context.registerConfig(ModConfig.Type.COMMON, ElementCombatConfig.SPEC);
+        context.registerConfig(ModConfig.Type.CLIENT, ElementCombatClientConfig.SPEC);
     }
 
     /**

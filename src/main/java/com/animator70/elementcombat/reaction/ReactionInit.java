@@ -15,7 +15,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
 /**
- * 元素反应领域注册：反应标记（融化/超导/超载）+ 超导音效。
+ * 元素反应领域注册：反应标记 + 反应音效。
  * 元素状态标记（frozen/blaze/shocked）归各元素领域注册（见各元素 Init）。
  */
 public final class ReactionInit {
@@ -28,7 +28,7 @@ public final class ReactionInit {
             ForgeRegistries.SOUND_EVENTS,
             ElementCombatConstants.MODID);
 
-    // 反应标记（冰+火=融化 / 冰+电=超导 / 火+电=超载）
+    // 反应标记
     public static final RegistryObject<MobEffect> MELT = MOB_EFFECTS.register("melt", MeltEffect::new);
     public static final RegistryObject<MobEffect> SUPERCONDUCT = MOB_EFFECTS.register("superconduct",
             SuperconductEffect::new);

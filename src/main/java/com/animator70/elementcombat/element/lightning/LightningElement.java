@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * 电元素攻击：闪电链（带冷却，防止手速过快导致鬼畜）。
+ * 雷元素攻击：闪电链（带冷却，防止手速过快导致鬼畜）。
  * 对外唯一入口，由 trigger 通过 {@link ElementRegistry} 收敛调用。
  */
 public class LightningElement implements IElement {
@@ -34,7 +34,7 @@ public class LightningElement implements IElement {
     @Override
     public float onHit(LivingEntity attacker, LivingEntity target, int amplifier) {
         long now = attacker.level().getGameTime();
-        long cooldown = ElementCombatConfig.CHAIN_COOLDOWN.get();
+        long cooldown = ElementCombatConfig.LIGHTNING_COOLDOWN.get();
         Long lastTrigger = LAST_TRIGGER_TIME.get(attacker.getUUID());
 
         // 冷却过了才触发

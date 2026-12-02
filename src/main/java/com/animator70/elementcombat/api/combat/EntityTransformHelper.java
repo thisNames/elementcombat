@@ -21,9 +21,9 @@ public final class EntityTransformHelper {
      * 变体转换：根据配置选择魔法电转换或原版雷击转换。
      */
     public static void applyConversion(Level level, LivingEntity entity) {
-        if (ElementCombatConfig.USE_VANILLA_LIGHTNING.get()) {
+        if (ElementCombatConfig.LIGHTNING_USE_VANILLA.get()) {
             applyThunderConversion(level, entity);
-        } else if (ElementCombatConfig.MAGIC_CREEPER_CONVERSION.get()) {
+        } else if (ElementCombatConfig.LIGHTNING_CREEPER_CONVERSION.get()) {
             applyMagicCreeperConversion(entity);
         }
     }
