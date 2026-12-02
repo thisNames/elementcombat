@@ -23,11 +23,6 @@ public class FireElement implements IElement {
     }
 
     @Override
-    public MobEffect attackEffect() {
-        return FireInit.FIRE_ATTACK.get();
-    }
-
-    @Override
     public MobEffect statusEffect() {
         return FireInit.BLAZE.get();
     }

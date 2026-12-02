@@ -1,6 +1,6 @@
 package com.animator70.elementcombat.element.ice.capability;
 
-import com.animator70.elementcombat.ElementCombat;
+import com.animator70.elementcombat.ElementCombatConstants;
 
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -66,7 +66,7 @@ public class FrozenCapability {
      */
     public static void attach(AttachCapabilitiesEvent<Entity> event) {
         if (event.getObject() instanceof LivingEntity) {
-            event.addCapability(new ResourceLocation(ElementCombat.MODID, "frozen"), new Provider());
+            event.addCapability(new ResourceLocation(ElementCombatConstants.MODID, "frozen"), new Provider());
         }
     }
 

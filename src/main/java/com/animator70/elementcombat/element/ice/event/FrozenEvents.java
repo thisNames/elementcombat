@@ -1,6 +1,6 @@
 package com.animator70.elementcombat.element.ice.event;
 
-import com.animator70.elementcombat.ElementCombat;
+import com.animator70.elementcombat.ElementCombatConstants;
 import com.animator70.elementcombat.element.ice.IceInit;
 import com.animator70.elementcombat.element.ice.capability.FrozenCapability;
 import com.animator70.elementcombat.network.ModNetwork;
@@ -24,7 +24,7 @@ import net.minecraftforge.fml.common.Mod;
  * 1. 给所有 LivingEntity 附加冰冻 Capability
  * 2. 监听 FROZEN 效果的生命周期（添加/到期/移除），自动同步冰块渲染状态
  */
-@Mod.EventBusSubscriber(modid = ElementCombat.MODID)
+@Mod.EventBusSubscriber(modid = ElementCombatConstants.MODID)
 public class FrozenEvents {
 
     /**

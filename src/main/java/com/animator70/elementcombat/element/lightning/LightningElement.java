@@ -27,11 +27,6 @@ public class LightningElement implements IElement {
     }
 
     @Override
-    public MobEffect attackEffect() {
-        return LightningInit.LIGHTNING_ATTACK.get();
-    }
-
-    @Override
     public MobEffect statusEffect() {
         return LightningInit.SHOCKED.get();
     }

@@ -18,11 +18,6 @@ public interface IElement {
     ElementType type();
 
     /**
-     * 触发本元素需要攻击者持有的攻击 buff（当前触发方式为「持有效果」）。
-     */
-    MobEffect attackEffect();
-
-    /**
      * 本元素攻击施加给目标的状态效果（frozen / blaze / shocked）。
      * 供反应系统通过 {@link ElementRegistry} 查询，避免直接 import 具体元素类。
      */

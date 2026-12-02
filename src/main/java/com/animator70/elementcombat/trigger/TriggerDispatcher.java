@@ -1,6 +1,6 @@
 package com.animator70.elementcombat.trigger;
 
-import com.animator70.elementcombat.ElementCombat;
+import com.animator70.elementcombat.ElementCombatConstants;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,7 +13,7 @@ import net.minecraftforge.fml.common.Mod;
  * 触发分发器：监听攻击事件，把所有触发器贡献的额外伤害累加后一次性结算。
  * 遍历全部触发器（不命中即 return），支持多种触发方式同时生效。
  */
-@Mod.EventBusSubscriber(modid = ElementCombat.MODID)
+@Mod.EventBusSubscriber(modid = ElementCombatConstants.MODID)
 public class TriggerDispatcher {
 
     @SubscribeEvent

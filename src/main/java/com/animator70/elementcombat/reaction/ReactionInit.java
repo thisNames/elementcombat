@@ -1,6 +1,6 @@
 package com.animator70.elementcombat.reaction;
 
-import com.animator70.elementcombat.ElementCombat;
+import com.animator70.elementcombat.ElementCombatConstants;
 import com.animator70.elementcombat.reaction.effect.MeltEffect;
 import com.animator70.elementcombat.reaction.effect.OverloadEffect;
 import com.animator70.elementcombat.reaction.effect.SuperconductEffect;
@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffect;
 
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -21,11 +22,11 @@ public final class ReactionInit {
 
     public static final DeferredRegister<MobEffect> MOB_EFFECTS = DeferredRegister.create(
             ForgeRegistries.MOB_EFFECTS,
-            ElementCombat.MODID);
+            ElementCombatConstants.MODID);
 
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(
             ForgeRegistries.SOUND_EVENTS,
-            ElementCombat.MODID);
+            ElementCombatConstants.MODID);
 
     // 反应标记（冰+火=融化 / 冰+电=超导 / 火+电=超载）
     public static final RegistryObject<MobEffect> MELT = MOB_EFFECTS.register("melt", MeltEffect::new);
@@ -36,5 +37,10 @@ public final class ReactionInit {
     // 超导音效
     public static final RegistryObject<SoundEvent> SUPERCONDUCT_SOUND = SOUND_EVENTS.register(
             "superconduct",
-            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ElementCombat.MODID, "superconduct")));
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ElementCombatConstants.MODID, "superconduct")));
+
+    public static void register(IEventBus bus) {
+        MOB_EFFECTS.register(bus);
+        SOUND_EVENTS.register(bus);
+    }
 }

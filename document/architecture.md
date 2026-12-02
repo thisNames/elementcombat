@@ -53,17 +53,13 @@ src/main/java/com/animator70/elementcombat/
 ├─ element/                               元素领域（各元素高内聚）
 │  ├─ fire/
 │  │  ├─ FireElement.java                 implements IElement（对外唯一入口）
-│  │  ├─ FireInit.java                    注册 fire_attack + blaze
-│  │  └─ effect/
-│  │     ├─ FireAttackEffect.java         火攻击 buff
-│  │     └─ BlazeEffect.java              烈焰状态（点燃语义标记）
+│  │  ├─ FireInit.java                    注册 blaze（元素状态）
+│  │  └─ effect/BlazeEffect.java          烈焰状态（点燃语义标记）
 │  │
 │  ├─ ice/
 │  │  ├─ IceElement.java                  implements IElement（对外唯一入口）
-│  │  ├─ IceInit.java                     注册 ice_attack + frozen
-│  │  ├─ effect/
-│  │  │  ├─ IceAttackEffect.java          冰攻击 buff
-│  │  │  └─ FrozenEffect.java             冰封状态（语义标记）
+│  │  ├─ IceInit.java                     注册 frozen（元素状态）
+│  │  ├─ effect/FrozenEffect.java         冰封状态（语义标记）
 │  │  ├─ capability/FrozenCapability.java 冰冻状态 Capability
 │  │  ├─ event/FrozenEvents.java          冰封效果生命周期同步
 │  │  ├─ network/SetFrozenPacket.java     冰冻状态同步包
@@ -71,10 +67,8 @@ src/main/java/com/animator70/elementcombat/
 │  │
 │  └─ lightning/
 │     ├─ LightningElement.java            implements IElement（含闪电链冷却）
-│     ├─ LightningInit.java               注册 lightning_attack + shocked + 雷声音效
-│     ├─ effect/
-│     │  ├─ LightningAttackEffect.java     电攻击 buff
-│     │  └─ ShockedEffect.java             感电状态（每 tick 定身）
+│     ├─ LightningInit.java               注册 shocked + 雷声音效
+│     ├─ effect/ShockedEffect.java        感电状态（每 tick 定身）
 │     ├─ chain/ChainLightningHelper.java  闪电链逻辑（AOE + 逐级递减）
 │     ├─ event/LightningCooldownEvents.java 冷却记录清理
 │     ├─ network/ChainLightningPacket.java  闪电链同步包
@@ -86,7 +80,12 @@ src/main/java/com/animator70/elementcombat/
    ├─ ITrigger.java                       触发器契约
    ├─ TriggerRegistry.java                触发器注册表
    ├─ TriggerDispatcher.java              攻击事件（LivingHurtEvent）分发
-   ├─ effect/EffectTrigger.java           持有效果触发（当前唯一实现）
+   ├─ effect/
+   │  ├─ EffectTrigger.java               持有效果触发（持有「效果 → 元素」映射）
+   │  ├─ TriggerEffects.java              注册触发效果（fire_attack 等资格标记）
+   │  ├─ FireAttackEffect.java            火元素触发效果
+   │  ├─ IceAttackEffect.java             冰元素触发效果
+   │  └─ LightningAttackEffect.java       电元素触发效果
    └─ item/ItemTrigger.java               手持物品触发（预留空实现）
 ```
 
@@ -124,7 +123,7 @@ src/main/java/com/animator70/elementcombat/
 | `api` | 契约 + 公共工具 | 被 `element` / `trigger` / `reaction` 引用，**不反向依赖它们** |
 | `element` | 各元素实现 | 依赖 `api`、`config`、`reaction` |
 | `reaction` | 反应引擎 + 反应标记 | 依赖 `api`、`config`（通过契约查询元素状态） |
-| `trigger` | 触发方式 | 依赖 `api`（通过 `ElementRegistry` 访问元素） |
+| `trigger` | 触发方式（持有「触发内容 → 元素」映射） | 依赖 `api`（通过 `ElementRegistry` 触发元素）；`element` 不反向依赖 `trigger` |
 | `ElementCombat` | 组装层 | 唯一知道所有模块的地方 |
 
 ---
@@ -137,13 +136,16 @@ src/main/java/com/animator70/elementcombat/
 ### 2. 元素状态归各元素 + 契约查询（避免循环依赖）
 `frozen` / `blaze` / `shocked` 三个「元素状态效果」是各元素攻击施加的效果（如 `ShockedEffect` 每 tick 定身），语义上归各元素领域。反应引擎需要读取这些状态时，通过 `IElement.statusEffect()` 契约 + `ElementRegistry` 查询，而非直接 import 具体元素类，从而避免「元素 → 反应 → 元素」的循环依赖。反应领域只保留纯反应标记（`melt` / `superconduct` / `overload`）。
 
-### 3. 注册模式（内聚 + Forge 注册时序）
+### 3. 触发内容归 trigger（element 不感知触发方式）
+触发效果（`fire_attack` / `ice_attack` / `lightning_attack`）只是「持有效果触发」方式的资格标记，属于 trigger 领域。元素（element）只暴露 `type()` + `statusEffect()` + `onHit()`，完全不感知「怎么被触发」。trigger 领域统一持有「触发内容 → 元素」映射（`EffectTrigger` 里 effect → ElementType；未来 `ItemTrigger` 里 item → ElementType）。新增触发方式时 element 零改动。
+
+### 4. 注册模式（内聚 + Forge 注册时序）
 每个领域的 `XxxInit` 持有自己的 `DeferredRegister` 与 `RegistryObject`；主类构造时统一调用各 `Init.X.register(modEventBus)`。内聚的是「注册内容」，注册时机仍由主类统一触发（Forge 强制要求）。
 
-### 4. 客户端隔离
+### 5. 客户端隔离
 各元素 `client/` 下的类通过 `@OnlyIn(Dist.CLIENT)` / `@EventBusSubscriber(Dist.CLIENT)` 隔离，服务端不会类加载到客户端类。
 
-### 5. 契约参数用 int 等级
+### 6. 契约参数用 int 等级
 `IElement.onHit(attacker, target, int amplifier)` 传等级而非 `MobEffectInstance`，使契约与 `trigger` 不依赖具体 effect 实例。
 
 ---
@@ -152,26 +154,25 @@ src/main/java/com/animator70/elementcombat/
 
 以新增「风元素（wind）」为例：
 
-1. **创建元素目录** `element/wind/`：
-   ```
-   element/wind/
-   ├─ WindElement.java        implements IElement
-   ├─ WindInit.java           注册 wind_attack
-   └─ effect/WindAttackEffect.java
-   ```
-
-2. **在 `api/element/ElementType.java` 增加枚举值**：
+1. **在 `api/element/ElementType.java` 增加枚举值**：
    ```java
    public enum ElementType {
        FIRE, ICE, LIGHTNING, WIND
    }
    ```
 
-3. **实现 `WindElement`**：
+2. **创建元素目录** `element/wind/`（元素只含自身逻辑与状态，不含触发内容）：
+   ```
+   element/wind/
+   ├─ WindElement.java        implements IElement
+   ├─ WindInit.java           注册 wind 元素状态效果
+   └─ effect/WindStatusEffect.java
+   ```
+
+3. **实现 `WindElement`**（只暴露 type / statusEffect / onHit，不感知触发）：
    ```java
    public class WindElement implements IElement {
        @Override public ElementType type() { return ElementType.WIND; }
-       @Override public MobEffect attackEffect() { return WindInit.WIND_ATTACK.get(); }
        @Override public MobEffect statusEffect() { return WindInit.WIND_STATUS.get(); }
        @Override public float onHit(LivingEntity attacker, LivingEntity target, int amplifier) {
            // 施加风元素效果，返回额外伤害
@@ -180,15 +181,18 @@ src/main/java/com/animator70/elementcombat/
    }
    ```
 
-4. **在主类 `ElementCombat` 注册**：
+4. **在主类注册元素与其状态**：
    ```java
    WindInit.MOB_EFFECTS.register(modEventBus);
    ElementRegistry.register(new WindElement());
    ```
 
-5. **如需新元素状态/反应**：新元素状态效果归本元素目录（`element/wind/effect/` 注册，经 `statusEffect()` 暴露）；新反应判定在 `reaction` 领域的 `ReactionEngine` 中补充。
+5. **如需触发该元素**：在 `trigger/effect/` 新增触发效果（如 `wind_attack`），并在 `EffectTrigger` 增加一行映射：
+   ```java
+   total += tryTrigger(attacker, target, TriggerEffects.WIND_ATTACK, ElementType.WIND);
+   ```
 
-完成后 `EffectTrigger` **零改动**即可自动支持新元素（因为它遍历 `ElementRegistry.all()`）。
+6. **如需新元素状态/反应**：新元素状态效果归本元素目录注册；新反应判定在 `reaction` 领域 `ReactionEngine` 中补充。
 
 ---
 
@@ -200,7 +204,7 @@ src/main/java/com/animator70/elementcombat/
    ```java
    public class ItemTrigger implements ITrigger {
        @Override public float dispatch(LivingEntity attacker, LivingEntity target) {
-           // 检查攻击者手持物品，匹配则触发对应元素
+           // 持有「物品 → 元素」映射，检查手持物品并触发对应元素
            return 0.0F;
        }
    }

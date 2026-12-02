@@ -23,11 +23,6 @@ public class IceElement implements IElement {
     }
 
     @Override
-    public MobEffect attackEffect() {
-        return IceInit.ICE_ATTACK.get();
-    }
-
-    @Override
     public MobEffect statusEffect() {
         return IceInit.FROZEN.get();
     }

@@ -1,6 +1,6 @@
 package com.animator70.elementcombat.network;
 
-import com.animator70.elementcombat.ElementCombat;
+import com.animator70.elementcombat.ElementCombatConstants;
 import com.animator70.elementcombat.config.ElementCombatConfig;
 import com.animator70.elementcombat.config.network.ConfigSyncPacket;
 import com.animator70.elementcombat.element.ice.network.SetFrozenPacket;
@@ -28,7 +28,7 @@ public class ModNetwork {
     private static final String PROTOCOL_VERSION = "1";
 
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(ElementCombat.MODID, "main"),
+            new ResourceLocation(ElementCombatConstants.MODID, "main"),
             () -> PROTOCOL_VERSION,
             PROTOCOL_VERSION::equals,
             PROTOCOL_VERSION::equals);
