@@ -35,6 +35,8 @@ public class ElementCombatConfig {
     // —— 火元素 ——
     public static final ForgeConfigSpec.IntValue FIRE_MAX_LEVEL;
     public static final ForgeConfigSpec.DoubleValue FIRE_BURN_DURATION;
+    public static final ForgeConfigSpec.DoubleValue FIRE_CENTER_DAMAGE;
+    public static final ForgeConfigSpec.DoubleValue FIRE_KNOCKBACK_BASE;
 
     // —— 冰元素 ——
     public static final ForgeConfigSpec.IntValue ICE_MAX_LEVEL;
@@ -43,6 +45,7 @@ public class ElementCombatConfig {
 
     // —— 战斗（公共）——
     public static final ForgeConfigSpec.DoubleValue COMBAT_LEVEL_MULTIPLIER;
+    public static final ForgeConfigSpec.DoubleValue COMBAT_KNOCKBACK_BASE;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -147,6 +150,14 @@ public class ElementCombatConfig {
                 .comment("火元素攻击的基础点燃时长（秒），随等级按倍率增长。")
                 .defineInRange("burnDuration", 5.0D, 0.0D, 120.0D);
 
+        FIRE_CENTER_DAMAGE = builder
+                .comment("火元素攻击的基础伤害，不依赖元素反应，随等级按倍率增长。")
+                .defineInRange("centerDamage", 5.0D, 0.0D, 100.0D);
+
+        FIRE_KNOCKBACK_BASE = builder
+                .comment("火元素攻击的击退基础强度，随等级按倍率增长。0 = 不击退。")
+                .defineInRange("knockbackBase", 1.0D, 0.0D, 10.0D);
+
         builder.pop();
 
         // 冰元素
@@ -174,6 +185,10 @@ public class ElementCombatConfig {
         COMBAT_LEVEL_MULTIPLIER = builder
                 .comment("元素攻击每级强度增量系数：强度 = 1 + (等级 - 1) × 此值。0.25 表示每级 +25%。")
                 .defineInRange("levelMultiplier", 0.25D, 0.0D, 10.0D);
+
+        COMBAT_KNOCKBACK_BASE = builder
+                .comment("全局击退系数：所有元素击退强度统一乘以该值。1.0 = 不缩放。")
+                .defineInRange("knockbackBase", 1.0D, 0.0D, 10.0D);
 
         builder.pop();
 

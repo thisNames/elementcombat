@@ -50,7 +50,9 @@ src/main/java/com/animator70/elementcombat/
 │
 ├─ element/                               元素领域（各元素高内聚）
 │  ├─ fire/
-│  │  ├─ FireElement.java                 implements IElement（对外唯一入口）
+│  │  ├─ FireElement.java                 implements IElement（入口 + 编排）
+│  │  ├─ FireCombatHelper.java            攻击影响（点燃 / 标记 / 击退）
+│  │  ├─ FireDamage.java                  伤害计算（基础 + 反应）
 │  │  ├─ FireInit.java                    注册 blaze（元素状态）
 │  │  └─ effect/BlazeEffect.java          烈焰状态（点燃语义标记）
 │  │
@@ -153,6 +155,9 @@ src/main/java/com/animator70/elementcombat/
 
 ### 8. 配置分层（COMMON + CLIENT，不跨端同步）
 配置按「读取端」拆两个文件：`ElementCombatConfig`（COMMON，服务端数值/机制）+ `ElementCombatClientConfig`（CLIENT，客户端视觉）。不跨端同步——服务端逻辑只读 common，客户端渲染只读 client，各自独立，避免服务端配置污染玩家本地客户端配置。完整清单见 `document/config_server.md`（服务端）与 `document/config_client.md`（客户端）。
+
+### 9. 元素攻击 = 伤害 + 影响（入口编排，两者解耦）
+一次元素攻击本质由「伤害」（查询，返回 float）与「影响」（命令，void 改变目标状态：点燃 / 标记 / 击退）两部分组成。入口（如 `FireElement.onHit`）负责编排两者——先应用影响、再计算伤害；伤害的真实结算在 trigger 事件层（`TriggerDispatcher`），天然晚于影响。两者分别收敛到独立类（fire 的 `FireDamage` / `FireCombatHelper`），互不依赖；影响内部的无效操作短路（如击退强度 ≤ 0）由工具层（`KnockbackHelper`）统一处理，元素层不做校验。
 
 ---
 

@@ -1,19 +1,15 @@
 package com.animator70.elementcombat.element.fire;
 
 import com.animator70.elementcombat.api.combat.AttackMultipliers;
-import com.animator70.elementcombat.api.combat.KnockbackHelper;
 import com.animator70.elementcombat.api.element.ElementType;
 import com.animator70.elementcombat.api.element.IElement;
-import com.animator70.elementcombat.config.ElementCombatConfig;
-import com.animator70.elementcombat.reaction.ReactionEngine;
 
 import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * 火元素攻击：点燃 + 烈焰标记 + 击退（等级越高持续越久、击退越强）。
- * 对外唯一入口，由 trigger 通过 {@link ElementRegistry} 收敛调用。
+ * 火元素攻击：对外唯一入口，由 trigger 通过 {@link ElementRegistry} 收敛调用。
+ * 编排伤害（{@link FireDamage}）与影响（{@link FireCombatHelper}）。
  */
 public class FireElement implements IElement {
 
@@ -29,26 +25,10 @@ public class FireElement implements IElement {
 
     @Override
     public float onHit(LivingEntity attacker, LivingEntity target, int level) {
-        double fireMultiplier = AttackMultipliers.of(level);
+        double multiplier = AttackMultipliers.of(level);
 
-        // 烈焰标记等级 = 元素攻击等级（level 1 起 → amplifier 0 起）
-        int blazeAmplifier = level - 1;
+        FireCombatHelper.applyImpacts(attacker, target, level, multiplier);
 
-        // 燃烧时间随等级增加（冰克制火：目标身上有冰封状态时不点燃）
-        if (!ReactionEngine.hasStatus(target, ElementType.ICE)) {
-            target.setSecondsOnFire((int) Math.round(ElementCombatConfig.FIRE_BURN_DURATION.get() * fireMultiplier));
-        }
-        // 添加烈焰标记
-        target.addEffect(new MobEffectInstance(
-                FireInit.BLAZE.get(),
-                ElementCombatConfig.ELEMENT_MARKER_DURATION.get(), blazeAmplifier));
-
-        // 元素反应：检查目标已有元素标记并触发对应反应，返回反应伤害（不结算）
-        double reactionDamage = ReactionEngine.applyBlazeReactions(target, level);
-
-        // 击退
-        KnockbackHelper.knockback(target, attacker, (float) fireMultiplier);
-
-        return (float) reactionDamage;
+        return FireDamage.calculate(target, level, multiplier);
     }
 }
