@@ -3,6 +3,8 @@ package com.animator70.elementcombat.element.fire;
 import com.animator70.elementcombat.api.combat.AttackMultipliers;
 import com.animator70.elementcombat.api.element.ElementType;
 import com.animator70.elementcombat.api.element.IElement;
+import com.animator70.elementcombat.element.fire.combat.FireCombatHelper;
+import com.animator70.elementcombat.element.fire.combat.FireDamage;
 
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;

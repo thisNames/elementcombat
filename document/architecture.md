@@ -2,6 +2,8 @@
 
 > 本文档记录本模组从「技术分层（NA）」重构为「业务领域（AN）」后的最终架构，以及后续扩展（新增元素、新增触发方式）的方法。
 
+> 文档里写到的基本上都已经完成。
+
 ---
 
 ## 一、架构理念：NA → AN
@@ -22,6 +24,7 @@
 src/main/java/com/animator70/elementcombat/
 │
 ├─ ElementCombat.java                     组装层（唯一知道所有模块的地方）
+├─ ElementCombatConstants.java            模组全局常量（MODID 等，供各模块共享，避免反向依赖主类）
 │
 ├─ network/                               网络基础设施（全局单例）
 │  └─ ModNetwork.java                     通道注册 + 发送原语
@@ -51,17 +54,24 @@ src/main/java/com/animator70/elementcombat/
 ├─ element/                               元素领域（各元素高内聚）
 │  ├─ fire/
 │  │  ├─ FireElement.java                 implements IElement（入口 + 编排）
-│  │  ├─ FireCombatHelper.java            攻击影响（点燃 / 标记 / 击退）
-│  │  ├─ FireDamage.java                  伤害计算（基础 + 反应）
 │  │  ├─ FireInit.java                    注册 blaze（元素状态）
+│  │  ├─ combat/
+│  │  │  ├─ FireCombatHelper.java         攻击影响（点燃 / 标记 / 击退）
+│  │  │  └─ FireDamage.java               伤害计算（基础 + 反应）
 │  │  └─ effect/BlazeEffect.java          烈焰状态（点燃语义标记）
 │  │
 │  ├─ ice/
-│  │  ├─ IceElement.java                  implements IElement（对外唯一入口）
+│  │  ├─ IceElement.java                  implements IElement（对外唯一入口 + 编排）
 │  │  ├─ IceInit.java                     注册 frozen（元素状态）
-│  │  ├─ effect/FrozenEffect.java         冰封状态（语义标记）
-│  │  ├─ capability/FrozenCapability.java 冰冻状态 Capability
-│  │  ├─ event/FrozenEvents.java          冰封效果生命周期同步
+│  │  ├─ combat/
+│  │  │  ├─ IceCombatHelper.java          攻击影响（冰封标记 / 缓慢 / 挖掘疲劳 / 灭火）
+│  │  │  └─ IceDamage.java                伤害计算（基础 + 反应）
+│  │  ├─ effect/
+│  │  │  ├─ FrozenEffect.java             冰封状态（语义标记）
+│  │  │  └─ FrozenEffectEvents.java       冰封效果生命周期同步
+│  │  ├─ capability/
+│  │  │  ├─ FrozenCapability.java         冰冻状态 Capability（纯数据 + Provider）
+│  │  │  └─ FrozenCapabilityEvents.java   Capability 附加事件
 │  │  ├─ network/SetFrozenPacket.java     冰冻状态同步包
 │  │  └─ client/FrozenRenderHandler.java  冰块渲染（纯视觉）
 │  │
@@ -157,7 +167,10 @@ src/main/java/com/animator70/elementcombat/
 配置按「读取端」拆两个文件：`ElementCombatConfig`（COMMON，服务端数值/机制）+ `ElementCombatClientConfig`（CLIENT，客户端视觉）。不跨端同步——服务端逻辑只读 common，客户端渲染只读 client，各自独立，避免服务端配置污染玩家本地客户端配置。完整清单见 `document/config_server.md`（服务端）与 `document/config_client.md`（客户端）。
 
 ### 9. 元素攻击 = 伤害 + 影响（入口编排，两者解耦）
-一次元素攻击本质由「伤害」（查询，返回 float）与「影响」（命令，void 改变目标状态：点燃 / 标记 / 击退）两部分组成。入口（如 `FireElement.onHit`）负责编排两者——先应用影响、再计算伤害；伤害的真实结算在 trigger 事件层（`TriggerDispatcher`），天然晚于影响。两者分别收敛到独立类（fire 的 `FireDamage` / `FireCombatHelper`），互不依赖；影响内部的无效操作短路（如击退强度 ≤ 0）由工具层（`KnockbackHelper`）统一处理，元素层不做校验。
+一次元素攻击本质由「伤害」（查询，返回 float）与「影响」（命令，void 改变目标状态：点燃 / 标记 / 击退）两部分组成。入口（如 `FireElement.onHit`）负责编排两者——先应用影响、再计算伤害；伤害的真实结算在 trigger 事件层（`TriggerDispatcher`），天然晚于影响。两者分别收敛到独立类（fire 的 `FireDamage` / `FireCombatHelper`、ice 的 `combat/IceDamage` / `combat/IceCombatHelper`），互不依赖；影响内部的无效操作短路（如击退强度 ≤ 0）由工具层（`KnockbackHelper`）统一处理，元素层不做校验。
+
+### 10. element 内部按 NA 技术层拆分，事件按职责归位
+AN 拆到 element 粒度为止：element 内部不再按业务切，改用 NA（技术层）拆分（`combat` / `effect` / `capability` / `client` / `network`），各技术子包高内聚。**事件不是独立业务域，而是技术机制**，因此不单独集中到 element 级 `event` 包，而是按职责本质归位到对应技术子包：capability 附加事件归 `capability/`，效果生命周期事件归 `effect/`，渲染事件归 `client/`。同时**数据类与事件类分离**：数据类（如 `FrozenCapability`）只承载数据 + Provider，不依赖事件类型；attach 等注册逻辑归事件类（`FrozenCapabilityEvents`）。
 
 ---
 

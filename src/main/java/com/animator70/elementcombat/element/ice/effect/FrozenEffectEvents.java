@@ -1,4 +1,4 @@
-package com.animator70.elementcombat.element.ice.event;
+package com.animator70.elementcombat.element.ice.effect;
 
 import com.animator70.elementcombat.ElementCombatConstants;
 import com.animator70.elementcombat.element.ice.IceInit;
@@ -9,31 +9,20 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 
-import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * 冰冻状态相关事件：
- * 1. 给所有 LivingEntity 附加冰冻 Capability
- * 2. 监听 FROZEN 效果的生命周期（添加/到期/移除），自动同步冰块渲染状态
+ * FROZEN 效果的生命周期事件：监听添加 / 到期 / 移除，自动同步冰块渲染状态。
+ * 归属 effect 技术子包——这些监听的是 MobEffectEvent，本质是 effect 技术职责。
  */
 @Mod.EventBusSubscriber(modid = ElementCombatConstants.MODID)
-public class FrozenEvents {
-
-    /**
-     * 给每个 LivingEntity 动态附加冰冻 Capability
-     */
-    @SubscribeEvent
-    public static void onAttachCapabilities(AttachCapabilitiesEvent<Entity> event) {
-        FrozenCapability.attach(event);
-    }
+public class FrozenEffectEvents {
 
     /**
      * FROZEN 效果添加：设 Capability + 同步给所有追踪者

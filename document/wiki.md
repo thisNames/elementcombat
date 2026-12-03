@@ -1,0 +1,110 @@
+# Element Combat 快速上手（Wiki）
+
+> 给接手的开发者的「传承」文档：用最短时间了解项目全貌、架构、规范，知道该读哪些文档、怎么快速接手。
+
+---
+
+## 一、项目是什么
+
+一个 Minecraft Forge 1.20.1 模组，提供「元素」攻击玩法：
+
+- 元素攻击可扩展，目前已实现三种：**火**（点燃 + 击退）、**冰**（冰封 + 减速 + 灭火）、**雷**（闪电链 AOE + 感电定身）。
+- 元素两两组合触发**元素反应**：融化（冰+火）、超导（冰+电）、超载（火+电）。
+- 触发方式独立于元素，可随时扩展：持有效果（已实现）、手持物品（预留）。
+
+## 二、技术栈
+
+| 项 | 值 |
+|---|---|
+| Minecraft | 1.20.1 |
+| Forge | 47.4.10 |
+| Java | 17（工具链强制） |
+| Mappings | Parchment `2023.09.03-1.20.1` |
+| 构建 | Gradle（ForgeGradle） |
+| `mod_id` | `elementcombat` |
+| 根包名 | `com.animator70.elementcombat` |
+
+## 三、架构与理念
+
+**一句话：AN 拆到 element，element 内 NA（技术层）。**
+
+顶层按业务领域（AN）拆：
+
+- `element/`：各元素高内聚（fire / ice / lightning）
+- `reaction/`：元素反应（跨元素共享）
+- `trigger/`：触发方式（决定「什么条件触发元素」）
+- `api/`：契约 + 公共工具（无反向依赖）
+- `config/`、`network/`、`ElementCombat`（组装层，唯一知道所有模块）
+
+element 内部按技术层（NA）拆（按需）：`combat/`、`effect/`、`capability/`、`client/`、`network/`。
+
+核心原则：
+
+1. **接口 + 注册表（依赖倒置）**：外部通过 `IElement` + `ElementRegistry` 访问元素，不直接 import 具体元素类。
+2. **事件按职责归位**：事件不是业务域，按技术职责归到对应子包，不集中到 `event/` 包。
+3. **数据 / 事件分离**：数据类（Capability）只承载数据 + Provider，不依赖事件类型。
+4. **模块自注册 + 常量解耦**：`XxxInit.register(bus)` 自行挂载，`MODID` 集中到 `ElementCombatConstants`。
+5. **单向无环依赖**：`trigger → api → element`；`element → reaction`；不反向。
+
+> 完整架构图、目录结构、依赖方向、设计决策、扩展方法见 `architecture.md`。
+
+## 四、项目阶段
+
+按 `stage-log.md` 的演进，当前处于「element 内 NA 技术层拆分」阶段：
+
+- ✅ fire：已对齐 `combat/` 子包
+- ✅ ice：已做 NA 技术层拆分（combat 子包 + 事件归位 + 数据/事件分离）
+- ⬜ lightning：尚未做 NA 技术层拆分（`chain/`、集中式 `event/` 仍平铺）
+
+## 五、文档地图
+
+| 文档 | 作用 | 何时读 |
+|---|---|---|
+| `wiki.md`（本文） | 项目全貌 + 接手指南 | 第一步 |
+| `architecture.md` | 架构、目录结构、依赖方向、设计决策、扩展方法 | 了解架构 / 新增元素 / 新增触发方式 |
+| `mechanics.md` | 伤害、倍率、反应公式、闪电链成长 | 改数值 / 查计算规则 |
+| `config_server.md` | 服务端配置（COMMON）全清单 | 改数值配置 |
+| `config_client.md` | 客户端配置（CLIENT）全清单 | 改视觉配置 |
+| `stage-log.md` | 阶段演进历史 + 当前状态 | 了解项目进展 / 某决策的来龙去脉 |
+| `refactoring_framework_test.md` | 重构后行为一致性测试清单 | 重构后进游戏验证 |
+| `technical_issues.md` | 开发技术层面问题讨论（如架构「洁癖」） | 遇到架构取舍争议时 |
+
+## 六、开发规范与代码风格
+
+### 构建命令
+
+| 命令 | 作用 |
+|---|---|
+| `gradlew.bat compileJava` | 编译（快速验证） |
+| `gradlew.bat runClient` | 运行客户端 |
+| `gradlew.bat runServer` | 运行服务端 |
+| `gradlew.bat build` | 完整构建 + reobfJar 打包 |
+
+### 包结构约定
+
+- 每个元素模块的约定结构：`XxxElement`（门面，实现 `IElement`）+ `XxxInit`（注册）+ `combat/XxxCombatHelper`（攻击影响）+ `combat/XxxDamage`（伤害计算）+ `effect/`（状态效果）+ 其它技术子包（capability / client / network，按需）。
+- 新增元素：见 `architecture.md` 第五节；新增触发方式：见第六节。
+
+### 代码风格
+
+- 工具类：`final class` + 私有构造器 + `public static` 方法。
+- 注释：中文 JavaDoc，说明「为什么」而不只是「是什么」。
+- 事件订阅：`@Mod.EventBusSubscriber(modid = ElementCombatConstants.MODID)`；客户端专属加 `value = Dist.CLIENT`。
+- 注册：`DeferredRegister` + `RegistryObject`，集中在 `XxxInit`。
+- 常量：全局常量集中到 `ElementCombatConstants`。
+- 私有辅助方法 = 内聚，不强行拆分（判断标准见 `technical_issues.md`）。
+
+### 工作流约定
+
+- **改代码必同步文档**：架构 / 阶段 / 配置 / 数值任一变动，都要同步对应文档，保证代码与文档一致。
+- **阶段留痕**：每完成一个阶段或模块的改动，在 `stage-log.md` 记一条阶段并更新「当前状态」。
+- **重构前验证**：纯搬移类重构，用 `refactoring_framework_test.md` 清单核对行为一致性。
+
+## 七、如何快速接手
+
+1. 读本文档（全貌）。
+2. 读 `architecture.md`（架构）+ `stage-log.md`（当前阶段）。
+3. 定位代码：源码在 `src/main/java/com/animator70/elementcombat/`，资源（mods.toml / lang / sounds / 贴图）在 `src/main/resources/`；从入口 `ElementCombat.java` 出发，沿调用链读一个元素（如 ice）的完整流程：`trigger → ElementRegistry → IElement.onHit → element 内部（combat / effect）`。
+4. 编译验证：`gradlew.bat compileJava`。
+5. 运行验证：`gradlew.bat runClient`，按 `refactoring_framework_test.md` 的测试清单实测。
+6. 改数值前先查 `mechanics.md` + `config_server.md` / `config_client.md`。

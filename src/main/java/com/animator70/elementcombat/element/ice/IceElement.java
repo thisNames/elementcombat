@@ -3,17 +3,15 @@ package com.animator70.elementcombat.element.ice;
 import com.animator70.elementcombat.api.combat.AttackMultipliers;
 import com.animator70.elementcombat.api.element.ElementType;
 import com.animator70.elementcombat.api.element.IElement;
-import com.animator70.elementcombat.config.ElementCombatConfig;
-import com.animator70.elementcombat.reaction.ReactionEngine;
+import com.animator70.elementcombat.element.ice.combat.IceCombatHelper;
+import com.animator70.elementcombat.element.ice.combat.IceDamage;
 
 import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * 冰元素攻击：冰封标记 + 缓慢 III + 挖掘疲劳 III（随等级持续）+ 灭火。
- * 对外唯一入口，由 trigger 通过 {@link ElementRegistry} 收敛调用。
+ * 冰元素攻击：对外唯一入口，由 trigger 通过 {@link ElementRegistry} 收敛调用。
+ * 编排影响与伤害：影响见 {@link IceCombatHelper}，伤害见 {@link IceDamage}。
  */
 public class IceElement implements IElement {
 
@@ -29,27 +27,10 @@ public class IceElement implements IElement {
 
     @Override
     public float onHit(LivingEntity attacker, LivingEntity target, int level) {
-        double iceMultiplier = AttackMultipliers.of(level);
+        double multiplier = AttackMultipliers.of(level);
 
-        // 冰封标记等级 = 元素攻击等级（level 1 起 → amplifier 0 起）；缓慢/挖掘疲劳保持固定 III
-        int frozenAmplifier = level - 1;
-        int duration = (int) Math.round(ElementCombatConfig.ICE_SLOW_DURATION.get() * iceMultiplier);
-
-        // 冰克制火：直接灭火
-        target.clearFire();
-
-        // 添加效果
-        target.addEffect(new MobEffectInstance(
-                IceInit.FROZEN.get(),
-                ElementCombatConfig.ELEMENT_MARKER_DURATION.get(),
-                frozenAmplifier));
-
-        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, ElementCombatConfig.ICE_SLOW_AMPLIFIER.get()));
-        target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, duration, ElementCombatConfig.ICE_SLOW_AMPLIFIER.get()));
-
-        // 元素反应：检查目标已有元素标记并触发对应反应，返回反应伤害（不结算）
-        double reactionDamage = ReactionEngine.applyFrozenReactions(target, level);
-
-        return (float) reactionDamage;
+        IceCombatHelper.applyImpacts(target, level, multiplier);
+        
+        return IceDamage.calculate(target, level, multiplier);
     }
 }

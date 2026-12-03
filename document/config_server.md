@@ -4,6 +4,8 @@
 
 > 服务端逻辑只读此文件，不跨端同步。
 
+---
+
 ## `[reaction]` 反应引擎
 
 | 配置项 | 说明 | 默认 | 范围 |
@@ -13,6 +15,8 @@
 | `elementMarkerDuration` | 元素状态标记统一时长（tick） | `60` | `1 ~ 1200` |
 | `reactionBaseDuration` | 反应标记基础时长（tick，充当冷却） | `40` | `1 ~ 1200` |
 | `cooldownPerLevel` | 反应冷却每级增量系数 | `0.5` | `0.0 ~ 10.0` |
+
+---
 
 ## `[element.lightning]` 雷元素（闪电链）
 
@@ -33,6 +37,8 @@
 | `useVanillaLightning` | 是否使用原版雷击（`false`=魔法电） | `false` | — |
 | `magicCreeperConversion` | 魔法电是否把苦力怕转闪电苦力怕 | `true` | — |
 
+---
+
 ## `[element.fire]` 火元素
 
 | 配置项 | 说明 | 默认 | 范围 |
@@ -42,6 +48,8 @@
 | `centerDamage` | 火元素基础伤害 | `5.0` | `0.0 ~ 100.0` |
 | `knockbackBase` | 击退基础强度（0 = 不击退） | `1.0` | `0.0 ~ 10.0` |
 
+---
+
 ## `[element.ice]` 冰元素
 
 | 配置项 | 说明 | 默认 | 范围 |
@@ -49,6 +57,9 @@
 | `maxLevel` | 元素攻击最大等级（1 起） | `3` | `1 ~ 10` |
 | `slowDuration` | 缓慢/挖掘疲劳基础时长（tick） | `200` | `1 ~ 1200` |
 | `slowAmplifier` | 缓慢/挖掘疲劳等级（2 = III 级） | `2` | `0 ~ 10` |
+| `centerDamage` | 冰元素基础伤害 | `5.0` | `0.0 ~ 100.0` |
+
+---
 
 ## `[combat]` 战斗（公共）
 

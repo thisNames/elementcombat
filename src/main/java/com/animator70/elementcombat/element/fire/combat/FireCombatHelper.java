@@ -1,8 +1,9 @@
-package com.animator70.elementcombat.element.fire;
+package com.animator70.elementcombat.element.fire.combat;
 
 import com.animator70.elementcombat.api.combat.KnockbackHelper;
 import com.animator70.elementcombat.api.element.ElementType;
 import com.animator70.elementcombat.config.ElementCombatConfig;
+import com.animator70.elementcombat.element.fire.FireInit;
 import com.animator70.elementcombat.reaction.ReactionEngine;
 
 import net.minecraft.world.effect.MobEffectInstance;
@@ -10,7 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 
 /**
  * 火元素攻击影响：点燃 + 烈焰标记 + 击退。
- * 由 {@link FireElement} 编排调用，不对外直接暴露。
+ * 由 FireElement 编排调用，不对外直接暴露。
  */
 public final class FireCombatHelper {
 

@@ -13,6 +13,10 @@
 | 5 | 配置重构 | COMMON + CLIENT 分层，按业务领域分组；新增配置/计算文档 | `37e357b` |
 | 6 | level 语义重构 | 元素攻击等级 amplifier（0 起）→ level（1 起） | `6516e92` |
 | 7 | fire 模块优化 | 入口编排 + 伤害/影响解耦；新增基础伤害与击退配置 | 未提交 |
+| 8 | ice 模块优化 | element 内 NA 技术层拆分：combat 子包 + 事件按职责归位 + 数据/事件分离 | 未提交 |
+| 9 | fire combat 子包归位 | 与 ice 对齐：FireCombatHelper / FireDamage 收敛到 combat/ 子包 | 未提交 |
+
+---
 
 ## level 语义重构
 
@@ -26,15 +30,17 @@
 
 **涉及文件**：9 个 Java + 4 个文档。
 
-## fire 模块优化（最新阶段）
+---
+
+## fire 模块优化
 
 **目标**：火元素内部职责解耦——入口编排，伤害与影响分离。
 
 **结构**：
 
 - `FireElement`：入口 + 编排（算倍率 → 应用影响 → 计算伤害）。
-- `FireCombatHelper`：攻击影响（点燃 / 烈焰标记 / 击退）。
-- `FireDamage`：伤害计算（基础伤害 + 反应伤害）。
+- `combat/FireCombatHelper`：攻击影响（点燃 / 烈焰标记 / 击退）。
+- `combat/FireDamage`：伤害计算（基础伤害 + 反应伤害）。
 
 **新增配置**：
 
@@ -47,6 +53,34 @@
 - 攻击本质 = 伤害（查询）+ 影响（命令），两者解耦、互不依赖。
 - 无效击退短路下沉到 `KnockbackHelper`，元素层不校验。
 - 伤害分两层：基础伤害 + 反应伤害（反应引擎自动去重）。
+
+---
+
+## ice 模块优化
+
+**目标**：冰元素内部 NA（技术层）拆分——combat 子包 + 事件按职责归位 + 数据类与事件类分离。
+
+**结构**：
+
+- `IceElement`：对外唯一入口 + 编排（倍率 → 影响 → 伤害）。
+- `combat/`：`IceCombatHelper`（攻击影响）+ `IceDamage`（伤害计算），从根目录收敛。
+- `effect/`：`FrozenEffect`（定义）+ `FrozenEffectEvents`（效果生命周期同步）。
+- `capability/`：`FrozenCapability`（纯数据 + Provider）+ `FrozenCapabilityEvents`（attach 事件）。
+- `client/`、`network/`：保持不变。
+
+**设计要点**：
+
+- AN 拆到 element，element 内 NA（技术层）；事件按职责归位到对应技术子包，不集中到 `event/` 包。
+- 数据类不依赖事件类型：`attach` 逻辑从 `FrozenCapability` 迁至 `FrozenCapabilityEvents`。
+- 删除集中式 `event/FrozenEvents.java`，职责拆分到 capability / effect 子包。
+
+---
+
+## fire combat 子包归位（最新阶段）
+
+**目标**：与 ice 对齐，把已解耦的 fire 伤害/影响类物理归位到 `combat/` 子包。
+
+**要点**：纯目录归位，无业务逻辑变更；依赖方向 `FireElement` → `combat/`。
 
 ## 当前状态
 

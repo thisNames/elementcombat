@@ -42,6 +42,7 @@ public class ElementCombatConfig {
     public static final ForgeConfigSpec.IntValue ICE_MAX_LEVEL;
     public static final ForgeConfigSpec.IntValue ICE_SLOW_DURATION;
     public static final ForgeConfigSpec.IntValue ICE_SLOW_AMPLIFIER;
+    public static final ForgeConfigSpec.DoubleValue ICE_CENTER_DAMAGE;
 
     // —— 战斗（公共）——
     public static final ForgeConfigSpec.DoubleValue COMBAT_LEVEL_MULTIPLIER;
@@ -174,6 +175,10 @@ public class ElementCombatConfig {
         ICE_SLOW_AMPLIFIER = builder
                 .comment("冰元素攻击施加缓慢/挖掘疲劳的等级（0 = I 级，2 = III 级）。")
                 .defineInRange("slowAmplifier", 2, 0, 10);
+
+        ICE_CENTER_DAMAGE = builder
+                .comment("冰元素攻击的基础伤害，不依赖元素反应，随等级按倍率增长。")
+                .defineInRange("centerDamage", 5.0D, 0.0D, 100.0D);
 
         builder.pop();
 

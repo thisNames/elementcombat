@@ -1,4 +1,4 @@
-package com.animator70.elementcombat.element.fire;
+package com.animator70.elementcombat.element.fire.combat;
 
 import com.animator70.elementcombat.config.ElementCombatConfig;
 import com.animator70.elementcombat.reaction.ReactionEngine;

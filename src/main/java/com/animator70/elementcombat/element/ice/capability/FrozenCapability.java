@@ -1,24 +1,19 @@
 package com.animator70.elementcombat.element.ice.capability;
 
-import com.animator70.elementcombat.ElementCombatConstants;
-
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.common.capabilities.CapabilityToken;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.event.AttachCapabilitiesEvent;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 【冰】冰冻状态：冰元素攻击施加的“剩余冰冻 tick”。
+ * 【冰】冰冻状态：冰元素攻击施加的"剩余冰冻 tick"。
  * 状态存 Capability，通过自定义网络包（SetFrozenPacket）同步到所有追踪者，
  * 不依赖 vanilla 的 MobEffect 同步（后者在 1.20.1 对远程实体同步不可靠）。
  *
@@ -59,15 +54,6 @@ public class FrozenCapability {
      */
     public static LazyOptional<FrozenCapability> get(Entity entity) {
         return entity.getCapability(CAPABILITY);
-    }
-
-    /**
-     * 给每个 LivingEntity 动态附加冰冻 Capability
-     */
-    public static void attach(AttachCapabilitiesEvent<Entity> event) {
-        if (event.getObject() instanceof LivingEntity) {
-            event.addCapability(new ResourceLocation(ElementCombatConstants.MODID, "frozen"), new Provider());
-        }
     }
 
     /**
