@@ -79,7 +79,7 @@ AI 时代，最贵的不是写代码的时间，而是“想清楚怎么架构�
 
 ---
 
-## 关于链式伤害的归属（伤害 or 影响）
+## 关于链式伤害的归属（伤害 or 影响）（例：lightning）
 
 AOE 链式伤害无法 `setAmount`（`LivingHurtEvent` 只有一个 target），只能对每个链式目标独立 `hurt`，故它是「攻击特效（影响）」，不是「基础伤害」。
 
@@ -101,7 +101,7 @@ AOE 链式伤害无法 `setAmount`（`LivingHurtEvent` 只有一个 target），
 
 ## 关于「入口套入口」与内部瓦解
 
-`onHit` 直接转发给大而全的 `createChainLightning`（内部又编排完整流程），就是「入口套入口」。
+`onHit` 直接转发给大而全的 `createChainLightning`（旧版内部又编排完整流程），就是「入口套入口」。
 
 正确做法：**先内部瓦解**（拆 `ChainLightningHelper` 为纯算法 + combat 子包），**再外部收敛**（`onHit` 编排「冷却 → 倍率 → 中心伤害 → 特效」两个正交职责），与 fire/ice 同构。
 
