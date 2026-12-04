@@ -31,6 +31,7 @@ public class ElementCombatConfig {
     public static final ForgeConfigSpec.DoubleValue LIGHTNING_SYNC_DISTANCE;
     public static final ForgeConfigSpec.BooleanValue LIGHTNING_USE_VANILLA;
     public static final ForgeConfigSpec.BooleanValue LIGHTNING_CREEPER_CONVERSION;
+    public static final ForgeConfigSpec.BooleanValue LIGHTNING_CHAIN_KILL_CREDIT;
 
     // —— 火元素 ——
     public static final ForgeConfigSpec.IntValue FIRE_MAX_LEVEL;
@@ -137,6 +138,10 @@ public class ElementCombatConfig {
         LIGHTNING_CREEPER_CONVERSION = builder
                 .comment("魔法电模式下是否把苦力怕转换成闪电苦力怕。true = 转换（默认）；false = 不转换。")
                 .define("magicCreeperConversion", true);
+
+        LIGHTNING_CHAIN_KILL_CREDIT = builder
+                .comment("魔法电模式下，链式伤害是否归属攻击者（拉仇恨 + 算玩家击杀，掉经验/玩家击杀掉落物）。true = 归属（默认）；false = 不归属（不拉仇恨，也不算玩家击杀）。")
+                .define("chainKillCredit", true);
 
         builder.pop();
 

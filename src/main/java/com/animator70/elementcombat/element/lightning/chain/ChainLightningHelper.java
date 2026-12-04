@@ -1,119 +1,62 @@
 package com.animator70.elementcombat.element.lightning.chain;
 
-import com.animator70.elementcombat.api.combat.AttackMultipliers;
-import com.animator70.elementcombat.api.combat.EntityTransformHelper;
 import com.animator70.elementcombat.config.ElementCombatConfig;
-import com.animator70.elementcombat.element.lightning.LightningInit;
-import com.animator70.elementcombat.network.ModNetwork;
-import com.animator70.elementcombat.reaction.ReactionEngine;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
- * 【雷】闪电链逻辑：以被击中的目标为中心，向四周方向均衡地发散闪电，
- * 被链到的目标也会受到电击伤害。
- *
- * 整体流程：
- * 1. 被击中的目标（中心）先受到闪电伤害，并播放一次雷声；
- * 2. 找出中心周围 RANGE 范围内所有可被链到的目标；
- * 3. 用“方向均衡”算法挑出最多 MAX_CHAIN_TARGETS 个，避免都朝一个方向；
- * 4. 把「中心 + 被链目标」的实体 ID 通过包发给客户端，由客户端渲染闪电链粒子。
+ * 【雷】闪电链目标选择：纯算法层。
+ * 以中心目标为圆心，搜索范围内可被链到的实体，再用「方向均衡」算法挑出最多 N 个，
+ * 使它们相对中心的方向尽量分散。本类只做「读 + 计算」，不改变任何实体状态。
  *
  * 所有数值均从 {@link ElementCombatConfig} 读取，可在配置文件中调整。
  */
-public class ChainLightningHelper {
+public final class ChainLightningHelper {
+
+    private ChainLightningHelper() {
+    }
 
     /**
-     * 以被击中的目标为中心生成闪电链。
+     * 搜索并挑选链式目标（不含中心自身）。
      *
-     * @param level     当前世界
-     * @param target    被击中的目标（闪电链的中心）
-     * @param attacker  攻击者（拥有雷元素效果的实体）
-     * @param attackLevel 雷元素的攻击等级（1 起），用于增强伤害并镜像为感电的等级
+     * @param level       当前世界
+     * @param center      中心目标（闪电链的起点）
+     * @param attacker    攻击者（拥有雷元素效果的实体）
+     * @param attackLevel 雷元素攻击等级（1 起），决定搜索半径与目标数的成长
      */
-    public static float createChainLightning(
+    public static List<LivingEntity> selectTargets(
             Level level,
-            LivingEntity target,
+            LivingEntity center,
             LivingEntity attacker,
             int attackLevel) {
-        // 目标已死或无敌则直接返回
-        if (target.isDeadOrDying() || target.isInvulnerable()) {
-            return 0.0F;
-        }
-
-        // —— 从配置读取参数 ——
-        double damageMultiplier = AttackMultipliers.of(attackLevel);
-
         int range = Math.min(
                 ElementCombatConfig.LIGHTNING_SEARCH_RANGE.get(),
-                ElementCombatConfig.LIGHTNING_SEARCH_RANGE_BASE.get() + (attackLevel - 1) * ElementCombatConfig.LIGHTNING_RANGE_PER_LEVEL.get());
+                ElementCombatConfig.LIGHTNING_SEARCH_RANGE_BASE.get()
+                        + (attackLevel - 1) * ElementCombatConfig.LIGHTNING_RANGE_PER_LEVEL.get());
 
         int maxTargets = Math.min(
                 ElementCombatConfig.LIGHTNING_MAX_TARGETS.get(),
-                ElementCombatConfig.LIGHTNING_MAX_TARGETS_BASE.get() + (attackLevel - 1) * ElementCombatConfig.LIGHTNING_TARGETS_PER_LEVEL.get());
+                ElementCombatConfig.LIGHTNING_MAX_TARGETS_BASE.get()
+                        + (attackLevel - 1) * ElementCombatConfig.LIGHTNING_TARGETS_PER_LEVEL.get());
 
-        float centerDamage = (float) (ElementCombatConfig.LIGHTNING_CENTER_DAMAGE.get() * damageMultiplier);
-        float chainDamageBase = (float) (ElementCombatConfig.LIGHTNING_CHAIN_DAMAGE_BASE.get() * damageMultiplier);
-        float chainDamageDecay = ElementCombatConfig.LIGHTNING_CHAIN_DAMAGE_DECAY.get().floatValue();
-
-        // 实体集合
-        List<LivingEntity> chain = new ArrayList<>();
-        Set<LivingEntity> visited = new HashSet<>();
-
-        chain.add(target);
-        visited.add(target);
-
-        // 中心目标：计算伤害 + 施加感电/变体转换，但不结算伤害（伤害由调用方合并到玩家攻击里）
-        float centerTotal = centerLightning(level, target, attackLevel, centerDamage);
-
-        // 被攻击到的身上播放雷声
-        target.playSound(LightningInit.LIGHTNING_STRIKE.get(), 1.0F, 1.0F);
-
-        // ------ 后面的都是被链目标，属于独立的 hurt 逻辑 ------
-        AABB box = target.getBoundingBox().inflate(range);
+        AABB box = center.getBoundingBox().inflate(range);
 
         boolean pvpAllowed = level instanceof ServerLevel serverLevel && serverLevel.getServer().isPvpAllowed();
 
         List<LivingEntity> candidates = level.getEntitiesOfClass(
                 LivingEntity.class,
                 box,
-                e -> canChainTo(e, attacker, visited, pvpAllowed));
+                e -> canChainTo(e, attacker, center, pvpAllowed));
 
-        List<LivingEntity> selected = selectBalanced(candidates, target, maxTargets);
-
-        for (int i = 0; i < selected.size(); i++) {
-            LivingEntity chained = selected.get(i);
-            chain.add(chained);
-
-            float damage = chainDamageBase * Math.max(1.0F - i * chainDamageDecay, 0.1F);
-            hurtWithLightning(level, chained, attacker, damage, attackLevel);
-        }
-
-        // ------ 仅在服务端发送包（客户端由包处理器生成闪电链粒子）------
-        if (!level.isClientSide && chain.size() >= 2 && level instanceof ServerLevel serverLevel) {
-            List<Vec3> positions = new ArrayList<>();
-
-            for (LivingEntity e : chain) {
-                positions.add(e.position().add(0.0D, e.getBbHeight() / 2.0D, 0.0D));
-            }
-
-            ModNetwork.sendChainLightning(serverLevel, target.blockPosition(), positions);
-        }
-
-        // 是返回中心伤害，因为电链属于独立的伤害，不与玩家攻击里的伤害合并
-        return centerTotal;
+        return selectBalanced(candidates, center, maxTargets);
     }
 
     /**
@@ -122,12 +65,12 @@ public class ChainLightningHelper {
     private static boolean canChainTo(
             LivingEntity entity,
             LivingEntity attacker,
-            Set<LivingEntity> visited,
+            LivingEntity center,
             boolean pvpAllowed) {
         if (entity == attacker) {
             return false;
         }
-        if (visited.contains(entity)) {
+        if (entity == center) {
             return false;
         }
         if (entity.isDeadOrDying() || entity.isInvulnerable()) {
@@ -213,55 +156,5 @@ public class ChainLightningHelper {
         double diff = Math.abs(a - b);
 
         return diff > Math.PI ? 2.0D * Math.PI - diff : diff;
-    }
-
-    /**
-     * 中心目标：计算电击 + 元素反应的总伤害，并施加感电与变体转换，但不结算伤害。
-     */
-    private static float centerLightning(
-            Level level,
-            LivingEntity entity,
-            int attackLevel,
-            float damage) {
-        double reactionDamage = ReactionEngine.applyShockedReactions(entity, attackLevel);
-        float totalDamage = damage + (float) reactionDamage;
-
-        // 添加感电标记（level 1 起 → amplifier 0 起）
-        entity.addEffect(
-                new MobEffectInstance(LightningInit.SHOCKED.get(), ElementCombatConfig.ELEMENT_MARKER_DURATION.get(),
-                        attackLevel - 1));
-        // 实体转换
-        EntityTransformHelper.applyConversion(level, entity);
-
-        return totalDamage;
-    }
-
-    /**
-     * 被链目标：结算电击伤害并施加感电与变体转换（先伤害后转换，替换型转换不丢伤害）。
-     */
-    private static void hurtWithLightning(
-            Level level,
-            LivingEntity entity,
-            LivingEntity attacker,
-            float damage,
-            int attackLevel) {
-        double reactionDamage = ReactionEngine.applyShockedReactions(entity, attackLevel);
-        float totalDamage = damage + (float) reactionDamage;
-
-        // 是否使用原版雷击
-        if (ElementCombatConfig.LIGHTNING_USE_VANILLA.get()) {
-            entity.hurt(level.damageSources().lightningBolt(), totalDamage);
-        } else {
-            entity.hurt(level.damageSources().indirectMagic(attacker, null), totalDamage);
-        }
-
-        // 感电定身
-        entity.addEffect(new MobEffectInstance(
-                LightningInit.SHOCKED.get(),
-                ElementCombatConfig.ELEMENT_MARKER_DURATION.get(),
-                attackLevel - 1));
-
-        // 转换
-        EntityTransformHelper.applyConversion(level, entity);
     }
 }

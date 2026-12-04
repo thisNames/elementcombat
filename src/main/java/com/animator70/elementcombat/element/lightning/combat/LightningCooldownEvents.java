@@ -1,7 +1,6 @@
-package com.animator70.elementcombat.element.lightning.event;
+package com.animator70.elementcombat.element.lightning.combat;
 
 import com.animator70.elementcombat.ElementCombatConstants;
-import com.animator70.elementcombat.element.lightning.LightningElement;
 
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -16,6 +15,6 @@ public class LightningCooldownEvents {
 
     @SubscribeEvent
     public static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
-        LightningElement.clearCooldown(event.getEntity().getUUID());
+        LightningCooldown.remove(event.getEntity().getUUID());
     }
 }

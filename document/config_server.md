@@ -36,6 +36,7 @@
 | `syncDistance` | 粒子同步半径（格） | `64.0` | `8.0 ~ 256.0` |
 | `useVanillaLightning` | 是否使用原版雷击（`false`=魔法电） | `false` | — |
 | `magicCreeperConversion` | 魔法电是否把苦力怕转闪电苦力怕 | `true` | — |
+| `chainKillCredit` | 魔法电模式下链式伤害是否归属攻击者（拉仇恨 + 算玩家击杀，掉经验/玩家击杀掉落物） | `true` | — |
 
 ---
 

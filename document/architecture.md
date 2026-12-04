@@ -76,12 +76,19 @@ src/main/java/com/animator70/elementcombat/
 │  │  └─ client/FrozenRenderHandler.java  冰块渲染（纯视觉）
 │  │
 │  └─ lightning/
-│     ├─ LightningElement.java            implements IElement（含闪电链冷却）
-│     ├─ LightningInit.java               注册 shocked + 雷声音效
-│     ├─ effect/ShockedEffect.java        感电状态（每 tick 定身）
-│     ├─ chain/ChainLightningHelper.java  闪电链逻辑（AOE + 逐级递减）
-│     ├─ event/LightningCooldownEvents.java 冷却记录清理
-│     ├─ network/ChainLightningPacket.java  闪电链同步包
+│     ├─ LightningElement.java            implements IElement（对外唯一入口 + 编排）
+│     ├─ LightningInit.java               注册编排（收敛 effects / sounds）
+│     ├─ combat/
+│     │  ├─ LightningDamage.java          伤害计算（中心基础 + 反应）
+│     │  ├─ LightningCombatHelper.java    攻击特效（感电 / 转换 / 闪电链 / 雷声 / 网络）
+│     │  ├─ LightningCooldown.java        闪电链冷却状态管理
+│     │  └─ LightningCooldownEvents.java  冷却清理事件
+│     ├─ chain/ChainLightningHelper.java  闪电链目标选择（纯算法）
+│     ├─ effect/
+│     │  ├─ LightningEffects.java         效果注册（shocked）
+│     │  └─ ShockedEffect.java            感电状态（每 tick 定身）
+│     ├─ sound/LightningSounds.java       音效注册（lightning_strike）
+│     ├─ network/ChainLightningPacket.java 闪电链同步包
 │     └─ client/
 │        ├─ LightningChainParticle.java   闪电链粒子
 │        └─ ClientLightningRenderer.java  粒子绘制代理

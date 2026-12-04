@@ -15,6 +15,7 @@
 | 7 | fire 模块优化 | 入口编排 + 伤害/影响解耦；新增基础伤害与击退配置 | `4b69153` |
 | 8 | ice 模块优化 | element 内 NA 技术层拆分：combat 子包 + 事件按职责归位 + 数据/事件分离 | `0aa9165` |
 | 9 | fire combat 子包归位 | 与 ice 对齐：FireCombatHelper / FireDamage 收敛到 combat/ 子包 | `0aa9165` |
+| 10 | lightning 模块优化 | element 内 NA 技术层拆分：chain 纯算法 + combat 子包 + 事件归位 + 冷却抽离 + 注册编排收敛 | — |
 
 ---
 
@@ -76,15 +77,28 @@
 
 ---
 
-## fire combat 子包归位（最新阶段）
+## fire combat 子包归位
 
 **目标**：与 ice 对齐，把已解耦的 fire 伤害/影响类物理归位到 `combat/` 子包。
 
 **要点**：纯目录归位，无业务逻辑变更；依赖方向 `FireElement` → `combat/`。
 
-## 当前状态
+---
 
-- 架构：业务领域（AN）。
-- 配置：COMMON（服务端）+ CLIENT（客户端）。
-- 等级契约：`level` 1 起，封顶集中在触发层。
-- 编译：`compileJava` 通过，无错误（仅既有 `ResourceLocation` 弃用警告）。
+## lightning 模块优化（最新阶段）
+
+**目标**：雷元素内部 NA（技术层）拆分，与 fire / ice 对齐。
+
+**结构**：
+
+- `LightningElement`：对外唯一入口 + 编排（冷却 → 倍率 → 中心伤害 → 特效）。
+- `combat/`：`LightningDamage`（中心伤害）+ `LightningCombatHelper`（攻击特效）+ `LightningCooldown`（冷却状态）+ `LightningCooldownEvents`（冷却清理）。
+- `chain/ChainLightningHelper`：收敛为纯算法（闪电链目标选择）。
+- `effect/`、`sound/`：注册编排收敛到 `LightningInit`。
+
+**设计要点**：
+
+- 冷却抽离为 `combat/LightningCooldown`（模块级状态管理，非 capability）。
+- 链式伤害「计算 + 结算」内聚在 `LightningCombatHelper.dealChainDamage`；新增 `chainKillCredit` 配置（魔法电击杀归属开关）。
+- 修复伤害源 `indirectMagic(attacker, null)` → `indirectMagic(attacker, attacker)`，使击杀归属正确。
+- 已知权衡：冷却 Map 用 `EntityLeaveLevelEvent` 清理，该事件在跨维度传送 / 区块卸载时也会触发（实体仍存活）→ 跨维度会提前清冷却，短冷却场景可接受；若未来冷却变长，需改为按时间戳判断而非「离开即清」。
