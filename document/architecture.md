@@ -54,19 +54,22 @@ src/main/java/com/animator70/elementcombat/
 ├─ element/                               元素领域（各元素高内聚）
 │  ├─ fire/
 │  │  ├─ FireElement.java                 implements IElement（入口 + 编排）
-│  │  ├─ FireInit.java                    注册 blaze（元素状态）
+│  │  ├─ FireInit.java                    注册编排（收敛 effects）
 │  │  ├─ combat/
 │  │  │  ├─ FireCombatHelper.java         攻击影响（点燃 / 标记 / 击退）
 │  │  │  └─ FireDamage.java               伤害计算（基础 + 反应）
-│  │  └─ effect/BlazeEffect.java          烈焰状态（点燃语义标记）
+│  │  └─ effect/
+│  │     ├─ FireEffects.java              效果注册（blaze）
+│  │     └─ BlazeEffect.java              烈焰状态（点燃语义标记）
 │  │
 │  ├─ ice/
 │  │  ├─ IceElement.java                  implements IElement（对外唯一入口 + 编排）
-│  │  ├─ IceInit.java                     注册 frozen（元素状态）
+│  │  ├─ IceInit.java                     注册编排（收敛 effects）
 │  │  ├─ combat/
 │  │  │  ├─ IceCombatHelper.java          攻击影响（冰封标记 / 缓慢 / 挖掘疲劳 / 灭火）
 │  │  │  └─ IceDamage.java                伤害计算（基础 + 反应）
 │  │  ├─ effect/
+│  │  │  ├─ IceEffects.java               效果注册（frozen）
 │  │  │  ├─ FrozenEffect.java             冰封状态（语义标记）
 │  │  │  └─ FrozenEffectEvents.java       冰封效果生命周期同步
 │  │  ├─ capability/
@@ -156,8 +159,8 @@ src/main/java/com/animator70/elementcombat/
 ### 3. 触发内容归 trigger（element 不感知触发方式）
 触发效果（`fire_attack` / `ice_attack` / `lightning_attack`）只是「持有效果触发」方式的资格标记，属于 trigger 领域。元素（element）只暴露 `type()` + `statusEffect()` + `onHit()`，完全不感知「怎么被触发」。trigger 领域统一持有「触发内容 → 元素」映射（`EffectTrigger` 里 effect → ElementType；未来 `ItemTrigger` 里 item → ElementType）。新增触发方式时 element 零改动。
 
-### 4. 注册模式（模块自注册 + 常量解耦）
-每个领域的 `XxxInit` 持有自己的 `DeferredRegister` 与 `RegistryObject`，并暴露 `register(IEventBus)` 方法自行挂载；主类构造时按模块分组调用。`MODID` 提取到 `ElementCombatConstants`，各模块不再反向 import 主类。注册时机仍由主类统一触发（Forge 强制要求）。
+### 4. 注册模式（模块自注册 + 注册编排收敛）
+每个领域暴露 `register(IEventBus)` 方法自行挂载；主类构造时按模块分组调用。元素领域的 `XxxInit` 只做注册编排（不直接持有注册项），具体 `DeferredRegister` 与 `RegistryObject` 归 `effect` / `sound` 等技术子领域（`FireEffects` / `IceEffects` / `LightningEffects` / `LightningSounds`）持有。`MODID` 提取到 `ElementCombatConstants`，各模块不再反向 import 主类。注册时机仍由主类统一触发（Forge 强制要求）。
 
 ### 5. 客户端隔离
 各元素 `client/` 下的类通过 `@OnlyIn(Dist.CLIENT)` / `@EventBusSubscriber(Dist.CLIENT)` 隔离，服务端不会类加载到客户端类。

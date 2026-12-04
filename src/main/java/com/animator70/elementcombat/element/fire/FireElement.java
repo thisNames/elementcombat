@@ -5,6 +5,7 @@ import com.animator70.elementcombat.api.element.ElementType;
 import com.animator70.elementcombat.api.element.IElement;
 import com.animator70.elementcombat.element.fire.combat.FireCombatHelper;
 import com.animator70.elementcombat.element.fire.combat.FireDamage;
+import com.animator70.elementcombat.element.fire.effect.FireEffects;
 
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,7 +23,7 @@ public class FireElement implements IElement {
 
     @Override
     public MobEffect statusEffect() {
-        return FireInit.BLAZE.get();
+        return FireEffects.BLAZE.get();
     }
 
     @Override

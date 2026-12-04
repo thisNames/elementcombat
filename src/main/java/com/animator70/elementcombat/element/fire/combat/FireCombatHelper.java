@@ -3,7 +3,7 @@ package com.animator70.elementcombat.element.fire.combat;
 import com.animator70.elementcombat.api.combat.KnockbackHelper;
 import com.animator70.elementcombat.api.element.ElementType;
 import com.animator70.elementcombat.config.ElementCombatConfig;
-import com.animator70.elementcombat.element.fire.FireInit;
+import com.animator70.elementcombat.element.fire.effect.FireEffects;
 import com.animator70.elementcombat.reaction.ReactionEngine;
 
 import net.minecraft.world.effect.MobEffectInstance;
@@ -41,7 +41,7 @@ public final class FireCombatHelper {
      */
     private static void applyBlazeMarker(LivingEntity target, int level) {
         target.addEffect(new MobEffectInstance(
-                FireInit.BLAZE.get(),
+                FireEffects.BLAZE.get(),
                 ElementCombatConfig.ELEMENT_MARKER_DURATION.get(), level - 1));
     }
 

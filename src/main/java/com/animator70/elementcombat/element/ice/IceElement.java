@@ -5,6 +5,7 @@ import com.animator70.elementcombat.api.element.ElementType;
 import com.animator70.elementcombat.api.element.IElement;
 import com.animator70.elementcombat.element.ice.combat.IceCombatHelper;
 import com.animator70.elementcombat.element.ice.combat.IceDamage;
+import com.animator70.elementcombat.element.ice.effect.IceEffects;
 
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,7 +23,7 @@ public class IceElement implements IElement {
 
     @Override
     public MobEffect statusEffect() {
-        return IceInit.FROZEN.get();
+        return IceEffects.FROZEN.get();
     }
 
     @Override

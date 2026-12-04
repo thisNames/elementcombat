@@ -16,6 +16,7 @@
 | 8 | ice 模块优化 | element 内 NA 技术层拆分：combat 子包 + 事件按职责归位 + 数据/事件分离 | `0aa9165` |
 | 9 | fire combat 子包归位 | 与 ice 对齐：FireCombatHelper / FireDamage 收敛到 combat/ 子包 | `0aa9165` |
 | 10 | lightning 模块优化 | element 内 NA 技术层拆分：chain 纯算法 + combat 子包 + 事件归位 + 冷却抽离 + 注册编排收敛 | `50f3e1b` |
+| 11 | fire / ice 注册编排收敛 | Init 只编排，效果注册收敛到 effect/FireEffects / effect/IceEffects，对齐 lightning | — |
 
 ---
 
@@ -85,7 +86,7 @@
 
 ---
 
-## lightning 模块优化（最新阶段）
+## lightning 模块优化
 
 **目标**：雷元素内部 NA（技术层）拆分，与 fire / ice 对齐。
 
@@ -102,3 +103,19 @@
 - 链式伤害「计算 + 结算」内聚在 `LightningCombatHelper.dealChainDamage`；新增 `chainKillCredit` 配置（魔法电击杀归属开关）。
 - 修复伤害源 `indirectMagic(attacker, null)` → `indirectMagic(attacker, attacker)`，使击杀归属正确。
 - 已知权衡：冷却 Map 用 `EntityLeaveLevelEvent` 清理，该事件在跨维度传送 / 区块卸载时也会触发（实体仍存活）→ 跨维度会提前清冷却，短冷却场景可接受；若未来冷却变长，需改为按时间戳判断而非「离开即清」。
+
+---
+
+## fire / ice 注册编排收敛（最新阶段）
+
+**目标**：对齐 lightning 的注册编排——`Init` 只编排、不直接持有注册项，效果注册收敛到 effect 子包。
+
+**结构**：
+
+- `FireInit`：只编排 `FireEffects.register`，不再直接持有 `DeferredRegister` / `BLAZE`。
+- `IceInit`：只编排 `IceEffects.register`，不再直接持有 `DeferredRegister` / `FROZEN`。
+- `effect/FireEffects`、`effect/IceEffects`：新增，持有 `DeferredRegister` + `RegistryObject`（blaze / frozen）。
+
+**设计要点**：
+
+- 注册编排与效果定义分离：`Init`（编排）→ `Effects`（注册项）→ `XxxEffect`（定义），与 lightning 同构。

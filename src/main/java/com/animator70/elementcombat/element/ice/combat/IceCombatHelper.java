@@ -1,7 +1,7 @@
 package com.animator70.elementcombat.element.ice.combat;
 
 import com.animator70.elementcombat.config.ElementCombatConfig;
-import com.animator70.elementcombat.element.ice.IceInit;
+import com.animator70.elementcombat.element.ice.effect.IceEffects;
 
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -37,7 +37,7 @@ public final class IceCombatHelper {
      */
     private static void applyFrozenMarker(LivingEntity target, int level) {
         target.addEffect(new MobEffectInstance(
-                IceInit.FROZEN.get(),
+                IceEffects.FROZEN.get(),
                 ElementCombatConfig.ELEMENT_MARKER_DURATION.get(), level - 1));
     }
 

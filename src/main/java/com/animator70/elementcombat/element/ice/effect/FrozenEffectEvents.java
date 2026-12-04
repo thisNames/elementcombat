@@ -1,7 +1,6 @@
 package com.animator70.elementcombat.element.ice.effect;
 
 import com.animator70.elementcombat.ElementCombatConstants;
-import com.animator70.elementcombat.element.ice.IceInit;
 import com.animator70.elementcombat.element.ice.capability.FrozenCapability;
 import com.animator70.elementcombat.network.ModNetwork;
 
@@ -35,7 +34,7 @@ public class FrozenEffectEvents {
             return;
         }
 
-        if (event.getEffectInstance() != null && event.getEffectInstance().getEffect() == IceInit.FROZEN.get()) {
+        if (event.getEffectInstance() != null && event.getEffectInstance().getEffect() == IceEffects.FROZEN.get()) {
             int ticks = event.getEffectInstance().getDuration();
 
             FrozenCapability.get(entity).ifPresent(cap -> cap.setFrozenTicks(ticks));
@@ -54,7 +53,7 @@ public class FrozenEffectEvents {
             return;
         }
 
-        if (event.getEffectInstance() != null && event.getEffectInstance().getEffect() == IceInit.FROZEN.get()) {
+        if (event.getEffectInstance() != null && event.getEffectInstance().getEffect() == IceEffects.FROZEN.get()) {
             FrozenCapability.get(entity).ifPresent(cap -> cap.setFrozenTicks(0));
             ModNetwork.sendFrozen(entity, 0);
 
@@ -73,7 +72,7 @@ public class FrozenEffectEvents {
             return;
         }
 
-        if (event.getEffect() == IceInit.FROZEN.get()) {
+        if (event.getEffect() == IceEffects.FROZEN.get()) {
             FrozenCapability.get(entity).ifPresent(cap -> cap.setFrozenTicks(0));
             ModNetwork.sendFrozen(entity, 0);
 
