@@ -1,7 +1,7 @@
 package com.animator70.elementcombat.element.lightning.combat;
 
 import com.animator70.elementcombat.config.ElementCombatConfig;
-import com.animator70.elementcombat.reaction.ReactionEngine;
+import com.animator70.elementcombat.reaction.trigger.ReactionTrigger;
 
 import net.minecraft.world.entity.LivingEntity;
 
@@ -21,7 +21,7 @@ public final class LightningDamage {
      */
     public static float calculate(LivingEntity target, int level, double multiplier) {
         float base = (float) (ElementCombatConfig.LIGHTNING_CENTER_DAMAGE.get() * multiplier);
-        double reaction = ReactionEngine.applyShockedReactions(target, level);
+        double reaction = ReactionTrigger.applyShockedReactions(target, level);
         return base + (float) reaction;
     }
 }

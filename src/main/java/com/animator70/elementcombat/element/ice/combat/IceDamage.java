@@ -1,7 +1,7 @@
 package com.animator70.elementcombat.element.ice.combat;
 
 import com.animator70.elementcombat.config.ElementCombatConfig;
-import com.animator70.elementcombat.reaction.ReactionEngine;
+import com.animator70.elementcombat.reaction.trigger.ReactionTrigger;
 
 import net.minecraft.world.entity.LivingEntity;
 
@@ -33,6 +33,6 @@ public final class IceDamage {
      * 元素反应伤害（委托反应引擎联动各元素）。
      */
     private static double reactionDamage(LivingEntity target, int level) {
-        return ReactionEngine.applyFrozenReactions(target, level);
+        return ReactionTrigger.applyFrozenReactions(target, level);
     }
 }

@@ -1,10 +1,10 @@
 package com.animator70.elementcombat.element.fire.combat;
 
 import com.animator70.elementcombat.api.combat.KnockbackHelper;
+import com.animator70.elementcombat.api.element.ElementStatusHelper;
 import com.animator70.elementcombat.api.element.ElementType;
 import com.animator70.elementcombat.config.ElementCombatConfig;
 import com.animator70.elementcombat.element.fire.effect.FireEffects;
-import com.animator70.elementcombat.reaction.ReactionEngine;
 
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,7 +31,7 @@ public final class FireCombatHelper {
      * 点燃目标（冰克火：目标带冰封状态时不点燃）。
      */
     private static void applyBurn(LivingEntity target, double multiplier) {
-        if (!ReactionEngine.hasStatus(target, ElementType.ICE)) {
+        if (!ElementStatusHelper.hasStatus(target, ElementType.ICE)) {
             target.setSecondsOnFire((int) Math.round(ElementCombatConfig.FIRE_BURN_DURATION.get() * multiplier));
         }
     }

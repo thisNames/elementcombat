@@ -1,46 +1,18 @@
 package com.animator70.elementcombat.reaction;
 
-import com.animator70.elementcombat.ElementCombatConstants;
-import com.animator70.elementcombat.reaction.effect.MeltEffect;
-import com.animator70.elementcombat.reaction.effect.OverloadEffect;
-import com.animator70.elementcombat.reaction.effect.SuperconductEffect;
-
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.effect.MobEffect;
+import com.animator70.elementcombat.reaction.effect.ReactionEffects;
+import com.animator70.elementcombat.reaction.sound.ReactionSounds;
 
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
 
 /**
- * 元素反应领域注册：反应标记 + 反应音效。
- * 元素状态标记（frozen/blaze/shocked）归各元素领域注册（见各元素 Init）。
+ * 元素反应领域注册编排：收敛反应标记（{@link ReactionEffects}）与音效（{@link ReactionSounds}）的注册。
+ * 具体效果与音效定义分别归 effect / sound 子领域，本类不直接持有任何注册项。
  */
 public final class ReactionInit {
 
-    public static final DeferredRegister<MobEffect> MOB_EFFECTS = DeferredRegister.create(
-            ForgeRegistries.MOB_EFFECTS,
-            ElementCombatConstants.MODID);
-
-    public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(
-            ForgeRegistries.SOUND_EVENTS,
-            ElementCombatConstants.MODID);
-
-    // 反应标记
-    public static final RegistryObject<MobEffect> MELT = MOB_EFFECTS.register("melt", MeltEffect::new);
-    public static final RegistryObject<MobEffect> SUPERCONDUCT = MOB_EFFECTS.register("superconduct",
-            SuperconductEffect::new);
-    public static final RegistryObject<MobEffect> OVERLOAD = MOB_EFFECTS.register("overload", OverloadEffect::new);
-
-    // 超导音效
-    public static final RegistryObject<SoundEvent> SUPERCONDUCT_SOUND = SOUND_EVENTS.register(
-            "superconduct",
-            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ElementCombatConstants.MODID, "superconduct")));
-
     public static void register(IEventBus bus) {
-        MOB_EFFECTS.register(bus);
-        SOUND_EVENTS.register(bus);
+        ReactionEffects.register(bus);
+        ReactionSounds.register(bus);
     }
 }

@@ -33,7 +33,8 @@ src/main/java/com/animator70/elementcombat/
 │  ├─ element/
 │  │  ├─ IElement.java                    元素契约（唯一对外接口）
 │  │  ├─ ElementType.java                 元素类型枚举（FIRE / ICE / LIGHTNING）
-│  │  └─ ElementRegistry.java             元素注册表（外部统一收敛点）
+│  │  ├─ ElementRegistry.java             元素注册表（外部统一收敛点）
+│  │  └─ ElementStatusHelper.java         元素状态查询（契约查询 statusEffect / hasStatus）
 │  └─ combat/
 │     ├─ AttackMultipliers.java           等级倍率换算（每级 +25%）
 │     ├─ KnockbackHelper.java             击退工具
@@ -44,12 +45,19 @@ src/main/java/com/animator70/elementcombat/
 │  └─ ElementCombatClientConfig.java      客户端（CLIENT）配置
 │
 ├─ reaction/                              元素反应领域（跨元素共享）
-│  ├─ ReactionEngine.java                 反应引擎（判定 + 伤害计算，通过契约查询元素状态）
-│  ├─ ReactionInit.java                   注册反应标记 + 反应音效
-│  └─ effect/
-│     ├─ MeltEffect.java                  融化标记（冰 + 火）
-│     ├─ SuperconductEffect.java          超导标记（冰 + 电）
-│     └─ OverloadEffect.java              超载标记（火 + 电）
+│  ├─ ReactionInit.java                   注册编排（收敛 effect / sound）
+│  ├─ engine/ReactionEngine.java          反应引擎（判定 + 伤害计算 + 打标记，通用一份）
+│  ├─ trigger/ReactionTrigger.java        对外唯一入口（硬编码「施加元素 → 反应」映射）
+│  ├─ reactions/                          反应模块（自包含配对 + 标记 + 特效）
+│  │  ├─ melt/MeltReaction.java           融化（冰 + 火）
+│  │  ├─ superconduct/SuperconductReaction.java  超导（冰 + 电）
+│  │  └─ overload/OverloadReaction.java   超载（火 + 电）
+│  ├─ effect/                             反应标记注册 + 定义
+│  │  ├─ ReactionEffects.java             标记注册（melt / superconduct / overload）
+│  │  ├─ MeltEffect.java                  融化标记
+│  │  ├─ SuperconductEffect.java          超导标记
+│  │  └─ OverloadEffect.java              超载标记
+│  └─ sound/ReactionSounds.java           反应音效注册（superconduct）
 │
 ├─ element/                               元素领域（各元素高内聚）
 │  ├─ fire/
@@ -154,7 +162,7 @@ src/main/java/com/animator70/elementcombat/
 `api` 只定义契约 `IElement` + `ElementRegistry`；各元素实现 `IElement` 并注册进 `ElementRegistry`；`trigger` 通过 `ElementRegistry` 访问元素，**不直接 import 任何具体元素类**。这实现了「外部统一收敛」且「API 无反向依赖」。
 
 ### 2. 元素状态归各元素 + 契约查询（避免循环依赖）
-`frozen` / `blaze` / `shocked` 三个「元素状态效果」是各元素攻击施加的效果（如 `ShockedEffect` 每 tick 定身），语义上归各元素领域。反应引擎需要读取这些状态时，通过 `IElement.statusEffect()` 契约 + `ElementRegistry` 查询，而非直接 import 具体元素类，从而避免「元素 → 反应 → 元素」的循环依赖。反应领域只保留纯反应标记（`melt` / `superconduct` / `overload`）。
+`frozen` / `blaze` / `shocked` 三个「元素状态效果」是各元素攻击施加的效果（如 `ShockedEffect` 每 tick 定身），语义上归各元素领域。反应引擎需要读取这些状态时，通过 `IElement.statusEffect()` 契约 + `ElementRegistry` 查询，而非直接 import 具体元素类，从而避免「元素 → 反应 → 元素」的循环依赖。反应领域只保留纯反应标记（`melt` / `superconduct` / `overload`）。该查询统一收敛到 `api/element/ElementStatusHelper`（`statusEffect` / `hasStatus`），供元素克制判定与反应判定复用。
 
 ### 3. 触发内容归 trigger（element 不感知触发方式）
 触发效果（`fire_attack` / `ice_attack` / `lightning_attack`）只是「持有效果触发」方式的资格标记，属于 trigger 领域。元素（element）只暴露 `type()` + `statusEffect()` + `onHit()`，完全不感知「怎么被触发」。trigger 领域统一持有「触发内容 → 元素」映射（`EffectTrigger` 里 effect → ElementType；未来 `ItemTrigger` 里 item → ElementType）。新增触发方式时 element 零改动。
@@ -168,8 +176,11 @@ src/main/java/com/animator70/elementcombat/
 ### 6. 契约参数用 int 等级
 `IElement.onHit(attacker, target, int level)` 传等级（1 起，I 级 = 1）而非 `MobEffectInstance`，使契约与 `trigger` 不依赖具体 effect 实例。触发层负责 `amplifier + 1` 转换并封顶，元素层只认 1 起的 level。
 
-### 7. 反应引擎：硬编码（已知表）
-元素反应是编译期已知的固定规则（火+电=超载等），当前在 `ReactionEngine` 按「每个元素一个 `applyXxxReactions` 方法」硬编码穷举，运行时 O(1)。本质是「已知表」：规则固定、可读性最强、零配置。
+### 7. 反应领域：模块化 + 硬编码（已知表）
+元素反应是编译期已知的固定规则（火+电=超载等），当前用「已知表」硬编码，运行时 O(1)，不用接口/表驱动。结构拆三层，职责单向无环：
+- `engine/ReactionEngine.react`：通用引擎，只做「判定 → 伤害计算 → 打标记」，通过 `existingEffect` + `reactionMarker` 参数注入，不感知具体反应；
+- `trigger/ReactionTrigger`：对外唯一入口，硬编码「施加元素 → 反应」映射（`applyFrozenReactions` / `applyBlazeReactions` / `applyShockedReactions`），把调用分发到各反应模块；
+- `reactions/{melt,superconduct,overload}`：各反应模块自包含（配对元素 + 反应标记 + 表现特效）。
 
 > 未来扩展：若需「用户通过配置决定元素反应」，规则变为运行时才确定的「未知表」，则必须改为表驱动（规则对象 + 引擎遍历），并处理效果资源映射与客户端同步，成本高一个量级。仅在确有可配置需求时再做。
 
@@ -181,6 +192,13 @@ src/main/java/com/animator70/elementcombat/
 
 ### 10. element 内部按 NA 技术层拆分，事件按职责归位
 AN 拆到 element 粒度为止：element 内部不再按业务切，改用 NA（技术层）拆分（`combat` / `effect` / `capability` / `client` / `network`），各技术子包高内聚。**事件不是独立业务域，而是技术机制**，因此不单独集中到 element 级 `event` 包，而是按职责本质归位到对应技术子包：capability 附加事件归 `capability/`，效果生命周期事件归 `effect/`，渲染事件归 `client/`。同时**数据类与事件类分离**：数据类（如 `FrozenCapability`）只承载数据 + Provider，不依赖事件类型；attach 等注册逻辑归事件类（`FrozenCapabilityEvents`）。
+
+### 11. 反应 = 反应伤害 + 反应影响（与元素攻击同构）
+一次元素反应同样拆两部分：
+- 反应伤害（`engine/ReactionEngine.react`）：判定 + 伤害计算 + 打标记，返回 double；去重判定保证「打标记」只执行一次，伤害由调用方累加后一次性结算；
+- 反应影响（各反应模块 `applyImpacts`）：特效粒子 + 音效，void，遵循「可 N」原则——粒子/音效等可叠加职责单独开方法（`spawnXxxParticles` / `playXxxSound`）收集，便于扩展 N 个表现。
+
+各反应模块 `apply` 编排两者：先调 `react` 拿伤害，`damage > 0`（触发信号）时才调 `applyImpacts`。与元素攻击的「伤害 + 影响」同构，但反应的伤害算法收敛到引擎、表现收敛到各模块。
 
 ---
 
@@ -227,7 +245,7 @@ AN 拆到 element 粒度为止：element 内部不再按业务切，改用 NA（
            ElementCombatConfig.WIND_MAX_LEVEL.get());
    ```
 
-6. **如需新元素状态/反应**：新元素状态效果归本元素目录注册；新反应判定在 `reaction` 领域 `ReactionEngine` 中补充。
+6. **如需新元素状态/反应**：新元素状态效果归本元素目录注册；新反应在 `reaction/reactions/` 新增自包含模块（配对 + 标记 + 特效），并在 `reaction/trigger/ReactionTrigger` 补充「施加元素 → 反应」映射。
 
 ---
 

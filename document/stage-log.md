@@ -17,6 +17,7 @@
 | 9 | fire combat 子包归位 | 与 ice 对齐：FireCombatHelper / FireDamage 收敛到 combat/ 子包 | `0aa9165` |
 | 10 | lightning 模块优化 | element 内 NA 技术层拆分：chain 纯算法 + combat 子包 + 事件归位 + 冷却抽离 + 注册编排收敛 | `50f3e1b` |
 | 11 | fire / ice 注册编排收敛 | Init 只编排，效果注册收敛到 effect/FireEffects / effect/IceEffects，对齐 lightning | `0b26eae` |
+| 12 | reaction 模块化 | 引擎/触发器/反应模块拆分 + 反应伤害/影响分离 + ElementStatusHelper 上提 api | （未提交） |
 
 ---
 
@@ -106,7 +107,7 @@
 
 ---
 
-## fire / ice 注册编排收敛（最新阶段）
+## fire / ice 注册编排收敛
 
 **目标**：对齐 lightning 的注册编排——`Init` 只编排、不直接持有注册项，效果注册收敛到 effect 子包。
 
@@ -119,3 +120,22 @@
 **设计要点**：
 
 - 注册编排与效果定义分离：`Init`（编排）→ `Effects`（注册项）→ `XxxEffect`（定义），与 lightning 同构。
+
+---
+
+## reaction 模块化（最新阶段）
+
+**目标**：reaction 领域从「`ReactionEngine` 单类穷举」重构为「引擎 + 触发器 + 反应模块」分层，并将反应伤害与反应影响分离。
+
+**结构**：
+
+- `engine/ReactionEngine`：通用引擎 `react`（判定 → 伤害计算 → 打标记），去掉 Consumer 回调，返回 double。
+- `trigger/ReactionTrigger`：对外唯一入口，硬编码「施加元素 → 反应」映射（`applyFrozenReactions` / `applyBlazeReactions` / `applyShockedReactions`）。
+- `reactions/{melt,superconduct,overload}`：各反应模块自包含（配对元素 + 标记 + 特效）。
+- `effect/ReactionEffects` + `sound/ReactionSounds`：扁平化注册共享；`ReactionInit` 只编排。
+
+**设计要点**：
+
+- 反应伤害 / 影响分离：`react` 纯伤害 + 打标记；各模块 `apply` 编排伤害 + 影响（`damage > 0` 才触发）；`applyImpacts` 收敛粒子 + 音效（可 N）。
+- 入口校验抽离为 `resolveExistingInstance`，`react` 只保留计算职责。
+- `ElementStatusHelper` 查询上提 `api/element/`，供元素克制与反应判定复用。

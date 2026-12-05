@@ -79,7 +79,7 @@ AI 时代，最贵的不是写代码的时间，而是“想清楚怎么架构�
 
 ---
 
-## 关于链式伤害的归属（伤害 or 影响）（例：lightning）
+## 关于链式伤害的归属（伤害 or 影响）（例：element.lightning）
 
 AOE 链式伤害无法 `setAmount`（`LivingHurtEvent` 只有一个 target），只能对每个链式目标独立 `hurt`，故它是「攻击特效（影响）」，不是「基础伤害」。
 
@@ -110,5 +110,61 @@ AOE 链式伤害无法 `setAmount`（`LivingHurtEvent` 只有一个 target），
 ## 关于 capability 与模块级状态管理
 
 capability 是 `CapabilityManager` 管理的 per-entity 数据（可同步/持久化）；lightning 的冷却 Map 是**模块级 transient 内存状态**，两者不是同一维度，冷却不需要 capability 化。
+
+---
+
+## 关于 AN 套 AN：reaction 领域内「业务 + 技术」并存（例：reaction）
+
+reaction 领域内部既按技术拆（`engine` / `trigger` / `effect` / `sound`），又按业务拆（`reactions/{melt,superconduct,overload}`），是「AN 内套一层 AN」。
+
+判据：反应模块是**独立业务单元**（各自包含配对 + 标记 + 特效），加反应 = 加模块；引擎 / 触发器是**跨反应共享设施**，改算法 = 改引擎。两者变化原因不同，故不强统一为纯 NA 或纯 AN。
+
+---
+
+## 关于用返回值 0 表达「未触发」（例：reaction）
+
+`react` 返回 double，以「0 = 未触发、> 0 = 触发」的隐式约定代替布尔 / 枚举。
+
+- 好处：单一返回通道，调用方用 `damage > 0` 同时拿到「是否触发 + 伤害」。
+- 代价：0 的语义是约定而非显式，可读性略差。
+- 取舍：当前「触发必伤害 > 0」（等级 ≥ 1、基础伤害 > 0），0 恰好等价「未触发」，约定可靠；暂不为 3 个反应引入 Result 对象。
+
+---
+
+## 关于反应模块不拆 combat 子包（例：reaction）
+
+`applyImpacts` / `spawnXxxParticles` 无需像 element 那样拆 combat 子包。
+
+- element 拆 combat 因「伤害结算 + 攻击特效」两块都重（独立算法 + AOE）。
+- 反应模块的伤害算法已收敛到引擎，模块只剩「编排 + 轻量表现」，拆包是过度设计。
+- 方法层面已分离（apply / applyImpacts / spawnXxx / playXxx），职责清晰即可，不必升包层级。
+
+---
+
+## 关于反应去重/冷却用标记自身充当计时器（例：reaction）
+
+反应冷却复用「反应标记效果」自身：`hasEffect(reactionMarker)` 即「冷却中」。
+
+- 零额外状态；效果到期自动解除；冷却随等级变长。
+- 去重与打标记绑定：去重判定保证「打标记」只执行一次，故「伤害 + 表现」也只触发一次。
+
+---
+
+## 关于「提取到公共层」的判据：有第二处使用才提
+
+上提公共层（如 `api`）的真实动机是「消除重复 / 避免不一致」，而非「逻辑看起来很通用」。单一使用点的逻辑留在原地，等出现第二处使用再提（YAGNI设计原则）。
+
+例：`AttackMultipliers` 上提 `api` 因三元素共用；反应伤害 / 冷却公式只有 `ReactionEngine.react` 一处使用，故不提。
+
+---
+
+## 关于「必然动作 vs 尝试操作」决定副作用是否无条件执行
+
+副作用（特效 / 命令）是否无条件执行，取决于方法是「必然发生的动作」还是「可能失败的尝试」。
+
+- 必然动作（如 `onHit`，攻击已命中）→ 无条件副作用；
+- 尝试操作（如反应 `apply`，可能未触发）→ 需成功信号（返回值 > 0）再执行副作用。
+
+例：element `onHit` 无条件 `applyImpacts`；reaction `apply` 需 `damage > 0` 才 `applyImpacts`。
 
 ---

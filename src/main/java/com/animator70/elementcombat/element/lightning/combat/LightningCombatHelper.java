@@ -6,7 +6,7 @@ import com.animator70.elementcombat.element.lightning.chain.ChainLightningHelper
 import com.animator70.elementcombat.element.lightning.effect.LightningEffects;
 import com.animator70.elementcombat.element.lightning.sound.LightningSounds;
 import com.animator70.elementcombat.network.ModNetwork;
-import com.animator70.elementcombat.reaction.ReactionEngine;
+import com.animator70.elementcombat.reaction.trigger.ReactionTrigger;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -109,7 +109,7 @@ public final class LightningCombatHelper {
             LivingEntity attacker,
             float damage,
             int attackLevel) {
-        double reactionDamage = ReactionEngine.applyShockedReactions(entity, attackLevel);
+        double reactionDamage = ReactionTrigger.applyShockedReactions(entity, attackLevel);
         float totalDamage = damage + (float) reactionDamage;
 
         // 是否使用原版雷击

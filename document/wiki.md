@@ -68,6 +68,7 @@ element 内部按技术层（NA）拆（按需）：`combat/`、`effect/`、`cap
 | `stage-log.md` | 阶段演进历史 + 当前状态 | 了解项目进展 / 某决策的来龙去脉 |
 | `refactoring_framework_test.md` | 重构后行为一致性测试清单 | 重构后进游戏验证 |
 | `technical_issues.md` | 开发技术层面问题讨论（如架构「洁癖」） | 遇到架构取舍争议时 |
+| `todo.md` | 项目开发待办事项 | 用于记录一些完成、未完成事项 |
 
 ## 六、开发规范与代码风格
 
