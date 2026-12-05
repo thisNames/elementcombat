@@ -1,10 +1,11 @@
-package com.animator70.elementcombat.trigger.effect;
+package com.animator70.elementcombat.trigger.effecttrigger;
 
 import com.animator70.elementcombat.api.element.ElementRegistry;
 import com.animator70.elementcombat.api.element.ElementType;
 import com.animator70.elementcombat.api.element.IElement;
 import com.animator70.elementcombat.config.ElementCombatConfig;
 import com.animator70.elementcombat.trigger.ITrigger;
+import com.animator70.elementcombat.trigger.effecttrigger.effect.TriggerEffects;
 
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;

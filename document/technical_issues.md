@@ -168,3 +168,41 @@ reaction 领域内部既按技术拆（`engine` / `trigger` / `effect` / `sound`
 例：element `onHit` 无条件 `applyImpacts`；reaction `apply` 需 `damage > 0` 才 `applyImpacts`。
 
 ---
+
+## 关于包名避 Minecraft 概念撞名（例：trigger）
+
+trigger 领域的触发方式媒介是「效果 / 物品」，与 Minecraft 核心概念 `effect` / `item` 同名，裸包名易与 `net.minecraft.world.effect` / `world.item` 混淆。
+
+- 用合成词 `effecttrigger` / `itemtrigger`（效果触发 / 物品触发）避开撞名；包名全小写连写，不按下划线。
+- 代价：`trigger/effecttrigger` 里「trigger」与领域名重复，但有 `reaction/reactions` 先例，可接受。
+
+---
+
+## 关于「开关触发器」：软删除 vs 硬删除
+
+关闭某触发器，本质是「注册了但返回 0」（软删除）还是「不注册」（硬删除）。
+
+- 软删除（dispatch 首行布尔短路）简单、可逆、可热读配置；对象仍在内存表被遍历，但成本可忽略。
+- 硬删除（不注册）要搬注册时机到配置加载事件；且 `DeferredRegister` 效果无法条件化，做不彻底。
+- 判据：被关闭的触发器无额外副作用时，软删除够用；只有关闭会带来不可忽略副作用才值得硬删。
+
+---
+
+## 关于 Forge 配置加载时序 vs 注册顺序
+
+`context.registerConfig(...)` 只注册 spec，配置值在 `ModConfigEvent.Loading`（mod 构造之后）才加载。
+
+- 构造函数里 `Config.get()` 永远返回默认值，无论 `registerConfig` 放前放后。
+- 因此「注册时按配置开关某功能」在构造函数里无效；要么全部注册 + 运行时读配置，要么把条件注册移到配置加载事件。
+
+---
+
+## 关于「先打地基」：重构底层核心的投入与回报
+
+本项目重构历程：`elementcombat`（顶层领域拆分）→ `element`（各元素 NA 技术层）→ `reaction`（引擎 + 反应模块）→ `trigger`（触发方式业务化）。
+
+- 投入：把最难啃、最复杂、最麻烦的底层核心（依赖方向、注册编排、领域边界）先写好，重构期消耗大量时间。
+- 回报：架构稳定后，后续维护 / 拓展（新增元素、新增反应、新增触发方式）是「往既定框架里填模块」，成本大幅下降。
+- 结论：先花时间把地基打牢，是最坚实的后盾；「先对齐方案再动手」贯穿始终。
+
+---

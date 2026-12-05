@@ -1,4 +1,4 @@
-package com.animator70.elementcombat.trigger.effect;
+package com.animator70.elementcombat.trigger.effecttrigger.effect;
 
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;

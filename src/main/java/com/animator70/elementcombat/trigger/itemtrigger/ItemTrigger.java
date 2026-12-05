@@ -1,4 +1,4 @@
-package com.animator70.elementcombat.trigger.item;
+package com.animator70.elementcombat.trigger.itemtrigger;
 
 import com.animator70.elementcombat.trigger.ITrigger;
 

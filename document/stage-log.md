@@ -18,6 +18,7 @@
 | 10 | lightning 模块优化 | element 内 NA 技术层拆分：chain 纯算法 + combat 子包 + 事件归位 + 冷却抽离 + 注册编排收敛 | `50f3e1b` |
 | 11 | fire / ice 注册编排收敛 | Init 只编排，效果注册收敛到 effect/FireEffects / effect/IceEffects，对齐 lightning | `0b26eae` |
 | 12 | reaction 模块化 | 引擎/触发器/反应模块拆分 + 反应伤害/影响分离 + ElementStatusHelper 上提 api | `c5762be` |
+| 13 | trigger 模块化 | 触发方式业务化拆分（effecttrigger/itemtrigger）+ 各触发方式 Init 自收敛 | （未提交） |
 
 ---
 
@@ -123,7 +124,7 @@
 
 ---
 
-## reaction 模块化（最新阶段）
+## reaction 模块化
 
 **目标**：reaction 领域从「`ReactionEngine` 单类穷举」重构为「引擎 + 触发器 + 反应模块」分层，并将反应伤害与反应影响分离。
 
@@ -139,3 +140,22 @@
 - 反应伤害 / 影响分离：`react` 纯伤害 + 打标记；各模块 `apply` 编排伤害 + 影响（`damage > 0` 才触发）；`applyImpacts` 收敛粒子 + 音效（可 N）。
 - 入口校验抽离为 `resolveExistingInstance`，`react` 只保留计算职责。
 - `ElementStatusHelper` 查询上提 `api/element/`，供元素克制与反应判定复用。
+
+---
+
+## trigger 模块化（重构收尾）（最新阶段）
+
+**目标**：trigger 领域从「扁平 effect / item」重构为「触发方式业务化 + 各触发方式 Init 自收敛」。
+
+**结构**：
+
+- `TriggerInit`：触发领域注册编排，只编排各触发方式 init（可 N）。
+- `effecttrigger/`：效果触发业务——`EffectTrigger`（入口）+ `EffectTriggerInit`（注册编排）+ `effect/`（效果定义 + 注册）。
+- `itemtrigger/`：物品触发业务——`ItemTrigger`（入口，预留）+ `ItemTriggerInit`（注册编排，预留）。
+
+**设计要点**：
+
+- 触发方式按业务拆包（AN），内部按技术拆（NA），与 reaction 的「AN 套 AN」同构。
+- 包名 `effecttrigger` / `itemtrigger` 避开 Minecraft 的 `effect` / `item` 概念撞名。
+- 每个触发方式一个 `Init` 自收敛（效果注册 + 对象注册 + 将来音效/数据包），`TriggerInit` 不触碰子领域内部技术子包。
+- 主类 `registerTriggers` 薄转发方法删除，构造直接调 `TriggerInit.register(bus)`。

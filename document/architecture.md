@@ -108,13 +108,18 @@ src/main/java/com/animator70/elementcombat/
    ├─ ITrigger.java                       触发器契约
    ├─ TriggerRegistry.java                触发器注册表
    ├─ TriggerDispatcher.java              攻击事件（LivingHurtEvent）分发
-   ├─ effect/
-   │  ├─ EffectTrigger.java               持有效果触发（持有「效果 → 元素」映射）
-   │  ├─ TriggerEffects.java              注册触发效果（fire_attack 等资格标记）
-   │  ├─ FireAttackEffect.java            火元素触发效果
-   │  ├─ IceAttackEffect.java             冰元素触发效果
-   │  └─ LightningAttackEffect.java       雷元素触发效果
-   └─ item/ItemTrigger.java               手持物品触发（预留空实现）
+   ├─ TriggerInit.java                    注册编排（收敛各触发方式 init）
+   ├─ effecttrigger/                      效果触发（业务，AN）
+   │  ├─ EffectTrigger.java               入口（implements ITrigger，持有「效果 → 元素」映射）
+   │  ├─ EffectTriggerInit.java           注册编排（效果注册 + 对象注册）
+   │  └─ effect/                          （技术子包：效果定义 + 注册）
+   │     ├─ TriggerEffects.java           注册触发效果（fire_attack 等资格标记）
+   │     ├─ FireAttackEffect.java         火元素触发效果
+   │     ├─ IceAttackEffect.java          冰元素触发效果
+   │     └─ LightningAttackEffect.java    雷元素触发效果
+   └─ itemtrigger/                        物品触发（业务，AN）
+      ├─ ItemTrigger.java                 入口（预留空实现）
+      └─ ItemTriggerInit.java             注册编排（预留）
 ```
 
 ---
@@ -168,7 +173,7 @@ src/main/java/com/animator70/elementcombat/
 触发效果（`fire_attack` / `ice_attack` / `lightning_attack`）只是「持有效果触发」方式的资格标记，属于 trigger 领域。元素（element）只暴露 `type()` + `statusEffect()` + `onHit()`，完全不感知「怎么被触发」。trigger 领域统一持有「触发内容 → 元素」映射（`EffectTrigger` 里 effect → ElementType；未来 `ItemTrigger` 里 item → ElementType）。新增触发方式时 element 零改动。
 
 ### 4. 注册模式（模块自注册 + 注册编排收敛）
-每个领域暴露 `register(IEventBus)` 方法自行挂载；主类构造时按模块分组调用。元素领域的 `XxxInit` 只做注册编排（不直接持有注册项），具体 `DeferredRegister` 与 `RegistryObject` 归 `effect` / `sound` 等技术子领域（`FireEffects` / `IceEffects` / `LightningEffects` / `LightningSounds`）持有。`MODID` 提取到 `ElementCombatConstants`，各模块不再反向 import 主类。注册时机仍由主类统一触发（Forge 强制要求）。
+每个领域暴露 `register(IEventBus)` 方法自行挂载；主类构造时按模块分组调用。元素领域的 `XxxInit` 只做注册编排（不直接持有注册项），具体 `DeferredRegister` 与 `RegistryObject` 归 `effect` / `sound` 等技术子领域（`FireEffects` / `IceEffects` / `LightningEffects` / `LightningSounds`）持有。trigger 领域同理：每个触发方式一个 `Init`（`EffectTriggerInit` / `ItemTriggerInit`）收敛自身注册，`TriggerInit` 只编排各触发方式 init，不触碰触发方式内部的技术子包。`MODID` 提取到 `ElementCombatConstants`，各模块不再反向 import 主类。注册时机仍由主类统一触发（Forge 强制要求）。
 
 ### 5. 客户端隔离
 各元素 `client/` 下的类通过 `@OnlyIn(Dist.CLIENT)` / `@EventBusSubscriber(Dist.CLIENT)` 隔离，服务端不会类加载到客户端类。
@@ -239,21 +244,28 @@ AN 拆到 element 粒度为止：element 内部不再按业务切，改用 NA（
    ElementRegistry.register(new WindElement());
    ```
 
-5. **如需触发该元素**：在 `trigger/effect/` 新增触发效果（如 `wind_attack`），在 `ElementCombatConfig` 增加 `WIND_MAX_LEVEL`，并在 `EffectTrigger` 增加一行映射：
+5. **如需触发该元素**：在 `trigger/effecttrigger/effect/` 新增触发效果（如 `wind_attack`），在 `ElementCombatConfig` 增加 `WIND_MAX_LEVEL`，并在 `EffectTrigger` 增加一行映射：
    ```java
    total += tryTrigger(attacker, target, TriggerEffects.WIND_ATTACK, ElementType.WIND,
            ElementCombatConfig.WIND_MAX_LEVEL.get());
    ```
 
-6. **如需新元素状态/反应**：新元素状态效果归本元素目录注册；新反应在 `reaction/reactions/` 新增自包含模块（配对 + 标记 + 特效），并在 `reaction/trigger/ReactionTrigger` 补充「施加元素 → 反应」映射。
+6. **如需新元素状态**：新元素状态效果归本元素目录注册（如 `effect/WindStatusEffect.java`）。
 
 ---
 
 ## 六、如何新增一种触发方式
 
-以「手持物品触发」为例（已预留 `ItemTrigger`）：
+触发方式按业务拆包（`effecttrigger` / `itemtrigger` / ...），每个触发方式内部自收敛（入口 + Init）。以新增「手持物品触发」为例（已预留 `itemtrigger`）：
 
-1. **在 `trigger/item/ItemTrigger.java` 实现 `dispatch`**：
+1. **创建触发方式业务包** `trigger/itemtrigger/`：
+   ```
+   trigger/itemtrigger/
+   ├─ ItemTrigger.java        implements ITrigger（入口，判定条件 + 触发元素）
+   └─ ItemTriggerInit.java    注册编排（收敛本触发方式的注册）
+   ```
+
+2. **实现入口 `ItemTrigger`**（内部技术实现从略，只对齐架构）：
    ```java
    public class ItemTrigger implements ITrigger {
        @Override public float dispatch(LivingEntity attacker, LivingEntity target) {
@@ -263,16 +275,58 @@ AN 拆到 element 粒度为止：element 内部不再按业务切，改用 NA（
    }
    ```
 
-2. **在主类注册**（已注册，若新增类型则新增一行）：
+3. **实现注册编排 `ItemTriggerInit`**：
    ```java
-   TriggerRegistry.register(new ItemTrigger());
+   public final class ItemTriggerInit {
+       public static void register(IEventBus bus) {
+           // 物品定义与注册（DeferredRegister，如需）
+           TriggerRegistry.register(new ItemTrigger());
+       }
+   }
    ```
 
-`TriggerDispatcher` 会遍历所有触发器并累加伤害，无需改动。
+4. **在 `TriggerInit` 增加一行编排**：
+   ```java
+   public static void register(IEventBus bus) {
+       EffectTriggerInit.register(bus);
+       ItemTriggerInit.register(bus);   // 新增
+   }
+   ```
+
+`TriggerDispatcher` 遍历 `TriggerRegistry` 累加伤害，无需改动；`element` 领域零改动。
 
 ---
 
-## 七、重构行为一致性
+## 七、如何新增一种反应
+
+> 当前元素反应是「已知表」硬编码（见决策 7）：新增反应 = 改代码 + 重新编译，非配置驱动；若未来要「用户可配置反应」，再上表驱动。
+
+以新增「蒸发反应（水 + 火）」为例（假设已新增水元素）：
+
+1. **在 `reaction/reactions/` 新增反应模块**（自包含：配对元素 + 反应标记 + 特效）：
+   ```
+   reaction/reactions/evaporate/
+   └─ EvaporateReaction.java    apply（编排伤害 + 影响）
+   ```
+
+2. **在 `reaction/effect/ReactionEffects` 注册反应标记**：
+   ```java
+   public static final RegistryObject<MobEffect> EVAPORATE =
+           MOB_EFFECTS.register("evaporate", EvaporateEffect::new);
+   ```
+
+3. **在 `reaction/trigger/ReactionTrigger` 补充「施加元素 → 反应」映射**：
+   ```java
+   total += EvaporateReaction.apply(target, level, ElementType.FIRE);
+   ```
+
+反应模块内部（配对判定、伤害计算、粒子 / 音效）复用 `engine/ReactionEngine.react` 通用引擎 + `apply` 编排伤害 + 影响，具体技术实现对齐现有 `reaction/reactions/` 模块。
+
+---
+
+## 八、重构行为一致性
+
+> 本章是重构期的过程性说明（验证重构零行为变化）；架构现已稳定，保留作为历史备注，后续新增功能不再更新此章。
 
 本次重构为纯架构搬移，**行为零变化**：
 

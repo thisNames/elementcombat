@@ -1,4 +1,4 @@
-package com.animator70.elementcombat.trigger.effect;
+package com.animator70.elementcombat.trigger.effecttrigger.effect;
 
 import com.animator70.elementcombat.ElementCombatConstants;
 
