@@ -50,11 +50,7 @@ element 内部按技术层（NA）拆（按需）：`combat/`、`effect/`、`cap
 
 ## 四、项目阶段
 
-按 `stage-log.md` 的演进，当前处于「element 内 NA 技术层拆分」阶段：
-
-- ✅ fire：已对齐 `combat/` 子包
-- ✅ ice：已做 NA 技术层拆分（combat 子包 + 事件归位 + 数据/事件分离）
-- ⬜ lightning：尚未做 NA 技术层拆分（`chain/`、集中式 `event/` 仍平铺）
+- 按 `stage-log.md` 的演进阶段。
 
 ## 五、文档地图
 
