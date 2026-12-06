@@ -101,7 +101,8 @@ src/main/java/com/animator70/elementcombat/
 │     ├─ sound/LightningSounds.java       音效注册（lightning_strike）
 │     ├─ network/ChainLightningPacket.java 闪电链同步包
 │     └─ client/
-│        ├─ LightningChainParticle.java   闪电链粒子
+│        ├─ LightningChainParticle.java   闪电链粒子（瞬时）
+│        ├─ SpreadLightningParticle.java  闪电链粒子（蔓延成型）
 │        └─ ClientLightningRenderer.java  粒子绘制代理
 │
 └─ trigger/                               触发领域（决定「什么条件下触发元素」）

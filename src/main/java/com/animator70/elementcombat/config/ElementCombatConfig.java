@@ -12,7 +12,6 @@ public class ElementCombatConfig {
     // —— 反应引擎 ——
     public static final ForgeConfigSpec.BooleanValue REACTION_ENABLED;
     public static final ForgeConfigSpec.DoubleValue REACTION_BASE_DAMAGE;
-    public static final ForgeConfigSpec.IntValue ELEMENT_MARKER_DURATION;
     public static final ForgeConfigSpec.IntValue REACTION_BASE_DURATION;
     public static final ForgeConfigSpec.DoubleValue REACTION_COOLDOWN_PER_LEVEL;
 
@@ -48,6 +47,7 @@ public class ElementCombatConfig {
     public static final ForgeConfigSpec.DoubleValue ICE_CENTER_DAMAGE;
 
     // —— 战斗（公共）——
+    public static final ForgeConfigSpec.IntValue ELEMENT_MARKER_DURATION;
     public static final ForgeConfigSpec.DoubleValue COMBAT_LEVEL_MULTIPLIER;
     public static final ForgeConfigSpec.DoubleValue COMBAT_KNOCKBACK_BASE;
 
@@ -69,10 +69,6 @@ public class ElementCombatConfig {
         REACTION_BASE_DAMAGE = builder
                 .comment("反应基础伤害：单个反应伤害 = 基础伤害 × (施加等级 × 已有等级 × 0.1)。")
                 .defineInRange("baseDamage", 10.0D, 0.0D, 1000.0D);
-
-        ELEMENT_MARKER_DURATION = builder
-                .comment("元素状态标记（烈焰/冰封/感电）的统一持续时长（tick）。3 秒 = 60 tick。")
-                .defineInRange("elementMarkerDuration", 60, 1, 1200);
 
         REACTION_BASE_DURATION = builder
                 .comment("反应标记的基础持续时长（tick），作为冷却计时器。2 秒 = 40 tick。")
@@ -206,6 +202,10 @@ public class ElementCombatConfig {
 
         // 战斗（公共）
         builder.push("combat");
+
+        ELEMENT_MARKER_DURATION = builder
+                .comment("元素状态标记（烈焰/冰封/感电）的统一持续时长（tick）。3 秒 = 60 tick。")
+                .defineInRange("elementMarkerDuration", 60, 1, 1200);
 
         COMBAT_LEVEL_MULTIPLIER = builder
                 .comment("元素攻击每级强度增量系数：强度 = 1 + (等级 - 1) × 此值。0.25 表示每级 +25%。")
