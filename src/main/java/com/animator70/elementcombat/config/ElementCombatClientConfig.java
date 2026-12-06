@@ -15,6 +15,7 @@ public class ElementCombatClientConfig {
     public static final ForgeConfigSpec.DoubleValue LIGHTNING_OUTER_OPACITY;
     public static final ForgeConfigSpec.DoubleValue LIGHTNING_INNER_OPACITY;
     public static final ForgeConfigSpec.DoubleValue LIGHTNING_CHAIN_WIDTH;
+    public static final ForgeConfigSpec.IntValue LIGHTNING_SPREAD_DURATION;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -42,6 +43,10 @@ public class ElementCombatClientConfig {
         LIGHTNING_CHAIN_WIDTH = builder
                 .comment("闪电链宽度系数：越大越粗、越小越细。")
                 .defineInRange("chainWidth", 0.3D, 0.2D, 3.0D);
+
+        LIGHTNING_SPREAD_DURATION = builder
+                .comment("闪电链蔓延成型时长（tick）。0 = 瞬时成型（默认）；想蔓延推荐 5（有蔓延感且不拖沓）。")
+                .defineInRange("spreadDuration", 0, 0, 20);
 
         builder.pop();
         builder.pop();

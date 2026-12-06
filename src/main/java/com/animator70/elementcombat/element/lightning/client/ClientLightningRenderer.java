@@ -1,5 +1,7 @@
 package com.animator70.elementcombat.element.lightning.client;
 
+import com.animator70.elementcombat.config.ElementCombatClientConfig;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.phys.Vec3;
@@ -31,9 +33,18 @@ public final class ClientLightningRenderer {
 
         // 第一个坐标是闪电链的中心，从中心向其余每个点放射状发散
         Vec3 centerPos = positions.get(0);
+        // 蔓延时长（tick）
+        int spreadDuration = ElementCombatClientConfig.LIGHTNING_SPREAD_DURATION.get();
 
+        // 坐标分发，粒子画链
         for (int i = 1; i < positions.size(); i++) {
-            mc.particleEngine.add(new LightningChainParticle(level, centerPos, positions.get(i)));
+            Vec3 targetPos = positions.get(i);
+
+            if (spreadDuration > 0) {
+                mc.particleEngine.add(new SpreadLightningParticle(level, centerPos, targetPos));
+            } else {
+                mc.particleEngine.add(new LightningChainParticle(level, centerPos, targetPos));
+            }
         }
     }
 }

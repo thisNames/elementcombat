@@ -63,8 +63,8 @@ public class LightningChainParticle extends Particle {
     };
 
     // 主链与分支的分段（每段为 [起点, 终点]）
-    private final List<Vec3[]> mainSegments = new ArrayList<>();
-    private final List<Vec3[]> branchSegments = new ArrayList<>();
+    protected final List<Vec3[]> mainSegments = new ArrayList<>();
+    protected final List<Vec3[]> branchSegments = new ArrayList<>();
 
     // 独立随机源：每个闪电用世界随机播种，保证每次形状不同
     private final Random rand;
@@ -135,7 +135,8 @@ public class LightningChainParticle extends Particle {
     /**
      * 把一批分段画成“外层 + 内芯”的双层发光四边形
      */
-    private void renderSegments(VertexConsumer buffer, Vec3 cam, List<Vec3[]> segments, double widthScale, int alpha) {
+    protected void renderSegments(VertexConsumer buffer, Vec3 cam, List<Vec3[]> segments, double widthScale,
+            int alpha) {
         if (alpha <= 0) {
             return;
         }
