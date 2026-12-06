@@ -21,6 +21,10 @@ public class EffectTrigger implements ITrigger {
 
     @Override
     public float dispatch(LivingEntity attacker, LivingEntity target) {
+        if (!ElementCombatConfig.TRIGGER_EFFECT_ENABLED.get()) {
+            return 0.0F;
+        }
+
         float total = 0.0F;
 
         total += tryTrigger(attacker, target, TriggerEffects.FIRE_ATTACK, ElementType.FIRE,

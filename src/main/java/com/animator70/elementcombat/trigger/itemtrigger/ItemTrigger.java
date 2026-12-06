@@ -1,5 +1,6 @@
 package com.animator70.elementcombat.trigger.itemtrigger;
 
+import com.animator70.elementcombat.config.ElementCombatConfig;
 import com.animator70.elementcombat.trigger.ITrigger;
 
 import net.minecraft.world.entity.LivingEntity;
@@ -12,6 +13,10 @@ public class ItemTrigger implements ITrigger {
 
     @Override
     public float dispatch(LivingEntity attacker, LivingEntity target) {
+        if (!ElementCombatConfig.TRIGGER_ITEM_ENABLED.get()) {
+            return 0.0F;
+        }
+
         // 预留：手持特定物品触发元素
         return 0.0F;
     }

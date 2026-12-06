@@ -49,6 +49,11 @@ public class ElementCombatConfig {
     public static final ForgeConfigSpec.DoubleValue COMBAT_LEVEL_MULTIPLIER;
     public static final ForgeConfigSpec.DoubleValue COMBAT_KNOCKBACK_BASE;
 
+    // —— 触发器 ——
+    public static final ForgeConfigSpec.BooleanValue TRIGGER_ENABLED;
+    public static final ForgeConfigSpec.BooleanValue TRIGGER_EFFECT_ENABLED;
+    public static final ForgeConfigSpec.BooleanValue TRIGGER_ITEM_ENABLED;
+
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -201,6 +206,33 @@ public class ElementCombatConfig {
                 .defineInRange("knockbackBase", 1.0D, 0.0D, 10.0D);
 
         builder.pop();
+
+        // 触发器
+        builder.push("trigger");
+
+        TRIGGER_ENABLED = builder
+                .comment("触发器总开关。true = 开启（默认）；false = 关闭（所有触发方式均不生效）。")
+                .define("enabled", true);
+
+        // 效果触发
+        builder.push("effectTrigger");
+
+        TRIGGER_EFFECT_ENABLED = builder
+                .comment("效果触发开关：攻击者持有对应触发效果时触发元素攻击。true = 开启（默认）；false = 关闭。")
+                .define("enabled", true);
+
+        builder.pop();
+
+        // 物品触发
+        builder.push("itemTrigger");
+
+        TRIGGER_ITEM_ENABLED = builder
+                .comment("物品触发开关：攻击者手持对应触发物品时触发元素攻击（预留）。true = 开启（默认）；false = 关闭。")
+                .define("enabled", true);
+
+        builder.pop();
+
+        builder.pop(); // trigger
 
         SPEC = builder.build();
     }

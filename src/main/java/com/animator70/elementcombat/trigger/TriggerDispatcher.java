@@ -1,6 +1,7 @@
 package com.animator70.elementcombat.trigger;
 
 import com.animator70.elementcombat.ElementCombatConstants;
+import com.animator70.elementcombat.config.ElementCombatConfig;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,6 +19,11 @@ public class TriggerDispatcher {
 
     @SubscribeEvent
     public static void onLivingHurt(LivingHurtEvent event) {
+        // 触发器总开关关闭时直接跳过
+        if (!ElementCombatConfig.TRIGGER_ENABLED.get()) {
+            return;
+        }
+
         Entity sourceEntity = event.getSource().getEntity();
 
         // 攻击者必须是活体实体
