@@ -1,5 +1,7 @@
 package com.animator70.elementcombat.element.lightning.effect;
 
+import com.animator70.elementcombat.config.ElementCombatConfig;
+
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,6 +19,11 @@ public class ShockedEffect extends MobEffect {
 
     @Override
     public void applyEffectTick(LivingEntity entity, int amplifier) {
+        // 定身开关：关闭时感电仅作反应标记，不定身
+        if (!ElementCombatConfig.LIGHTNING_IMMOBILIZE.get()) {
+            return;
+        }
+
         // 定身：清零水平移动，保留向下速度（允许正常下落，不清空重力）
         Vec3 motion = entity.getDeltaMovement();
 

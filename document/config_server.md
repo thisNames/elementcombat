@@ -37,6 +37,8 @@
 | `useVanillaLightning` | 是否使用原版雷击（`false`=魔法电） | `false` | — |
 | `magicCreeperConversion` | 魔法电是否把苦力怕转闪电苦力怕 | `true` | — |
 | `chainKillCredit` | 魔法电模式下链式伤害是否归属攻击者（拉仇恨 + 算玩家击杀，掉经验/玩家击杀掉落物） | `true` | — |
+| `immobilize` | 感电是否定身（`true` = 定身；`false` = 仅作反应标记，此时击退才生效） | `true` | — |
+| `knockbackBase` | 闪电链击退基础强度（中心 + 链式统一，方向远离攻击者，`0` = 不击退；需 `immobilize = false` 生效） | `0.0` | `0.0 ~ 10.0` |
 
 ---
 
@@ -47,7 +49,7 @@
 | `maxLevel` | 元素攻击最大等级（1 起） | `3` | `1 ~ 10` |
 | `burnDuration` | 燃烧基础时长（秒） | `5.0` | `0.0 ~ 120.0` |
 | `centerDamage` | 火元素基础伤害 | `5.0` | `0.0 ~ 100.0` |
-| `knockbackBase` | 击退基础强度（0 = 不击退） | `1.0` | `0.0 ~ 10.0` |
+| `knockbackBase` | 击退基础强度（0 = 不击退） | `1.5` | `0.0 ~ 10.0` |
 
 ---
 

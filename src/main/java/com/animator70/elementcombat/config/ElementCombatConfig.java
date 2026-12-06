@@ -32,6 +32,8 @@ public class ElementCombatConfig {
     public static final ForgeConfigSpec.BooleanValue LIGHTNING_USE_VANILLA;
     public static final ForgeConfigSpec.BooleanValue LIGHTNING_CREEPER_CONVERSION;
     public static final ForgeConfigSpec.BooleanValue LIGHTNING_CHAIN_KILL_CREDIT;
+    public static final ForgeConfigSpec.BooleanValue LIGHTNING_IMMOBILIZE;
+    public static final ForgeConfigSpec.DoubleValue LIGHTNING_KNOCKBACK_BASE;
 
     // —— 火元素 ——
     public static final ForgeConfigSpec.IntValue FIRE_MAX_LEVEL;
@@ -148,6 +150,14 @@ public class ElementCombatConfig {
                 .comment("魔法电模式下，链式伤害是否归属攻击者（拉仇恨 + 算玩家击杀，掉经验/玩家击杀掉落物）。true = 归属（默认）；false = 不归属（不拉仇恨，也不算玩家击杀）。")
                 .define("chainKillCredit", true);
 
+        LIGHTNING_IMMOBILIZE = builder
+                .comment("感电是否定身：true = 定身（每 tick 清零水平速度，默认）；false = 不定身（感电仅作反应标记）。注意：定身开启时击退会被清零，无法生效。")
+                .define("immobilize", true);
+
+        LIGHTNING_KNOCKBACK_BASE = builder
+                .comment("闪电链击退基础强度：中心目标与链式目标统一击退，方向为远离攻击者，随等级按倍率增长。0 = 不击退（默认）。注意：需关闭定身（immobilize=false）击退才会生效。")
+                .defineInRange("knockbackBase", 0.0D, 0.0D, 10.0D);
+
         builder.pop();
 
         // 火元素
@@ -167,7 +177,7 @@ public class ElementCombatConfig {
 
         FIRE_KNOCKBACK_BASE = builder
                 .comment("火元素攻击的击退基础强度，随等级按倍率增长。0 = 不击退。")
-                .defineInRange("knockbackBase", 1.0D, 0.0D, 10.0D);
+                .defineInRange("knockbackBase", 1.5D, 0.0D, 10.0D);
 
         builder.pop();
 

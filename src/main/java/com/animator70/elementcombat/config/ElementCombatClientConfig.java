@@ -14,6 +14,7 @@ public class ElementCombatClientConfig {
     public static final ForgeConfigSpec.IntValue LIGHTNING_INNER_COLOR;
     public static final ForgeConfigSpec.DoubleValue LIGHTNING_OUTER_OPACITY;
     public static final ForgeConfigSpec.DoubleValue LIGHTNING_INNER_OPACITY;
+    public static final ForgeConfigSpec.DoubleValue LIGHTNING_CHAIN_WIDTH;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -37,6 +38,10 @@ public class ElementCombatClientConfig {
         LIGHTNING_INNER_OPACITY = builder
                 .comment("闪电链内芯的不透明度系数（0~1）。1.0 为完全不透明。")
                 .defineInRange("innerOpacity", 1.0D, 0.0D, 1.0D);
+
+        LIGHTNING_CHAIN_WIDTH = builder
+                .comment("闪电链宽度系数：越大越粗、越小越细。")
+                .defineInRange("chainWidth", 0.3D, 0.2D, 3.0D);
 
         builder.pop();
         builder.pop();

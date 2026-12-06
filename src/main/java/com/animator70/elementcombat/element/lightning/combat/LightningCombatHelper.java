@@ -1,6 +1,7 @@
 package com.animator70.elementcombat.element.lightning.combat;
 
 import com.animator70.elementcombat.api.combat.EntityTransformHelper;
+import com.animator70.elementcombat.api.combat.KnockbackHelper;
 import com.animator70.elementcombat.config.ElementCombatConfig;
 import com.animator70.elementcombat.element.lightning.chain.ChainLightningHelper;
 import com.animator70.elementcombat.element.lightning.effect.LightningEffects;
@@ -32,17 +33,18 @@ public final class LightningCombatHelper {
      * 应用雷元素攻击的全部特效（除中心基础伤害外的一切，含 AOE 链式伤害）。
      */
     public static void applyImpacts(LivingEntity attacker, LivingEntity target, int level, double multiplier) {
-        applyCenterImpacts(target, level);
+        applyCenterImpacts(attacker, target, level, multiplier);
         applyChainImpacts(attacker, target, level, multiplier);
     }
 
     /**
-     * 中心目标特效：感电定身 + 实体转换 + 雷声。
+     * 中心目标特效：感电定身 + 实体转换 + 雷声 + 击退。
      */
-    private static void applyCenterImpacts(LivingEntity target, int level) {
+    private static void applyCenterImpacts(LivingEntity attacker, LivingEntity target, int level, double multiplier) {
         applyShocked(target, level);
         EntityTransformHelper.applyConversion(target.level(), target);
         playStrikeSound(target);
+        applyKnockback(target, attacker, multiplier);
     }
 
     /**
@@ -63,7 +65,7 @@ public final class LightningCombatHelper {
             chain.add(chained);
 
             float damage = chainDamageBase * Math.max(1.0F - i * chainDamageDecay, 0.1F);
-            hurtChained(target.level(), chained, attacker, damage, level);
+            hurtChained(target.level(), chained, attacker, damage, level, multiplier);
         }
 
         sendChainVisual(target.level(), chain);
@@ -87,6 +89,20 @@ public final class LightningCombatHelper {
     }
 
     /**
+     * 击退目标：沿「远离攻击者」方向，强度随等级增长。
+     * 定身开启（immobilize=true）时击退会被每 tick 清零，直接跳过，避免无效击退；
+     * 0 强度由 KnockbackHelper 内部短路。
+     */
+    private static void applyKnockback(LivingEntity target, LivingEntity attacker, double multiplier) {
+        if (ElementCombatConfig.LIGHTNING_IMMOBILIZE.get()) {
+            return;
+        }
+
+        float strength = (float) (ElementCombatConfig.LIGHTNING_KNOCKBACK_BASE.get() * multiplier);
+        KnockbackHelper.knockback(target, attacker, strength);
+    }
+
+    /**
      * 链式目标：结算电击伤害 + 施加感电 + 实体转换（先伤害后转换，替换型转换不丢伤害）。
      */
     private static void hurtChained(
@@ -94,10 +110,12 @@ public final class LightningCombatHelper {
             LivingEntity entity,
             LivingEntity attacker,
             float damage,
-            int attackLevel) {
+            int attackLevel,
+            double multiplier) {
         dealChainDamage(level, entity, attacker, damage, attackLevel);
         applyShocked(entity, attackLevel);
         EntityTransformHelper.applyConversion(level, entity);
+        applyKnockback(entity, attacker, multiplier);
     }
 
     /**

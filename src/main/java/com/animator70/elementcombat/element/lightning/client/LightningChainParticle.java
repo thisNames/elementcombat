@@ -78,6 +78,8 @@ public class LightningChainParticle extends Particle {
     // 闪电链不透明度（从配置读取）
     private final float outerOpacity;
     private final float innerOpacity;
+    // 闪电链宽度系数（从配置读取）
+    private final double chainWidth;
 
     public LightningChainParticle(ClientLevel level, Vec3 start, Vec3 end) {
         super(level, start.x, start.y, start.z);
@@ -89,6 +91,7 @@ public class LightningChainParticle extends Particle {
         this.innerColor = ElementCombatClientConfig.LIGHTNING_INNER_COLOR.get();
         this.outerOpacity = ElementCombatClientConfig.LIGHTNING_OUTER_OPACITY.get().floatValue();
         this.innerOpacity = ElementCombatClientConfig.LIGHTNING_INNER_OPACITY.get().floatValue();
+        this.chainWidth = ElementCombatClientConfig.LIGHTNING_CHAIN_WIDTH.get();
 
         this.lifetime = 10 + this.rand.nextInt(5);
         this.age = 0;
@@ -155,7 +158,7 @@ public class LightningChainParticle extends Particle {
 
             double distFactor = mid.length() / 5.0D + 1.0D;
             double lengthFactor = 0.4D + 0.6D * Math.min(this.totalLength / 3.0D, 1.0D);
-            double widthBase = 0.012D * distFactor * lengthFactor;
+            double widthBase = 0.012D * distFactor * lengthFactor * this.chainWidth;
 
             emitQuad(buffer, a, c, perpendicular, widthBase * 2.5D * widthScale, this.outerColor, outerAlpha);
             emitQuad(buffer, a, c, perpendicular, widthBase * widthScale, this.innerColor, innerAlpha);

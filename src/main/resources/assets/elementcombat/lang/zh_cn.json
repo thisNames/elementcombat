@@ -2,9 +2,9 @@
     "effect.elementcombat.blaze": "烈焰",
     "effect.elementcombat.frozen": "冰封",
     "effect.elementcombat.shocked": "感电",
-    "effect.elementcombat.fire_attack": "火元素的祝福",
-    "effect.elementcombat.ice_attack": "冰元素的恩惠",
-    "effect.elementcombat.lightning_attack": "雷元素的庇护",
+    "effect.elementcombat.fire_attack": "烈焰加护",
+    "effect.elementcombat.ice_attack": "寒冰加护",
+    "effect.elementcombat.lightning_attack": "雷霆加护",
     "effect.elementcombat.melt": "融化",
     "effect.elementcombat.superconduct": "超导",
     "effect.elementcombat.overload": "超载"
