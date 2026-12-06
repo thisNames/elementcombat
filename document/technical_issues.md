@@ -2,7 +2,7 @@
 
 > 记录一些 **软件开发** 上的设计、规范等问题
 
-## 关于架构 ”洁癖“
+## 一、关于架构 ”洁癖“
 ### 问
 - 这是架构审视里最容易被"洁癖"带偏的地方，得先厘清一个概念：类里有多个方法 ≠ 耦合。 
 - 耦合指的是"职责边界被破坏"——混入了不属于本技术职责、或属于另一技术层、或本该被独立复用的东西。
@@ -41,7 +41,7 @@
 
 ---
 
-## 关于如何使用 AI 协助开发
+## 二、关于如何使用 AI 协助开发
 ### 问
 - 直接 AI “许愿” 项目，却忽略的最基本也最本质的底层逻辑
 
@@ -68,7 +68,7 @@ AI 时代，最贵的不是写代码的时间，而是“想清楚怎么架构�
 
 ---
 
-## 关于「可 N」与「不可 N」的职责拆分
+## 三、关于「可 N」与「不可 N」的职责拆分
 
 **判据**：看职责操作的对象是「集合」还是「单值」，与调用次数无关。
 
@@ -79,7 +79,7 @@ AI 时代，最贵的不是写代码的时间，而是“想清楚怎么架构�
 
 ---
 
-## 关于链式伤害的归属（伤害 or 影响）（例：element.lightning）
+## 四、关于链式伤害的归属（伤害 or 影响）（例：element.lightning）
 
 AOE 链式伤害无法 `setAmount`（`LivingHurtEvent` 只有一个 target），只能对每个链式目标独立 `hurt`，故它是「攻击特效（影响）」，不是「基础伤害」。
 
@@ -89,7 +89,7 @@ AOE 链式伤害无法 `setAmount`（`LivingHurtEvent` 只有一个 target），
 
 ---
 
-## 关于 `indirectMagic` 参数与击杀归属取舍
+## 五、关于 `indirectMagic` 参数与击杀归属取舍
 
 `indirectMagic(directEntity, owner)` 的**第二个参数才是凶手**（决定死亡信息、仇恨、经验掉落）。
 
@@ -99,7 +99,7 @@ AOE 链式伤害无法 `setAmount`（`LivingHurtEvent` 只有一个 target），
 
 ---
 
-## 关于「入口套入口」与内部瓦解
+## 六、关于「入口套入口」与内部瓦解
 
 `onHit` 直接转发给大而全的 `createChainLightning`（旧版内部又编排完整流程），就是「入口套入口」。
 
@@ -107,13 +107,13 @@ AOE 链式伤害无法 `setAmount`（`LivingHurtEvent` 只有一个 target），
 
 ---
 
-## 关于 capability 与模块级状态管理
+## 七、关于 capability 与模块级状态管理
 
 capability 是 `CapabilityManager` 管理的 per-entity 数据（可同步/持久化）；lightning 的冷却 Map 是**模块级 transient 内存状态**，两者不是同一维度，冷却不需要 capability 化。
 
 ---
 
-## 关于 AN 套 AN：reaction 领域内「业务 + 技术」并存（例：reaction）
+## 八、关于 AN 套 AN：reaction 领域内「业务 + 技术」并存（例：reaction）
 
 reaction 领域内部既按技术拆（`engine` / `trigger` / `effect` / `sound`），又按业务拆（`reactions/{melt,superconduct,overload}`），是「AN 内套一层 AN」。
 
@@ -121,7 +121,7 @@ reaction 领域内部既按技术拆（`engine` / `trigger` / `effect` / `sound`
 
 ---
 
-## 关于用返回值 0 表达「未触发」（例：reaction）
+## 九、关于用返回值 0 表达「未触发」（例：reaction）
 
 `react` 返回 double，以「0 = 未触发、> 0 = 触发」的隐式约定代替布尔 / 枚举。
 
@@ -131,7 +131,7 @@ reaction 领域内部既按技术拆（`engine` / `trigger` / `effect` / `sound`
 
 ---
 
-## 关于反应模块不拆 combat 子包（例：reaction）
+## 十、关于反应模块不拆 combat 子包（例：reaction）
 
 `applyImpacts` / `spawnXxxParticles` 无需像 element 那样拆 combat 子包。
 
@@ -141,7 +141,7 @@ reaction 领域内部既按技术拆（`engine` / `trigger` / `effect` / `sound`
 
 ---
 
-## 关于反应去重/冷却用标记自身充当计时器（例：reaction）
+## 十一、关于反应去重/冷却用标记自身充当计时器（例：reaction）
 
 反应冷却复用「反应标记效果」自身：`hasEffect(reactionMarker)` 即「冷却中」。
 
@@ -150,7 +150,7 @@ reaction 领域内部既按技术拆（`engine` / `trigger` / `effect` / `sound`
 
 ---
 
-## 关于「提取到公共层」的判据：有第二处使用才提
+## 十二、关于「提取到公共层」的判据：有第二处使用才提
 
 上提公共层（如 `api`）的真实动机是「消除重复 / 避免不一致」，而非「逻辑看起来很通用」。单一使用点的逻辑留在原地，等出现第二处使用再提（YAGNI设计原则）。
 
@@ -158,7 +158,7 @@ reaction 领域内部既按技术拆（`engine` / `trigger` / `effect` / `sound`
 
 ---
 
-## 关于「必然动作 vs 尝试操作」决定副作用是否无条件执行
+## 十三、关于「必然动作 vs 尝试操作」决定副作用是否无条件执行
 
 副作用（特效 / 命令）是否无条件执行，取决于方法是「必然发生的动作」还是「可能失败的尝试」。
 
@@ -169,7 +169,7 @@ reaction 领域内部既按技术拆（`engine` / `trigger` / `effect` / `sound`
 
 ---
 
-## 关于包名避 Minecraft 概念撞名（例：trigger）
+## 十四、关于包名避 Minecraft 概念撞名（例：trigger）
 
 trigger 领域的触发方式媒介是「效果 / 物品」，与 Minecraft 核心概念 `effect` / `item` 同名，裸包名易与 `net.minecraft.world.effect` / `world.item` 混淆。
 
@@ -178,7 +178,7 @@ trigger 领域的触发方式媒介是「效果 / 物品」，与 Minecraft 核�
 
 ---
 
-## 关于「开关触发器」：软删除 vs 硬删除
+## 十五、关于「开关触发器」：软删除 vs 硬删除
 
 关闭某触发器，本质是「注册了但返回 0」（软删除）还是「不注册」（硬删除）。
 
@@ -188,7 +188,7 @@ trigger 领域的触发方式媒介是「效果 / 物品」，与 Minecraft 核�
 
 ---
 
-## 关于 Forge 配置加载时序 vs 注册顺序
+## 十六、关于 Forge 配置加载时序 vs 注册顺序
 
 `context.registerConfig(...)` 只注册 spec，配置值在 `ModConfigEvent.Loading`（mod 构造之后）才加载。
 
@@ -197,7 +197,7 @@ trigger 领域的触发方式媒介是「效果 / 物品」，与 Minecraft 核�
 
 ---
 
-## 关于「先打地基」：重构底层核心的投入与回报
+## 十七、关于「先打地基」：重构底层核心的投入与回报
 
 本项目重构历程：`elementcombat`（顶层领域拆分）→ `element`（各元素 NA 技术层）→ `reaction`（引擎 + 反应模块）→ `trigger`（触发方式业务化）。
 
@@ -207,7 +207,7 @@ trigger 领域的触发方式媒介是「效果 / 物品」，与 Minecraft 核�
 
 ---
 
-## 关于「功能简单 ≠ 架构简单」
+## 十八、关于「功能简单 ≠ 架构简单」
 
 元素攻击 + 反应这层功能很薄，但项目真正沉淀的是它演练的一整套软件工程方法：
 
@@ -218,5 +218,26 @@ trigger 领域的触发方式媒介是「效果 / 物品」，与 Minecraft 核�
 - 约束驱动：Forge 的 `DeferredRegister`、配置加载时序、双端隔离这些框架约束，反而逼出了更清晰的分层。
 
 结论：复杂度和规模不在业务本身，而在你怎么组织它。
+
+---
+
+## 十九、关于「接口 + 注册表」即策略模式
+
+「接口 + 注册表」的本质，就是给「单一的静态方法」装上多态和可扩展的骨架——方法还是那个方法，形态却从「写死」变成「可插拔」。
+
+- 策略接口 `ITrigger.dispatch`；具体策略 `EffectTrigger` / `ItemTrigger`；策略集合 `TriggerRegistry`（静态 List，全局单例）；执行方 `TriggerDispatcher` 遍历。
+- 关键：方法数量没变（还是 dispatch 一个），变的是形态——从「编译期静态实现」到「运行时多态 + 可替换策略集合」。
+- 收益：多态、可扩展（新增策略 = 注册实例，Dispatcher 不改）、依赖倒置。
+
+> 与架构文档决策 1（依赖倒置）互补：决策 1 讲「依赖抽象」，本条讲「抽象背后的设计模式是策略模式」。
+
+---
+
+## 二十、关于表驱动与策略模式的关系（未来展望）
+
+未来反应引擎若改「未知表」表驱动，会采用与 trigger 同构的策略模式骨架：`IReaction` 接口 + 反应注册表 + 引擎遍历（即决策 7 的「规则对象 + 引擎遍历」）。
+
+- 但 reaction 比 trigger 多一层「数据」：元素对、数值、资源（粒子 / 音效 ID）可配置，故是「策略模式 + 数据配置」的混合，成本更高。
+- 尚未实施，暂不考虑，仅作方向预判。
 
 ---

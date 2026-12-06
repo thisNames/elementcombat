@@ -166,6 +166,8 @@ src/main/java/com/animator70/elementcombat/
 ### 1. 接口 + 注册表（依赖倒置原则）
 `api` 只定义契约 `IElement` + `ElementRegistry`；各元素实现 `IElement` 并注册进 `ElementRegistry`；`trigger` 通过 `ElementRegistry` 访问元素，**不直接 import 任何具体元素类**。这实现了「外部统一收敛」且「API 无反向依赖」。
 
+> 此「接口 + 注册表」范式的设计模式解读（策略模式）见 `document/technical_issues.md` 第十九章。
+
 ### 2. 元素状态归各元素 + 契约查询（避免循环依赖）
 `frozen` / `blaze` / `shocked` 三个「元素状态效果」是各元素攻击施加的效果（如 `ShockedEffect` 每 tick 定身），语义上归各元素领域。反应引擎需要读取这些状态时，通过 `IElement.statusEffect()` 契约 + `ElementRegistry` 查询，而非直接 import 具体元素类，从而避免「元素 → 反应 → 元素」的循环依赖。反应领域只保留纯反应标记（`melt` / `superconduct` / `overload`）。该查询统一收敛到 `api/element/ElementStatusHelper`（`statusEffect` / `hasStatus`），供元素克制判定与反应判定复用。
 
@@ -187,7 +189,7 @@ src/main/java/com/animator70/elementcombat/
 - `trigger/ReactionTrigger`：对外唯一入口，硬编码「施加元素 → 反应」映射（`applyFrozenReactions` / `applyBlazeReactions` / `applyShockedReactions`），把调用分发到各反应模块；
 - `reactions/{melt,superconduct,overload}`：各反应模块自包含（配对元素 + 反应标记 + 表现特效）。
 
-> 未来扩展：若需「用户通过配置决定元素反应」，规则变为运行时才确定的「未知表」，则必须改为表驱动（规则对象 + 引擎遍历），并处理效果资源映射与客户端同步，成本高一个量级。仅在确有可配置需求时再做。
+> 未来扩展：若需「用户通过配置决定元素反应」，规则变为运行时才确定的「未知表」，则必须改为表驱动（规则对象 + 引擎遍历），并处理效果资源映射与客户端同步，成本高一个量级。仅在确有可配置需求时再做。表驱动与策略模式的关系见 `document/technical_issues.md` 第二十章。
 
 ### 8. 配置分层（COMMON + CLIENT，不跨端同步）
 配置按「读取端」拆两个文件：`ElementCombatConfig`（COMMON，服务端数值/机制）+ `ElementCombatClientConfig`（CLIENT，客户端视觉）。不跨端同步——服务端逻辑只读 common，客户端渲染只读 client，各自独立，避免服务端配置污染玩家本地客户端配置。完整清单见 `document/config_server.md`（服务端）与 `document/config_client.md`（客户端）。
