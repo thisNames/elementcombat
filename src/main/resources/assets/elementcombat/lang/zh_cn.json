@@ -7,5 +7,6 @@
     "effect.elementcombat.lightning_attack": "雷霆加护",
     "effect.elementcombat.melt": "融化",
     "effect.elementcombat.superconduct": "超导",
-    "effect.elementcombat.overload": "超载"
+    "effect.elementcombat.overload": "超载",
+    "itemGroup.elementcombat.main": "元素战斗"
 }

@@ -33,6 +33,7 @@ public class ElementCombat {
         registerElements(bus);
         ReactionInit.register(bus);
         TriggerInit.register(bus);
+        ModCreativeTab.register(bus);
 
         ModNetwork.register();
         context.registerConfig(ModConfig.Type.COMMON, ElementCombatConfig.SPEC);

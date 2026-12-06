@@ -294,3 +294,34 @@ trigger 领域的触发方式媒介是「效果 / 物品」，与 Minecraft 核�
 判据：**循环次数少 + 判断极轻（纳秒级）时不必优化**。提出来要么重复 for、要么引工厂——「代码量/复杂度换性能」与算法「空间换时间」同构，但只有收益是**量级**（O(n)→O(1)）才值得换；常数级收益 + 增复杂度 = 负收益。等规模涨到 N 种再上工厂/注册表。
 
 ---
+
+## 二十七、关于「组装层 vs 注册中心」：出度与入度（例：创造物品栏）
+
+「知道所有模块」的类只有一个（组装层 `ElementCombat`），但「被所有模块依赖」的类可以有多个（注册中心），两者方向相反、不冲突：
+
+- **组装层**（出度）：主动 import 所有业务模块、负责组装——唯一。
+- **注册中心**（入度）：被各业务模块正向 `register` 依赖，自身只认抽象契约、不 import 业务——可多个（`ElementRegistry`、`ModCreativeTab`）。
+
+判据：注册中心会不会变成「第二个上帝类」，看它 import 不 import 业务模块；只要只认契约、不认具体模块，就是「被依赖的基础设施」，不是「知道所有模块的组装层」。
+
+---
+
+## 二十八、关于「业务契约 vs 平台基础设施」的归类（例：ModCreativeTab 放哪）
+
+「被所有模块依赖」不等于「放 `api`」。共享依赖分两层：
+
+- **业务契约层 `api`**：领域间共享的**业务语义**（`IElement`、`ElementRegistry`、`ElementStatusHelper`、`combat/*`）。
+- **平台基础设施层**（根包 / `network` / `config`）：模组级的**技术机制**（`ElementCombatConstants`、`ModNetwork`、`config`、`ModCreativeTab`）。
+
+判据：承载的是「业务语义」还是「MC 平台机制」。`ModCreativeTab` 承载 `Consumer<CreativeModeTab.Output>` 这种纯平台类型，故归根包；`ModNetwork` 同理在 `network` 领域，都不放 `api`。
+
+---
+
+## 二十九、关于「fail-fast vs fail-silent」：内部自调用不加 null 检查
+
+null 检查的正确场景是「边界」（外部输入不可控），不是「内部自调用」：
+
+- **边界**（用户配置、网络包解析、第三方 mod 调你的 API）→ 要 null 检查，输入不可控。
+- **内部自调用**（自己模块互调，传内联 lambda / `new` 对象）→ 编译期 / 构造期非 null，不加。
+
+关键：内部自调用加 `if (x != null)`，会把「显式传 null 的笔误」从「立即 NPE、栈帧明确」变成「静默跳过、物品悄悄不显示」，更难排查——fail-fast 优于 fail-silent。例：`ModCreativeTab.addDisplayItems` 不加 `contributor != null`，与 `ElementRegistry.register` 一致。

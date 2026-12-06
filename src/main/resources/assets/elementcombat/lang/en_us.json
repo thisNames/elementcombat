@@ -7,5 +7,6 @@
     "effect.elementcombat.lightning_attack": "Thunder Blessing",
     "effect.elementcombat.melt": "Melt",
     "effect.elementcombat.superconduct": "Superconduct",
-    "effect.elementcombat.overload": "Overload"
+    "effect.elementcombat.overload": "Overload",
+    "itemGroup.elementcombat.main": "Element Combat"
 }

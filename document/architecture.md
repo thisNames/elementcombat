@@ -25,6 +25,7 @@ src/main/java/com/animator70/elementcombat/
 │
 ├─ ElementCombat.java                     组装层（唯一知道所有模块的地方）
 ├─ ElementCombatConstants.java            模组全局常量（MODID 等，供各模块共享，避免反向依赖主类）
+├─ ModCreativeTab.java                    创造物品栏（模组级基础设施 + 物品展示贡献注册中心）
 │
 ├─ network/                               网络基础设施（全局单例）
 │  └─ ModNetwork.java                     通道注册 + 发送原语
@@ -207,6 +208,9 @@ AN 拆到 element 粒度为止：element 内部不再按业务切，改用 NA（
 - 反应影响（各反应模块 `applyImpacts`）：特效粒子 + 音效，void，遵循「可 N」原则——粒子/音效等可叠加职责单独开方法（`spawnXxxParticles` / `playXxxSound`）收集，便于扩展 N 个表现。
 
 各反应模块 `apply` 编排两者：先调 `react` 拿伤害，`damage > 0`（触发信号）时才调 `applyImpacts`。与元素攻击的「伤害 + 影响」同构，但反应的伤害算法收敛到引擎、表现收敛到各模块。
+
+### 12. 创造物品栏（模组级基础设施）
+`ModCreativeTab`（根包）是模组共用的创造物品栏，本质只是物品分组、不含玩法逻辑；各业务模块通过 `addDisplayItems` 正向注册物品展示，主类一句 `register(bus)` 组装。归类判据（业务契约 vs 平台基础设施、组装层 vs 注册中心）见 `technical_issues.md` 二十七~二十九。
 
 ---
 

@@ -19,6 +19,7 @@
 | 11 | fire / ice 注册编排收敛 | Init 只编排，效果注册收敛到 effect/FireEffects / effect/IceEffects，对齐 lightning | `0b26eae` |
 | 12 | reaction 模块化 | 引擎/触发器/反应模块拆分 + 反应伤害/影响分离 + ElementStatusHelper 上提 api | `c5762be` |
 | 13 | trigger 模块化 | 触发方式业务化拆分（effecttrigger/itemtrigger）+ 各触发方式 Init 自收敛 | `f06aec8` |
+| 14 | 创造物品栏 | 根包 `ModCreativeTab` 模组级基础设施 + `addDisplayItems` 贡献注册中心，主类组装 | 待提交 |
 
 ---
 
@@ -143,7 +144,7 @@
 
 ---
 
-## trigger 模块化（重构收尾）（最新阶段）
+## trigger 模块化（重构收尾）
 
 **目标**：trigger 领域从「扁平 effect / item」重构为「触发方式业务化 + 各触发方式 Init 自收敛」。
 
@@ -159,3 +160,22 @@
 - 包名 `effecttrigger` / `itemtrigger` 避开 Minecraft 的 `effect` / `item` 概念撞名。
 - 每个触发方式一个 `Init` 自收敛（效果注册 + 对象注册 + 将来音效/数据包），`TriggerInit` 不触碰子领域内部技术子包。
 - 主类 `registerTriggers` 薄转发方法删除，构造直接调 `TriggerInit.register(bus)`。
+
+---
+
+## 创造物品栏（最新阶段）
+
+**目标**：为后续模组物品提供统一展示入口，先把物品栏基础设施落地（业务挂载点先行）。
+
+**结构**：
+
+- 根包 `ModCreativeTab`：主 tab（`Registries.CREATIVE_MODE_TAB`）+ 静态 `DISPLAY_CONTRIBUTORS` 列表 + `addDisplayItems(Consumer<CreativeModeTab.Output>)` 收集入口 + `register(bus)`。
+- 主类 `ElementCombat`：一句 `ModCreativeTab.register(bus)` 组装。
+- 各业务模块：注册期经 `addDisplayItems` 塞入展示 lambda。
+
+**设计要点**：
+
+- 各模块**正向注册**展示贡献，`ModCreativeTab` 只认 `Consumer` 契约、不 import 任何业务模块（不沦为第二个上帝类）。
+- `displayItems` 是运行期回调：注册期填 List、打开 tab 时才遍历输出，时序天然错开，`.get()` 届时已就绪。
+- 收集入口不防 null（fail-fast），与 `ElementRegistry` 约定一致。
+- 已验证普通 / 自定义 NBT / `display.Name` / `Potion` 栈展示正常。
