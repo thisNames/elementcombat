@@ -30,12 +30,19 @@ public class ElementCombat {
     public ElementCombat(FMLJavaModLoadingContext context) {
         IEventBus bus = context.getModEventBus();
 
+        // 元素注册
         registerElements(bus);
+        
+        // 反应引擎、
         ReactionInit.register(bus);
+        // 触发器
         TriggerInit.register(bus);
+        // 创造物品栏
         ModCreativeTab.register(bus);
 
+        // 网络
         ModNetwork.register();
+        // 配置
         context.registerConfig(ModConfig.Type.COMMON, ElementCombatConfig.SPEC);
         context.registerConfig(ModConfig.Type.CLIENT, ElementCombatClientConfig.SPEC);
     }
@@ -48,6 +55,7 @@ public class ElementCombat {
         IceInit.register(bus);
         LightningInit.register(bus);
 
+        // 注册元素（单例模式、策略方法）
         ElementRegistry.register(new FireElement());
         ElementRegistry.register(new IceElement());
         ElementRegistry.register(new LightningElement());

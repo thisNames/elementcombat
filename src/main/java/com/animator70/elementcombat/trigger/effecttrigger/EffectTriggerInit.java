@@ -17,16 +17,16 @@ public final class EffectTriggerInit {
     }
 
     public static void register(IEventBus bus) {
-        // 效果注册：触发资格标记效果（不可 N，单值）
+        // 效果注册：触发资格标记效果
         TriggerEffects.register(bus);
 
-        // 药水注册：元素攻击药水（不可 N，单值）
+        // 药水注册：元素攻击药水
         TriggerPotions.register(bus);
 
-        // 触发器对象注册（不可 N，单值）
+        // 触发器对象注册
         TriggerRegistry.register(new EffectTrigger());
 
-        // 药水展示挂载到创造物品栏（可 N，收集）
+        // 药水展示挂载到创造物品栏
         ModCreativeTab.addDisplayItems(TriggerPotions::collectDisplayItems);
     }
 }

@@ -54,6 +54,8 @@ public final class ReactionEngine {
         // 打反应标记（冷却随等级：等级越高冷却越长，与伤害成正比）
         int cooldown = (int) (ElementCombatConfig.REACTION_BASE_DURATION.get()
                 * (1.0D + (appliedLevel - 1) * ElementCombatConfig.REACTION_COOLDOWN_PER_LEVEL.get()));
+
+        // 施加标记效果（一次）
         target.addEffect(new MobEffectInstance(reactionMarker, cooldown, 0));
 
         return ElementCombatConfig.REACTION_BASE_DAMAGE.get() * percentage;

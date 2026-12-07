@@ -14,7 +14,7 @@ public final class ItemTriggerInit {
     }
 
     public static void register(IEventBus bus) {
-        // 触发器对象注册（不可 N，单值）
+        // 触发器对象注册
         TriggerRegistry.register(new ItemTrigger());
 
         // 预留：物品定义与注册（DeferredRegister），后续补充
