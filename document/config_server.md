@@ -86,6 +86,15 @@
 | 配置项 | 说明 | 默认 | 范围 |
 |---|---|---|---|
 | `enabled` | 效果触发开关（攻击者持有对应触发效果时触发元素） | `true` | — |
+| `fire_attack_enable` | 火元素攻击药水（基础，粗制药水 + 岩浆块）酿造配方开关 | `true` | — |
+| `fire_attack_long_enable` | 火元素攻击药水（长时，红石粉）酿造配方开关 | `true` | — |
+| `fire_attack_strong_enable` | 火元素攻击药水（强效，萤石粉）酿造配方开关 | `true` | — |
+| `ice_attack_enable` | 冰元素攻击药水（基础，粗制药水 + 蓝冰）酿造配方开关 | `true` | — |
+| `ice_attack_long_enable` | 冰元素攻击药水（长时，红石粉）酿造配方开关 | `true` | — |
+| `ice_attack_strong_enable` | 冰元素攻击药水（强效，萤石粉）酿造配方开关 | `true` | — |
+| `lightning_attack_enable` | 雷元素攻击药水（基础，粗制药水 + 紫水晶块）酿造配方开关 | `true` | — |
+| `lightning_attack_long_enable` | 雷元素攻击药水（长时，红石粉）酿造配方开关 | `true` | — |
+| `lightning_attack_strong_enable` | 雷元素攻击药水（强效，萤石粉）酿造配方开关 | `true` | — |
 
 ---
 

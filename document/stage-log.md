@@ -20,6 +20,7 @@
 | 12 | reaction 模块化 | 引擎/触发器/反应模块拆分 + 反应伤害/影响分离 + ElementStatusHelper 上提 api | `c5762be` |
 | 13 | trigger 模块化 | 触发方式业务化拆分（effecttrigger/itemtrigger）+ 各触发方式 Init 自收敛 | `f06aec8` |
 | 14 | 创造物品栏 | 根包 `ModCreativeTab` 模组级基础设施 + `addDisplayItems` 贡献注册中心，主类组装 | `8fef82a` |
+| 15 | 元素药水 | 9 个药水注册 + 9 个酿造配方（表驱动）+ 配置开关 + 物品栏展示 | `—` |
 
 ---
 
@@ -163,7 +164,7 @@
 
 ---
 
-## 创造物品栏（最新阶段）
+## 创造物品栏
 
 **目标**：为后续模组物品提供统一展示入口，先把物品栏基础设施落地（业务挂载点先行）。
 
@@ -179,3 +180,20 @@
 - `displayItems` 是运行期回调：注册期填 List、打开 tab 时才遍历输出，时序天然错开，`.get()` 届时已就绪。
 - 收集入口不防 null（fail-fast），与 `ElementRegistry` 约定一致。
 - 已验证普通 / 自定义 NBT / `display.Name` / `Potion` 栈展示正常。
+
+---
+
+## 元素药水（最新阶段）
+
+**目标**：为效果触发提供「元素药水」载体——喝下获得元素攻击效果，酿造获取。
+
+**结构**：
+
+- `effecttrigger/potion/TriggerPotions`：9 个 Potion 注册（3 元素 × base/long/strong）+ `collectDisplayItems` 物品栏展示。
+- `effecttrigger/potion/TriggerPotionBrewing`：9 个酿造配方（表驱动 `RecipeSpec` + `filter`），`Supplier` 延迟求值防时序 null。
+- `ElementCombatConfig`：9 个 `_enable` 开关，平铺 `[trigger.effectTrigger]`（后缀对齐 `fire_attack_long_enable`）。
+
+**设计要点**：
+
+- 药水（物品注册）与配方（酿造配方）两个独立维度：药水始终注册，配方按开关启用。
+- 配方开关为启动时一次性消费，改后需重启。

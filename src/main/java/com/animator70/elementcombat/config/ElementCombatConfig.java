@@ -56,6 +56,17 @@ public class ElementCombatConfig {
     public static final ForgeConfigSpec.BooleanValue TRIGGER_EFFECT_ENABLED;
     public static final ForgeConfigSpec.BooleanValue TRIGGER_ITEM_ENABLED;
 
+    // —— 元素药水酿造配方开关 ——
+    public static final ForgeConfigSpec.BooleanValue FIRE_ATTACK_ENABLE;
+    public static final ForgeConfigSpec.BooleanValue FIRE_ATTACK_LONG_ENABLE;
+    public static final ForgeConfigSpec.BooleanValue FIRE_ATTACK_STRONG_ENABLE;
+    public static final ForgeConfigSpec.BooleanValue ICE_ATTACK_ENABLE;
+    public static final ForgeConfigSpec.BooleanValue ICE_ATTACK_LONG_ENABLE;
+    public static final ForgeConfigSpec.BooleanValue ICE_ATTACK_STRONG_ENABLE;
+    public static final ForgeConfigSpec.BooleanValue LIGHTNING_ATTACK_ENABLE;
+    public static final ForgeConfigSpec.BooleanValue LIGHTNING_ATTACK_LONG_ENABLE;
+    public static final ForgeConfigSpec.BooleanValue LIGHTNING_ATTACK_STRONG_ENABLE;
+
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -230,6 +241,37 @@ public class ElementCombatConfig {
         TRIGGER_EFFECT_ENABLED = builder
                 .comment("效果触发开关：攻击者持有对应触发效果时触发元素攻击。true = 开启（默认）；false = 关闭。")
                 .define("enabled", true);
+
+        // 元素药水酿造配方开关（平铺于 effectTrigger 下，按「药水注册名 + 变体 + _enable」命名）
+        FIRE_ATTACK_ENABLE = builder
+                .comment("火元素攻击药水（基础，粗制药水 + 岩浆块）酿造配方开关。true = 启用（默认）；false = 禁用。")
+                .define("fire_attack_enable", true);
+        FIRE_ATTACK_LONG_ENABLE = builder
+                .comment("火元素攻击药水（长时，红石粉）酿造配方开关。true = 启用（默认）；false = 禁用。")
+                .define("fire_attack_long_enable", true);
+        FIRE_ATTACK_STRONG_ENABLE = builder
+                .comment("火元素攻击药水（强效，萤石粉）酿造配方开关。true = 启用（默认）；false = 禁用。")
+                .define("fire_attack_strong_enable", true);
+
+        ICE_ATTACK_ENABLE = builder
+                .comment("冰元素攻击药水（基础，粗制药水 + 蓝冰）酿造配方开关。true = 启用（默认）；false = 禁用。")
+                .define("ice_attack_enable", true);
+        ICE_ATTACK_LONG_ENABLE = builder
+                .comment("冰元素攻击药水（长时，红石粉）酿造配方开关。true = 启用（默认）；false = 禁用。")
+                .define("ice_attack_long_enable", true);
+        ICE_ATTACK_STRONG_ENABLE = builder
+                .comment("冰元素攻击药水（强效，萤石粉）酿造配方开关。true = 启用（默认）；false = 禁用。")
+                .define("ice_attack_strong_enable", true);
+
+        LIGHTNING_ATTACK_ENABLE = builder
+                .comment("雷元素攻击药水（基础，粗制药水 + 紫水晶块）酿造配方开关。true = 启用（默认）；false = 禁用。")
+                .define("lightning_attack_enable", true);
+        LIGHTNING_ATTACK_LONG_ENABLE = builder
+                .comment("雷元素攻击药水（长时，红石粉）酿造配方开关。true = 启用（默认）；false = 禁用。")
+                .define("lightning_attack_long_enable", true);
+        LIGHTNING_ATTACK_STRONG_ENABLE = builder
+                .comment("雷元素攻击药水（强效，萤石粉）酿造配方开关。true = 启用（默认）；false = 禁用。")
+                .define("lightning_attack_strong_enable", true);
 
         builder.pop();
 

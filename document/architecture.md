@@ -113,12 +113,15 @@ src/main/java/com/animator70/elementcombat/
    ├─ TriggerInit.java                    注册编排（收敛各触发方式 init）
    ├─ effecttrigger/                      效果触发（业务，AN）
    │  ├─ EffectTrigger.java               入口（implements ITrigger，持有「效果 → 元素」映射）
-   │  ├─ EffectTriggerInit.java           注册编排（效果注册 + 对象注册）
-   │  └─ effect/                          （技术子包：效果定义 + 注册）
-   │     ├─ TriggerEffects.java           注册触发效果（fire_attack 等资格标记）
-   │     ├─ FireAttackEffect.java         火元素触发效果
-   │     ├─ IceAttackEffect.java          冰元素触发效果
-   │     └─ LightningAttackEffect.java    雷元素触发效果
+   │  ├─ EffectTriggerInit.java           注册编排（效果 + 药水 + 对象注册）
+   │  ├─ effect/                          （技术子包：效果定义 + 注册）
+   │  │  ├─ TriggerEffects.java           注册触发效果（fire_attack 等资格标记）
+   │  │  ├─ FireAttackEffect.java         火元素触发效果
+   │  │  ├─ IceAttackEffect.java          冰元素触发效果
+   │  │  └─ LightningAttackEffect.java    雷元素触发效果
+   │  └─ potion/                          （技术子包：元素药水定义 + 酿造配方）
+   │     ├─ TriggerPotions.java           药水注册（9 个 Potion：3 元素 × base/long/strong）+ 物品栏展示
+   │     └─ TriggerPotionBrewing.java     酿造配方注册（表驱动）
    └─ itemtrigger/                        物品触发（业务，AN）
       ├─ ItemTrigger.java                 入口（预留空实现）
       └─ ItemTriggerInit.java             注册编排（预留）
