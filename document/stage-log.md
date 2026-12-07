@@ -20,7 +20,7 @@
 | 12 | reaction 模块化 | 引擎/触发器/反应模块拆分 + 反应伤害/影响分离 + ElementStatusHelper 上提 api | `c5762be` |
 | 13 | trigger 模块化 | 触发方式业务化拆分（effecttrigger/itemtrigger）+ 各触发方式 Init 自收敛 | `f06aec8` |
 | 14 | 创造物品栏 | 根包 `ModCreativeTab` 模组级基础设施 + `addDisplayItems` 贡献注册中心，主类组装 | `8fef82a` |
-| 15 | 元素药水 | 9 个药水注册 + 9 个酿造配方（表驱动）+ 配置开关 + 物品栏展示 | `—` |
+| 15 | 元素药水 | 9 个药水注册 + 9 个酿造配方（表驱动）+ 配置开关 + 物品栏展示 | `63ec2ab` |
 
 ---
 
