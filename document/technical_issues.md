@@ -325,3 +325,17 @@ null 检查的正确场景是「边界」（外部输入不可控），不是「
 - **内部自调用**（自己模块互调，传内联 lambda / `new` 对象）→ 编译期 / 构造期非 null，不加。
 
 关键：内部自调用加 `if (x != null)`，会把「显式传 null 的笔误」从「立即 NPE、栈帧明确」变成「静默跳过、物品悄悄不显示」，更难排查——fail-fast 优于 fail-silent。例：`ModCreativeTab.addDisplayItems` 不加 `contributor != null`，与 `ElementRegistry.register` 一致。
+
+---
+
+## 三十、关于物品触发（itemtrigger）与附魔同构：数据-行为分离
+
+附魔本质是「数据与行为分离」：附魔数据（ID + 等级）挂在 **ItemStack 实例**上，行为逻辑归 `Enchantment` 系统，剑（Item 类）里没有任何特效代码。
+
+itemtrigger 同构：物品只挂「元素标识」，元素结算归 `ElementRegistry` 统一，攻击时读标识 → `onHit`。与 effecttrigger 也同构，只差标识载体（效果 vs 主手物品）。
+
+## 三十一、关于 itemtrigger 判定「只读主手」：副手攻击的实现原理
+
+副手攻击模组（如 OffHandCombat）并非「真副手攻击」，而是**交换主副手插槽 → 走原版主手攻击 → 还原**。故攻击结算瞬间（`LivingHurtEvent`）主手槽 = 本次实际攻击武器，读 `attacker.getMainHandItem()` 天然覆盖主手 / 副手 / 左右键同按三种场景。
+
+无需判主副手、无需防副手泄漏（副手元素剑 + 主手攻击时，主手槽仍是主手物品）。抢夺 bug 的根因「事后结算丢攻击上下文」也由「即时 on-hit」规避。
