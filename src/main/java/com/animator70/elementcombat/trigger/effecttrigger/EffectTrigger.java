@@ -37,24 +37,30 @@ public class EffectTrigger implements ITrigger {
         return total;
     }
 
+    /** 尝试触发 */
     private float tryTrigger(
             LivingEntity attacker,
             LivingEntity target,
             RegistryObject<MobEffect> effect,
             ElementType type,
             int maxLevel) {
+        // 获取对象身上效果实例
         MobEffectInstance instance = attacker.getEffect(effect.get());
+
         if (instance == null) {
             return 0.0F;
         }
 
+        // 获取对应元素攻击方式
         IElement element = ElementRegistry.get(type);
+
         if (element == null) {
             return 0.0F;
         }
 
         // 触发层统一做 0→1 转换 + 封顶（[1, maxLevel]），元素层只认 level
         int level = Math.max(1, Math.min(instance.getAmplifier() + 1, maxLevel));
+
         return element.onHit(attacker, target, level);
     }
 }

@@ -35,10 +35,12 @@ public class TriggerDispatcher {
             return;
         }
 
+        // 目标
         LivingEntity target = event.getEntity();
-
+        // 额外的伤害
         float extraDamage = 0.0F;
 
+        // 调度
         for (ITrigger trigger : TriggerRegistry.all()) {
             extraDamage += trigger.dispatch(attacker, target);
         }

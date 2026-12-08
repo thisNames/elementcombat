@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+
 import org.slf4j.Logger;
 
 import java.io.Reader;
@@ -33,6 +34,7 @@ import java.util.Map;
 public final class ItemTriggerReloadListener
         extends SimplePreparableReloadListener<Map<ResourceLocation, JsonElement>> {
 
+    // 工具定义
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = new GsonBuilder().create();
     private static final String DIRECTORY = "itemtrigger";
@@ -50,13 +52,20 @@ public final class ItemTriggerReloadListener
      */
     @Override
     protected Map<ResourceLocation, JsonElement> prepare(ResourceManager manager, ProfilerFiller profiler) {
+        // 结果集合
         Map<ResourceLocation, JsonElement> result = new HashMap<>();
-        Map<ResourceLocation, Resource> resources = manager.listResources(DIRECTORY,
+        // 所有文件
+        Map<ResourceLocation, Resource> resources = manager.listResources(
+                DIRECTORY,
                 path -> path.getPath().endsWith(".json"));
+
+        // 遍历所有资源文件
         for (Map.Entry<ResourceLocation, Resource> entry : resources.entrySet()) {
             ResourceLocation id = entry.getKey();
+
             try (Reader reader = entry.getValue().openAsReader()) {
                 JsonElement json = GsonHelper.fromJson(GSON, reader, JsonElement.class);
+
                 if (json != null) {
                     result.put(id, json);
                 }
@@ -64,6 +73,7 @@ public final class ItemTriggerReloadListener
                 LOGGER.warn("Failed to read item trigger {}", id);
             }
         }
+
         return result;
     }
 
@@ -72,15 +82,22 @@ public final class ItemTriggerReloadListener
      */
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> data, ResourceManager manager, ProfilerFiller profiler) {
+        // 新的索引
         Map<Item, List<ItemTriggerEntry>> newIndex = new HashMap<>();
+
+        // 遍历所有 JSON
         for (Map.Entry<ResourceLocation, JsonElement> entry : data.entrySet()) {
             ResourceLocation id = entry.getKey();
+
             try {
                 ItemTriggerEntry rule = ItemTriggerParser.parse(entry.getValue());
+
+                // 空
                 if (rule == null) {
                     LOGGER.warn("Item trigger {} is empty, skipped", id);
                     continue;
                 }
+                // 遍历所有物品，挂进索引
                 for (ItemStack stack : rule.ingredient().getItems()) {
                     newIndex.computeIfAbsent(stack.getItem(), k -> new ArrayList<>()).add(rule);
                 }
@@ -88,6 +105,7 @@ public final class ItemTriggerReloadListener
                 LOGGER.warn("Item trigger {} is invalid, skipped", id);
             }
         }
+
         ItemTriggerIndex.replace(newIndex);
     }
 }

@@ -32,7 +32,7 @@ public class ElementCombat {
 
         // 元素注册
         registerElements(bus);
-        
+
         // 反应引擎、
         ReactionInit.register(bus);
         // 触发器

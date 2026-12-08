@@ -20,13 +20,16 @@ public final class TriggerEffects {
             ForgeRegistries.MOB_EFFECTS,
             ElementCombatConstants.MODID);
 
-    public static final RegistryObject<MobEffect> FIRE_ATTACK = MOB_EFFECTS.register("fire_attack",
+    public static final RegistryObject<MobEffect> FIRE_ATTACK = MOB_EFFECTS.register(
+            "fire_attack",
             FireAttackEffect::new);
 
-    public static final RegistryObject<MobEffect> ICE_ATTACK = MOB_EFFECTS.register("ice_attack",
+    public static final RegistryObject<MobEffect> ICE_ATTACK = MOB_EFFECTS.register(
+            "ice_attack",
             IceAttackEffect::new);
 
-    public static final RegistryObject<MobEffect> LIGHTNING_ATTACK = MOB_EFFECTS.register("lightning_attack",
+    public static final RegistryObject<MobEffect> LIGHTNING_ATTACK = MOB_EFFECTS.register(
+            "lightning_attack",
             LightningAttackEffect::new);
 
     public static void register(IEventBus bus) {

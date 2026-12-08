@@ -66,6 +66,7 @@ element 内部按技术层（NA）拆（按需）：`combat/`、`effect/`、`cap
 | `refactoring_framework_test.md` | 重构后行为一致性测试清单 | 重构后进游戏验证 |
 | `technical_issues.md` | 开发技术层面问题讨论（如架构「洁癖」） | 遇到架构取舍争议时 |
 | `potion_api.md` | 药水注册说明 | 本项目使用到的药水相关 API |
+| `codeing_format.md` | 代码格式化方案 | 本项目中代码格式、书写基本规范 |
 
 ## 六、开发规范与代码风格
 

@@ -3,5 +3,17 @@
     "java.configuration.updateBuildConfiguration": "interactive",
     "files.associations": {
         "*.mcmeta": "json",
-    }
+        "**/document/*.tree": "markdown",
+    },
+    "editor.detectIndentation": false,
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "[java]": {
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true
+    },
+    "files.insertFinalNewline": true,
+    "files.trimFinalNewlines": true,
+    "files.trimTrailingWhitespace": true,
+    "editor.formatOnSave": true
 }

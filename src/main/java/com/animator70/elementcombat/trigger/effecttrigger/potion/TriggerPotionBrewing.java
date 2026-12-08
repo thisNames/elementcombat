@@ -36,43 +36,76 @@ public final class TriggerPotionBrewing {
      * 输入/输出用 Supplier 延迟求值——Potion 注册在 RegisterEvent 完成后才可用，
      * 若在静态初始化时直接 .get() 会拿到 null。
      */
-    private record RecipeSpec(Item ingredient, Supplier<Potion> input, Supplier<Potion> output,
-                              ForgeConfigSpec.BooleanValue enabled) {
+    private record RecipeSpec(
+            Item ingredient,
+            Supplier<Potion> input,
+            Supplier<Potion> output,
+            ForgeConfigSpec.BooleanValue enabled) {
     }
 
+    /** 所有配方驱动表 */
     private static final List<RecipeSpec> RECIPES = List.of(
             // —— 基础：粗制药水 + 材料 → 基础药水 ——
-            new RecipeSpec(Items.MAGMA_BLOCK, () -> Potions.AWKWARD, TriggerPotions.FIRE_ATTACK::get,
+            new RecipeSpec(
+                    Items.MAGMA_BLOCK,
+                    () -> Potions.AWKWARD,
+                    TriggerPotions.FIRE_ATTACK::get,
                     ElementCombatConfig.FIRE_ATTACK_ENABLE),
-            new RecipeSpec(Items.BLUE_ICE, () -> Potions.AWKWARD, TriggerPotions.ICE_ATTACK::get,
+            new RecipeSpec(
+                    Items.BLUE_ICE,
+                    () -> Potions.AWKWARD,
+                    TriggerPotions.ICE_ATTACK::get,
                     ElementCombatConfig.ICE_ATTACK_ENABLE),
-            new RecipeSpec(Items.AMETHYST_BLOCK, () -> Potions.AWKWARD, TriggerPotions.LIGHTNING_ATTACK::get,
+            new RecipeSpec(
+                    Items.AMETHYST_BLOCK,
+                    () -> Potions.AWKWARD,
+                    TriggerPotions.LIGHTNING_ATTACK::get,
                     ElementCombatConfig.LIGHTNING_ATTACK_ENABLE),
 
             // —— 时长：红石粉 ——
-            new RecipeSpec(Items.REDSTONE, TriggerPotions.FIRE_ATTACK::get, TriggerPotions.LONG_FIRE_ATTACK::get,
+            new RecipeSpec(
+                    Items.REDSTONE,
+                    TriggerPotions.FIRE_ATTACK::get,
+                    TriggerPotions.LONG_FIRE_ATTACK::get,
                     ElementCombatConfig.FIRE_ATTACK_LONG_ENABLE),
-            new RecipeSpec(Items.REDSTONE, TriggerPotions.ICE_ATTACK::get, TriggerPotions.LONG_ICE_ATTACK::get,
+            new RecipeSpec(
+                    Items.REDSTONE,
+                    TriggerPotions.ICE_ATTACK::get,
+                    TriggerPotions.LONG_ICE_ATTACK::get,
                     ElementCombatConfig.ICE_ATTACK_LONG_ENABLE),
-            new RecipeSpec(Items.REDSTONE, TriggerPotions.LIGHTNING_ATTACK::get,
-                    TriggerPotions.LONG_LIGHTNING_ATTACK::get, ElementCombatConfig.LIGHTNING_ATTACK_LONG_ENABLE),
+            new RecipeSpec(
+                    Items.REDSTONE,
+                    TriggerPotions.LIGHTNING_ATTACK::get,
+                    TriggerPotions.LONG_LIGHTNING_ATTACK::get,
+                    ElementCombatConfig.LIGHTNING_ATTACK_LONG_ENABLE),
 
             // —— 等级：萤石粉 ——
-            new RecipeSpec(Items.GLOWSTONE_DUST, TriggerPotions.FIRE_ATTACK::get,
-                    TriggerPotions.STRONG_FIRE_ATTACK::get, ElementCombatConfig.FIRE_ATTACK_STRONG_ENABLE),
-            new RecipeSpec(Items.GLOWSTONE_DUST, TriggerPotions.ICE_ATTACK::get,
-                    TriggerPotions.STRONG_ICE_ATTACK::get, ElementCombatConfig.ICE_ATTACK_STRONG_ENABLE),
-            new RecipeSpec(Items.GLOWSTONE_DUST, TriggerPotions.LIGHTNING_ATTACK::get,
-                    TriggerPotions.STRONG_LIGHTNING_ATTACK::get, ElementCombatConfig.LIGHTNING_ATTACK_STRONG_ENABLE));
+            new RecipeSpec(
+                    Items.GLOWSTONE_DUST,
+                    TriggerPotions.FIRE_ATTACK::get,
+                    TriggerPotions.STRONG_FIRE_ATTACK::get,
+                    ElementCombatConfig.FIRE_ATTACK_STRONG_ENABLE),
+            new RecipeSpec(
+                    Items.GLOWSTONE_DUST,
+                    TriggerPotions.ICE_ATTACK::get,
+                    TriggerPotions.STRONG_ICE_ATTACK::get,
+                    ElementCombatConfig.ICE_ATTACK_STRONG_ENABLE),
+            new RecipeSpec(
+                    Items.GLOWSTONE_DUST,
+                    TriggerPotions.LIGHTNING_ATTACK::get,
+                    TriggerPotions.STRONG_LIGHTNING_ATTACK::get,
+                    ElementCombatConfig.LIGHTNING_ATTACK_STRONG_ENABLE));
 
     private TriggerPotionBrewing() {
     }
 
+    /** 组装配方 */
     @SubscribeEvent
     public static void onCommonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(TriggerPotionBrewing::registerRecipes);
     }
 
+    /** 过滤只注册的配方 */
     private static void registerRecipes() {
         RECIPES.stream()
                 .filter(spec -> spec.enabled().get())
@@ -83,6 +116,7 @@ public final class TriggerPotionBrewing {
      * 注册一条「普通药水瓶 + 催化剂 → 普通药水瓶」的配方（匹配输入药水的 Potion NBT）。
      */
     private static void addPotionRecipe(Item ingredient, Potion inputPotion, Potion outputPotion) {
+        // 添加一个酿造配方
         BrewingRecipeRegistry.addRecipe(new IBrewingRecipe() {
             @Override
             public boolean isInput(ItemStack stack) {
@@ -99,6 +133,7 @@ public final class TriggerPotionBrewing {
                 if (!isInput(input) || !isIngredient(ingredientStack)) {
                     return ItemStack.EMPTY;
                 }
+
                 return PotionUtils.setPotion(new ItemStack(Items.POTION), outputPotion);
             }
         });
