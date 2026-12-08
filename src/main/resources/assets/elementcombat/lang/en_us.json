@@ -44,5 +44,9 @@
     "item.minecraft.tipped_arrow.effect.strong_ice_attack": "Arrow of Frost Blessing",
     "item.minecraft.tipped_arrow.effect.lightning_attack": "Arrow of Thunder Blessing",
     "item.minecraft.tipped_arrow.effect.long_lightning_attack": "Arrow of Thunder Blessing",
-    "item.minecraft.tipped_arrow.effect.strong_lightning_attack": "Arrow of Thunder Blessing"
+    "item.minecraft.tipped_arrow.effect.strong_lightning_attack": "Arrow of Thunder Blessing",
+    "item.elementcombat.element_stick": "Element Stick",
+    "item.elementcombat.element_stick.fire": "Fire Element Stick",
+    "item.elementcombat.element_stick.ice": "Ice Element Stick",
+    "item.elementcombat.element_stick.lightning": "Lightning Element Stick"
 }

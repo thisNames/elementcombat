@@ -1,0 +1,12 @@
+{
+    "ingredient": {
+        "item": "elementcombat:element_stick"
+    },
+    "nbt": "{element:\"fire\"}",
+    "elements": [
+        {
+            "element": "fire",
+            "level": 1
+        }
+    ]
+}

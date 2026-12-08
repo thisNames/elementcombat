@@ -44,5 +44,9 @@
     "item.minecraft.tipped_arrow.effect.strong_ice_attack": "寒冰加护之箭",
     "item.minecraft.tipped_arrow.effect.lightning_attack": "雷霆加护之箭",
     "item.minecraft.tipped_arrow.effect.long_lightning_attack": "雷霆加护之箭",
-    "item.minecraft.tipped_arrow.effect.strong_lightning_attack": "雷霆加护之箭"
+    "item.minecraft.tipped_arrow.effect.strong_lightning_attack": "雷霆加护之箭",
+    "item.elementcombat.element_stick": "元素木棍",
+    "item.elementcombat.element_stick.fire": "火元素棍",
+    "item.elementcombat.element_stick.ice": "冰元素棍",
+    "item.elementcombat.element_stick.lightning": "雷元素棍"
 }
