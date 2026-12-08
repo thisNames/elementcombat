@@ -83,7 +83,8 @@ Element Combat 架构（树）说明：`architecture.tree`
 
 - 触发效果（`fire_attack` / `ice_attack` / `lightning_attack`）只是「持有效果触发」方式的资格标记，属于 trigger 领域。
 - 元素（element）只暴露 `type()` + `statusEffect()` + `onHit()`，完全不感知「怎么被触发」。
-- trigger 领域统一持有「触发内容 → 元素」映射（`EffectTrigger` 里 effect → ElementType；未来 `ItemTrigger` 里 item → ElementType）。
+- trigger 领域统一持有「触发内容 → 元素」映射（`EffectTrigger` 里 effect → ElementType；`ItemTrigger` 里 item → ElementType，由数据包配置）。
+- **trigger 领域的职责 = 所有「触发入口」的集合，而非「自动触发」本身**：`ITrigger` 只是「自动调度」的契约（实现它即注册进 `TriggerRegistry`，由 `TriggerDispatcher` 自动驱动）；手动调度（如附魔在 `doPostAttack` 里直接调 `element.onHit`）不必实现 `ITrigger`，但也归 trigger 领域管理。
 - 新增触发方式时 element 零改动。
 
 ### 4. 注册模式（模块自注册 + 注册编排收敛）
@@ -148,6 +149,14 @@ Element Combat 架构（树）说明：`architecture.tree`
 - 各业务模块通过 `addDisplayItems` 正向注册物品展示，主类一句 `register(bus)` 组装。
 - 归类判据（业务契约 vs 平台基础设施、组装层 vs 注册中心）见 `technical_issues.md` 二十七~二十九。
 
+### 13. 物品触发采用数据包驱动（数据驱动）
+
+- itemtrigger 不走代码注册，改用数据包（`data/<ns>/itemtrigger/*.json`）配置规则，整合包作者可覆盖（同名 namespace+path）、可禁用（空对象）；
+- 规则结构：`ingredient`（物品身份，复用原版 `Ingredient`）+ `nbt`（部分 NBT 谓词，复用 `NbtPredicate`）+ `elements`（元素列表，独立 level）；
+- 加载用 `SimplePreparableReloadListener`（prepare 后台读文件 / apply 主线程建索引），`/reload` 重建索引；
+- 数据-行为分离：`ItemTriggerEntry`（纯数据）/ `ItemTriggerParser`（解析）/ `ItemTriggerIndex`（索引）/ `ItemTriggerReloadListener`（调度）四职责分离；
+- 性能：Item 单例 identity hash 做索引 key，O(1) 定位 + k≈1 次 NBT 部分匹配，无缓存。
+
 ---
 
 ## 五、如何新增一个元素
@@ -203,15 +212,20 @@ Element Combat 架构（树）说明：`architecture.tree`
 1. **创建触发方式业务包** `trigger/itemtrigger/`：
    ```txt
    trigger/itemtrigger/
-   ├─ ItemTrigger.java        implements ITrigger（入口，判定条件 + 触发元素）
-   └─ ItemTriggerInit.java    注册编排（收敛本触发方式的注册）
+   ├─ ItemTrigger.java        implements ITrigger（入口，查询索引 + 命中判定 + 结算）
+   ├─ ItemTriggerInit.java    注册编排（收敛触发器对象注册）
+   └─ data/                   技术子包（数据驱动）
+      ├─ ItemTriggerEntry.java         规则数据（纯数据）
+      ├─ ItemTriggerParser.java        解析（JSON → 规则）
+      ├─ ItemTriggerIndex.java         索引（item → 规则列表）
+      └─ ItemTriggerReloadListener.java 加载调度（reload 读文件 → 解析 → 建索引）
    ```
 
 2. **实现入口 `ItemTrigger`**（内部技术实现从略，只对齐架构）：
    ```java
    public class ItemTrigger implements ITrigger {
       @Override public float dispatch(LivingEntity attacker, LivingEntity target) {
-         // 持有「物品 → 元素」映射，检查手持物品并触发对应元素
+         // 读主手物品 → 查数据包规则索引 → 命中则触发对应元素
          return 0.0F;
       }
    }

@@ -108,9 +108,14 @@ src/main/java/com/animator70/elementcombat/
    │  └─ potion/                          （技术子包：元素药水定义 + 酿造配方）
    │     ├─ TriggerPotions.java           药水注册（9 个 Potion：3 元素 × base/long/strong）
    │     └─ TriggerPotionBrewing.java     酿造配方注册（表驱动）
-   └─ itemtrigger/                        物品触发（业务，AN）
-      ├─ ItemTrigger.java                 入口（预留空实现）
-      └─ ItemTriggerInit.java             注册编排（预留）
+   └─ itemtrigger/                        物品触发（业务，AN，数据包驱动）
+      ├─ ItemTrigger.java                 入口（implements ITrigger，查询索引 + 命中判定 + 结算）
+      ├─ ItemTriggerInit.java             注册编排（收敛触发器对象注册）
+      └─ data/                            （技术子包：规则数据 + 数据驱动）
+         ├─ ItemTriggerEntry.java         规则数据（纯数据 record）
+         ├─ ItemTriggerParser.java        解析（JSON → 规则）
+         ├─ ItemTriggerIndex.java         索引（item → 规则列表，volatile 整体替换）
+         └─ ItemTriggerReloadListener.java 加载调度（读文件 → 解析 → 建索引）
 ```
 
 ---

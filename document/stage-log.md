@@ -21,6 +21,7 @@
 | 13 | trigger 模块化 | 触发方式业务化拆分（effecttrigger/itemtrigger）+ 各触发方式 Init 自收敛 | `f06aec8` |
 | 14 | 创造物品栏 | 根包 `ModCreativeTab` 模组级基础设施 + `addDisplayItems` 贡献注册中心，主类组装 | `8fef82a` |
 | 15 | 元素药水 | 9 个药水注册 + 9 个酿造配方（表驱动）+ 配置开关 + 物品栏展示 | `63ec2ab` |
+| 16 | 物品触发 | itemtrigger 数据驱动：规则数据 / 解析 / 索引 / 加载调度四职责分离 + item 哈希索引 | 待提交 |
 
 ---
 
@@ -183,7 +184,7 @@
 
 ---
 
-## 元素药水（最新阶段）
+## 元素药水
 
 **目标**：为效果触发提供「元素药水」载体——喝下获得元素攻击效果，酿造获取。
 
@@ -197,3 +198,24 @@
 
 - 药水（物品注册）与配方（酿造配方）两个独立维度：药水始终注册，配方按开关启用。
 - 配方开关为启动时一次性消费，改后需重启。
+
+---
+
+## 物品触发（最新阶段）
+
+**目标**：实现物品触发方式 `itemtrigger`——攻击者主手物品命中规则时触发元素攻击，数据包驱动。
+
+**结构**：
+- `itemtrigger/ItemTrigger`：入口（implements ITrigger），读主手 → 查索引 → 命中判定 → 多元素结算。
+- `itemtrigger/ItemTriggerInit`：注册编排（收敛触发器对象注册）。
+- `itemtrigger/data/ItemTriggerEntry`：规则数据（纯数据 record，含内部 ElementLevel）。
+- `itemtrigger/data/ItemTriggerParser`：解析（JSON → 规则，空 / 非法数据清洗）。
+- `itemtrigger/data/ItemTriggerIndex`：索引（item → 规则列表，volatile 整体替换）。
+- `itemtrigger/data/ItemTriggerReloadListener`：加载调度（reload 读文件 → 解析 → 建索引）。
+
+**设计要点**：
+- 数据包驱动：`data/<ns>/itemtrigger/*.json` 配置规则，整合包作者可覆盖（同名 namespace+path）、可禁用（空对象）。
+- 规则结构：`ingredient`（复用原版 Ingredient）+ `nbt`（部分 NBT 谓词，复用 NbtPredicate）+ `elements`（元素列表，独立 level）。
+- 数据-行为分离：Entry / Parser / Index / ReloadListener 四职责分离。
+- 判定只读主手 `getMainHandItem()`，不读 swingingArm、不判主副手（副手攻击模组 = 交换插槽）。
+- 性能：Item 单例 identity hash 索引，O(1) 定位 + k≈1 次 NBT 匹配，无缓存、不去重。
