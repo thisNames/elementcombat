@@ -2,8 +2,7 @@
     "java.compile.nullAnalysis.mode": "disabled",
     "java.configuration.updateBuildConfiguration": "interactive",
     "files.associations": {
-        "*.mcmeta": "json",
-        "**/document/*.tree": "markdown",
+        "*.mcmeta": "json"
     },
     "editor.detectIndentation": false,
     "editor.tabSize": 4,
