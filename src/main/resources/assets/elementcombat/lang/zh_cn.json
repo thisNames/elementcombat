@@ -48,5 +48,8 @@
     "item.elementcombat.element_stick": "元素木棍",
     "item.elementcombat.element_stick.fire": "火元素棍",
     "item.elementcombat.element_stick.ice": "冰元素棍",
-    "item.elementcombat.element_stick.lightning": "雷元素棍"
+    "item.elementcombat.element_stick.lightning": "雷元素棍",
+    "enchantment.elementcombat.fire_attack": "烈焰加护",
+    "enchantment.elementcombat.ice_attack": "寒冰加护",
+    "enchantment.elementcombat.lightning_attack": "雷霆加护"
 }

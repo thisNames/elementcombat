@@ -108,17 +108,23 @@ src/main/java/com/animator70/elementcombat/
    │  └─ potion/
    │     ├─ TriggerPotions.java           药水注册（9 个 Potion：3 元素 × base/long/strong）
    │     └─ TriggerPotionBrewing.java     酿造配方注册（表驱动）
-   └─ itemtrigger/                        物品触发（业务，AN，数据包驱动）
-      ├─ ItemTrigger.java                 入口（implements ITrigger，查询索引 + 命中判定 + 结算）
-      ├─ ItemTriggerInit.java             注册编排（收敛物品注册 + 触发器对象注册）
-      ├─ data/
-      │  ├─ ItemTriggerEntry.java         规则数据（纯数据 record）
-      │  ├─ ItemTriggerParser.java        解析（JSON → 规则）
-      │  ├─ ItemTriggerIndex.java         索引（item → 规则列表，volatile 整体替换）
-      │  └─ ItemTriggerReloadListener.java 加载调度（读文件 → 解析 → 建索引）
-      └─ item/
-         ├─ ElementStickItem.java         元素木棍物品定义（不可堆叠 + 发光）
-         └─ ItemTriggerItems.java         物品注册（element_stick + 4 个 NBT 变体展示）
+   ├─ itemtrigger/                        物品触发（业务，AN，数据驱动）
+   │  ├─ ItemTrigger.java                 入口（implements ITrigger，查询索引 + 命中判定 + 结算）
+   │  ├─ ItemTriggerInit.java             注册编排（收敛物品注册 + 触发器对象注册）
+   │  ├─ data/
+   │  │  ├─ ItemTriggerEntry.java         规则数据（纯数据 record）
+   │  │  ├─ ItemTriggerParser.java        解析（JSON → 规则）
+   │  │  ├─ ItemTriggerIndex.java         索引（item → 规则列表，volatile 整体替换）
+   │  │  └─ ItemTriggerReloadListener.java 加载调度（读文件 → 解析 → 建索引）
+   │  └─ item/
+   │     ├─ ElementStickItem.java         元素木棍物品定义（不可堆叠 + 发光）
+   │     └─ ItemTriggerItems.java         物品注册（element_stick + 4 个 NBT 变体展示）
+   └─ enchanttrigger/                     附魔触发（业务，AN）
+      ├─ EnchantTrigger.java              入口（implements ITrigger，持有「附魔 → 元素」映射）
+      ├─ EnchantTriggerInit.java          注册编排（附魔注册 + 对象注册 + 创造物品栏展示）
+      └─ enchantment/
+         ├─ TriggerEnchantments.java      附魔注册（3 个元素攻击附魔 + 附魔书展示）
+         └─ ElementAttackEnchantment.java 元素攻击附魔（通用类：稀有 + 武器 + 主手）
 ```
 
 ---

@@ -81,10 +81,10 @@ Element Combat 架构（树）说明：`architecture.tree`
 
 ### 3. 触发内容归 trigger（element 不感知触发方式）
 
-- 触发效果（`fire_attack` / `ice_attack` / `lightning_attack`）只是「持有效果触发」方式的资格标记，属于 trigger 领域。
+- 触发内容（`effecttrigger` 的触发效果 / `itemtrigger` 的触发物品 / `enchanttrigger` 的元素攻击附魔）只是各触发方式的资格标记，属于 trigger 领域。
 - 元素（element）只暴露 `type()` + `statusEffect()` + `onHit()`，完全不感知「怎么被触发」。
-- trigger 领域统一持有「触发内容 → 元素」映射（`EffectTrigger` 里 effect → ElementType；`ItemTrigger` 里 item → ElementType，由数据包配置）。
-- **trigger 领域的职责 = 所有「触发入口」的集合，而非「自动触发」本身**：`ITrigger` 只是「自动调度」的契约（实现它即注册进 `TriggerRegistry`，由 `TriggerDispatcher` 自动驱动）；手动调度（如附魔在 `doPostAttack` 里直接调 `element.onHit`）不必实现 `ITrigger`，但也归 trigger 领域管理。
+- trigger 领域统一持有「触发内容 → 元素」映射（`EffectTrigger` 里 effect → ElementType；`ItemTrigger` 里 item → ElementType，由数据包配置；`EnchantTrigger` 里 enchantment → ElementType）。
+- **trigger 领域的职责 = 所有「触发入口」的集合**：`ITrigger` 是「自动调度」的契约（实现它即注册进 `TriggerRegistry`，由 `TriggerDispatcher` 统一 `setAmount` 叠加防无敌帧）。所有含伤害的触发方式都必须走此调度——附魔钩子（`doPostAttack` / `doPostHurt`）无 event、时序在伤害结算后，无法 `setAmount`，故不用于伤害结算。
 - 新增触发方式时 element 零改动。
 
 ### 4. 注册模式（模块自注册 + 注册编排收敛）
@@ -92,7 +92,7 @@ Element Combat 架构（树）说明：`architecture.tree`
 - 每个领域暴露 `register(IEventBus)` 方法自行挂载；主类构造时按模块分组调用。
 - 元素领域的 `XxxInit` 只做注册编排（不直接持有注册项）；
 - 具体 `DeferredRegister` 与 `RegistryObject` 归 `effect` / `sound` 等技术子领域（`FireEffects` / `IceEffects` / `LightningEffects` / `LightningSounds`）持有。
-- trigger 领域同理：每个触发方式一个 `Init`（`EffectTriggerInit` / `ItemTriggerInit`）收敛自身注册，`TriggerInit` 只编排各触发方式 init，不触碰触发方式内部的技术子包。
+- trigger 领域同理：每个触发方式一个 `Init`（`EffectTriggerInit` / `ItemTriggerInit` / `EnchantTriggerInit`）收敛自身注册，`TriggerInit` 只编排各触发方式 init，不触碰触发方式内部的技术子包。
 - `MODID` 提取到 `ElementCombatConstants`，各模块不再反向 import 主类。
 - 注册时机仍由主类统一触发（Forge 强制要求）。
 

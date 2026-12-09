@@ -22,6 +22,7 @@
 | 14 | 创造物品栏 | 根包 `ModCreativeTab` 模组级基础设施 + `addDisplayItems` 贡献注册中心，主类组装 | `8fef82a` |
 | 15 | 元素药水 | 9 个药水注册 + 9 个酿造配方（表驱动）+ 配置开关 + 物品栏展示 | `63ec2ab` |
 | 16 | 物品触发 | itemtrigger 数据驱动：规则数据 / 解析 / 索引 / 加载调度四职责分离 + item 哈希索引 | `69f03ae` |
+| 17 | 附魔触发 | enchanttrigger：元素攻击附魔（稀有 + 近战武器）+ ITrigger 自动调度 + 附魔书展示 | （待填） |
 
 ---
 
@@ -201,7 +202,7 @@
 
 ---
 
-## 物品触发（最新阶段）
+## 物品触发
 
 **目标**：实现物品触发方式 `itemtrigger`——攻击者主手物品命中规则时触发元素攻击，数据包驱动。
 
@@ -219,3 +220,21 @@
 - 数据-行为分离：Entry / Parser / Index / ReloadListener 四职责分离。
 - 判定只读主手 `getMainHandItem()`，不读 swingingArm、不判主副手（副手攻击模组 = 交换插槽）。
 - 性能：Item 单例 identity hash 索引，O(1) 定位 + k≈1 次 NBT 匹配，无缓存、不去重。
+
+---
+
+## 附魔触发（最新阶段）
+
+**目标**：实现附魔触发方式 `enchanttrigger` —— 攻击者主手武器持有元素攻击附魔时触发对应元素，附魔作为资格标识、走 `ITrigger` 自动调度。
+
+**结构**：
+- `enchanttrigger/EnchantTrigger`：入口（implements ITrigger），读主手附魔等级 → 映射元素 → `onHit`。
+- `enchanttrigger/EnchantTriggerInit`：注册编排（附魔注册 + 对象注册 + 创造物品栏展示）。
+- `enchanttrigger/enchantment/TriggerEnchantments`：元素攻击附魔注册 + 附魔书展示。
+- `enchanttrigger/enchantment/ElementAttackEnchantment`：元素攻击附魔（通用类：稀有 + 近战武器 + 主手，getMaxLevel 读配置）。
+
+**设计要点**：
+- 附魔 = 纯标识，伤害走 `TriggerDispatcher`，影响走元素层 `onHit`；
+- 附魔参数：`Rarity.RARE`（稀有）+ `EnchantmentCategory.WEAPON`（重写 `canEnchant` 限定剑/斧）+ `EquipmentSlot.MAINHAND`；
+- `isDiscoverable` / `isTradeable` 默认 true（附魔台可出 + 村民交易）。
+- `getMaxLevel` 读对应元素 `X_MAX_LEVEL` 配置

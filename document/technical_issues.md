@@ -368,3 +368,15 @@ ItemTriggerEntry 纯数据 record（含内部 ElementLevel），解析归 Parser
 - 写 nbt = 精确到子集；不写 nbt = 匹配整个大集合（所有变体）。
 - 只能「大集合匹配子集」（父 → 子），不能「子集反推父」（x{nbt:a=1} 只匹配自己，不会匹配到无 NBT 的 x）。
 - 除非无 NBT 的 x 用「不写 nbt」去匹配，但那会连所有子集一起命中。
+
+---
+
+## 三十七、关于附魔触发的调度选型：走 ITrigger 而非附魔钩子（例：enchanttrigger）
+
+附魔钩子 `doPostAttack` / `doPostHurt` 无 event 对象、且时序在伤害结算之后，无法 `setAmount` 叠加；钩子里 `hurt` 直结又会被无敌帧吞。
+
+本项目元素攻击含额外伤害，故附魔也走 `ITrigger` 自动调度（`TriggerDispatcher` 统一 `setAmount`），附魔仅作资格标识，伤害 + 影响统一由元素层 `onHit` 结算。
+
+附魔与附魔书非两个维度（不同于效果/药水的两个注册表）：`Enchantment` 一个注册表 + 原版 `enchanted_book` 用 `StoredEnchantments` NBT 承载，注册附魔后附魔书零额外注册自动可用。
+
+---
