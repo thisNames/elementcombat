@@ -7,3 +7,4 @@
 - 【完成】添加附魔触发方式 `trigger.enchanttrigger`
 - 【待办】联动【匠魂 3】添加能力触发 `trigger.tic3`
 - 【待办】联动【冰火传说】拦截武器默认落雷+数据包配置物品 `trigger.iceandfire`
+- 【待办】新增风元素
