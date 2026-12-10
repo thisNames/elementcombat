@@ -36,3 +36,6 @@ logs
 # .vscode
 /.vscode\launch.json
 /.vscode\tasks.json
+
+# libs
+/libs

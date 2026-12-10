@@ -66,6 +66,15 @@ description='''${mod_description}'''
     ordering="NONE"
     side="BOTH"
 
+# 匠魂3（Tinkers' Construct）可选联动
+# 前置 mantle 无需在此声明，那是 tconstruct 自己的强依赖，由其 mods.toml 保证加载
+[[dependencies.${mod_id}]]
+    modId="tconstruct"
+    mandatory=false
+    versionRange="[${tconstruct_version},)"
+    ordering="AFTER"
+    side="BOTH"
+
 # Features are specific properties of the game environment, that you may want to declare you require. This example declares
 # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't
 # stop your mod loading on the server for example.
