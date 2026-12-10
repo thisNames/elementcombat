@@ -1,7 +1,6 @@
 package com.animator70.elementcombat.trigger.effecttrigger.potion;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Supplier;
 
 import com.animator70.elementcombat.ElementCombatConstants;
@@ -13,10 +12,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.Ingredient;
 
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
-import net.minecraftforge.common.brewing.IBrewingRecipe;
+import net.minecraftforge.common.crafting.PartialNBTIngredient;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -24,8 +24,11 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 /**
  * 元素药水酿造配方注册：基础（粗制药水 + 材料）、时长（红石粉）、等级（萤石粉）。
  * 酿造配方须在 FMLCommonSetupEvent 的 enqueueWork 中注册（addRecipe 非线程安全）。
- * 药水输入需自定义 IBrewingRecipe 匹配 Potion NBT（1.19.3 后无 addRecipe(Ingredient, Potion,
- * ItemStack) 重载）。
+ * 走 Forge BrewingRecipe（addRecipe(Ingredient, Ingredient, ItemStack) 重载）以便 JEI
+ * 识别；
+ * 输入药水用 PartialNBTIngredient 部分匹配 Potion NBT（1.19.3 后无 addRecipe(Ingredient,
+ * Potion,
+ * ItemStack) 重载，普通 Ingredient 不匹配 NBT，自定义 IBrewingRecipe 又不被 JEI 识别）。
  * 投掷（火药）/ 滞留（龙息）/ 箭矢的配方由原版通用机制自动生效，无需处理。
  */
 @Mod.EventBusSubscriber(modid = ElementCombatConstants.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
@@ -113,29 +116,18 @@ public final class TriggerPotionBrewing {
     }
 
     /**
-     * 注册一条「普通药水瓶 + 催化剂 → 普通药水瓶」的配方（匹配输入药水的 Potion NBT）。
+     * 注册一条「普通药水瓶 + 催化剂 → 普通药水瓶」的配方（输入药水按 Potion NBT 精确匹配）。
+     * 走 Forge BrewingRecipe 重载以便 JEI 识别；输入用 PartialNBTIngredient 部分匹配药水标签。
      */
     private static void addPotionRecipe(Item ingredient, Potion inputPotion, Potion outputPotion) {
-        // 添加一个酿造配方
-        BrewingRecipeRegistry.addRecipe(new IBrewingRecipe() {
-            @Override
-            public boolean isInput(ItemStack stack) {
-                return stack.is(Items.POTION) && Objects.equals(PotionUtils.getPotion(stack), inputPotion);
-            }
+        // 输入：普通药水瓶 + 指定药水 NBT（部分匹配，仅校验 Potion 标签）
+        ItemStack inputStack = PotionUtils.setPotion(new ItemStack(Items.POTION), inputPotion);
+        Ingredient input = PartialNBTIngredient.of(inputStack.getItem(), inputStack.getOrCreateTag());
+        // 材料：普通物品
+        Ingredient catalyst = Ingredient.of(ingredient);
+        // 输出：普通药水瓶 + 指定药水 NBT
+        ItemStack output = PotionUtils.setPotion(new ItemStack(Items.POTION), outputPotion);
 
-            @Override
-            public boolean isIngredient(ItemStack stack) {
-                return stack.is(ingredient);
-            }
-
-            @Override
-            public ItemStack getOutput(ItemStack input, ItemStack ingredientStack) {
-                if (!isInput(input) || !isIngredient(ingredientStack)) {
-                    return ItemStack.EMPTY;
-                }
-
-                return PotionUtils.setPotion(new ItemStack(Items.POTION), outputPotion);
-            }
-        });
+        BrewingRecipeRegistry.addRecipe(input, catalyst, output);
     }
 }

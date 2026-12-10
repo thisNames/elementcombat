@@ -100,38 +100,31 @@ mod 药水的翻译键**不含 modid namespace**（只有 path）：
 
 ### 关键点
 
-- 酿造配方**没有数据包形式**，只能在 `FMLCommonSetupEvent` 中通过 `BrewingRecipeRegistry.addRecipe(...)` 注册。
+- 原版酿造配方是数据包（`minecraft:brewing`），JEI 原生识别；本模组走 Forge `BrewingRecipeRegistry.addRecipe(Ingredient, Ingredient, ItemStack)`（代码方式，保留 config 开关）。
 - **必须**在 `event.enqueueWork(...)` 中调用（`addRecipe` 非线程安全）。
-- 1.19.3 后 `addRecipe(Ingredient, Potion, ItemStack)` 重载**已移除**（lint 报错确认），药水输入（匹配 Potion NBT）需自定义 `IBrewingRecipe`。
+- 1.19.3 后 `addRecipe(Ingredient, Potion, ItemStack)` 重载**已移除**（lint 报错确认），药水输入（匹配 Potion NBT）需用 `PartialNBTIngredient` 构造 input `Ingredient`（普通 `Ingredient.of` 不匹配 NBT）。
+- **不要**用自定义 `IBrewingRecipe`：游戏内能酿造，但**不被 JEI 识别**（JEI 只认 Forge `BrewingRecipe` 与原版 `VanillaBrewingRecipe`）。
 - 投掷（火药）/ 滞留（龙息）/ 箭矢的配方由原版通用机制**自动生效**，无需手动注册。
 
 ### 实现方式
 
-自定义 `IBrewingRecipe` 匹配药水的 Potion NBT：
+走 Forge `BrewingRecipe` 重载，输入药水用 `PartialNBTIngredient` 部分匹配 Potion NBT（仅校验 `Potion` 标签，忽略其他额外 NBT）：
 
 ```java
 private static void addPotionRecipe(Item ingredient, Potion inputPotion, Potion outputPotion) {
-    BrewingRecipeRegistry.addRecipe(new IBrewingRecipe() {
-        @Override
-        public boolean isInput(ItemStack stack) {
-            return stack.is(Items.POTION) && Objects.equals(PotionUtils.getPotion(stack), inputPotion);
-        }
+    // 输入：普通药水瓶 + 指定药水 NBT（部分匹配，仅校验 Potion 标签）
+    ItemStack inputStack = PotionUtils.setPotion(new ItemStack(Items.POTION), inputPotion);
+    Ingredient input = PartialNBTIngredient.of(inputStack.getItem(), inputStack.getOrCreateTag());
+    // 材料：普通物品
+    Ingredient catalyst = Ingredient.of(ingredient);
+    // 输出：普通药水瓶 + 指定药水 NBT
+    ItemStack output = PotionUtils.setPotion(new ItemStack(Items.POTION), outputPotion);
 
-        @Override
-        public boolean isIngredient(ItemStack stack) {
-            return stack.is(ingredient);
-        }
-
-        @Override
-        public ItemStack getOutput(ItemStack input, ItemStack ingredientStack) {
-            if (!isInput(input) || !isIngredient(ingredientStack)) {
-                return ItemStack.EMPTY;
-            }
-            return PotionUtils.setPotion(new ItemStack(Items.POTION), outputPotion);
-        }
-    });
+    BrewingRecipeRegistry.addRecipe(input, catalyst, output);
 }
 ```
+
+> 坑：`Ingredient.of(PotionUtils.setPotion(...))`（单栈）会退化为 `Ingredient.of(item)` 而**丢弃 NBT**，导致输入匹配「任意药水」——必须用 `PartialNBTIngredient` 才能精确匹配。
 
 注册入口（`@Mod.EventBusSubscriber` 订阅 mod 总线，`FMLCommonSetupEvent` 是 mod 总线事件）：
 
@@ -149,6 +142,6 @@ public final class TriggerPotionBrewing {
 
 | 类型 | 配方 |
 |---|---|
-| 基础 | 粗制药水 + 烈焰粉 / 蓝冰 / 紫水晶 → fire/ice/lightning_attack |
+| 基础 | 粗制药水 + 岩浆块 / 蓝冰 / 紫水晶块 → fire/ice/lightning_attack |
 | 时长 | 基础药水 + 红石粉 → `long_` 变体 |
 | 等级 | 基础药水 + 萤石粉 → `strong_` 变体 |
