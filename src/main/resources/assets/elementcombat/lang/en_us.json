@@ -53,6 +53,12 @@
     "enchantment.elementcombat.ice_attack": "Frost Blessing",
     "enchantment.elementcombat.lightning_attack": "Thunder Blessing",
     "modifier.elementcombat.fire_attack": "Flame Blessing",
+    "modifier.elementcombat.fire_attack.flavor": "Flame!",
+    "modifier.elementcombat.fire_attack.description": "The blazing flames ignited and repelled the target",
     "modifier.elementcombat.ice_attack": "Frost Blessing",
-    "modifier.elementcombat.lightning_attack": "Thunder Blessing"
+    "modifier.elementcombat.ice_attack.flavor": "Frozen!",
+    "modifier.elementcombat.ice_attack.description": "Extremely cold frozen deceleration target",
+    "modifier.elementcombat.lightning_attack": "Thunder Blessing",
+    "modifier.elementcombat.lightning_attack.flavor": "Shocked!",
+    "modifier.elementcombat.lightning_attack.description": "Powerful current runs through the group"
 }

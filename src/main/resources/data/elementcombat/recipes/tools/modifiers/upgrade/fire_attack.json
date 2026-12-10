@@ -2,13 +2,13 @@
     "type": "tconstruct:modifier",
     "inputs": [
         {
-            "item": "minecraft:magma_block"
+            "item": "tconstruct:cinderslime_ingot"
         },
         {
-            "item": "minecraft:magma_block"
+            "item": "tconstruct:cinderslime_ingot"
         },
         {
-            "item": "minecraft:magma_block"
+            "item": "tconstruct:cinderslime_ingot"
         },
         {
             "item": "minecraft:magma_block"

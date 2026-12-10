@@ -2,13 +2,13 @@
     "type": "tconstruct:modifier",
     "inputs": [
         {
-            "item": "minecraft:amethyst_block"
+            "item": "tconstruct:manyullyn_ingot"
         },
         {
-            "item": "minecraft:amethyst_block"
+            "item": "tconstruct:manyullyn_ingot"
         },
         {
-            "item": "minecraft:amethyst_block"
+            "item": "tconstruct:manyullyn_ingot"
         },
         {
             "item": "minecraft:amethyst_block"

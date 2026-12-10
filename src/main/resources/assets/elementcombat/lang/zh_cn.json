@@ -53,6 +53,12 @@
     "enchantment.elementcombat.ice_attack": "寒冰加护",
     "enchantment.elementcombat.lightning_attack": "雷霆加护",
     "modifier.elementcombat.fire_attack": "烈焰加护",
+    "modifier.elementcombat.fire_attack.flavor": "烈焰！",
+    "modifier.elementcombat.fire_attack.description": "炽热的烈焰点燃并击退目标",
     "modifier.elementcombat.ice_attack": "寒冰加护",
-    "modifier.elementcombat.lightning_attack": "雷霆加护"
+    "modifier.elementcombat.ice_attack.flavor": "冰封！",
+    "modifier.elementcombat.ice_attack.description": "极寒的冰封减速目标",
+    "modifier.elementcombat.lightning_attack": "雷霆加护",
+    "modifier.elementcombat.lightning_attack.flavor": "感电！",
+    "modifier.elementcombat.lightning_attack.description": "强大的电流贯穿群体"
 }
