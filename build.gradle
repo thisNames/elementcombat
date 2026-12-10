@@ -64,6 +64,13 @@ minecraft {
         configureEach {
             workingDirectory project.file('run')
 
+            // Remap the mixin refmap of third-party mods (e.g. Architectury, which is
+            // compiled by Loom) from production (obfuscated) names back to dev (Mojmap)
+            // names. Without this, such mods crash in the dev env with
+            // "InvalidInjectionException ... m_91374_()V ...".
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+
             // Recommended logging data for a userdev environment
             // The markers can be added/remove as needed separated by commas.
             // "SCAN": For mods scan.
@@ -129,15 +136,23 @@ dependencies {
     // then special handling is done to allow a setup of a vanilla dependency without the use of an external repository.
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // 可选联动：compileOnly 始终声明（编译期可引用 API）；runtimeOnly 由 -PwithCompat 开关控制（默认不加载 = 未安装）
+    // 可选联动：compileOnly 始终声明（编译期可引用 API）；runtimeOnly 按模组开关控制（默认不加载 = 未安装）
     // flatDir 坐标：group 用 blank（忽略），name-version 对应 ./libs/<name>-<version>.jar，版本取自 gradle.properties
+    // Mantle（地幔：tic3 前置）
     compileOnly fg.deobf("blank:Mantle-${minecraft_version}:${mantle_version}")
+    // TConstruct（匠魂 3：联动、mods.toml 需声明）
     compileOnly fg.deobf("blank:TConstruct-${minecraft_version}:${tconstruct_version}")
 
-    // 是否启用联动
-    if (project.hasProperty("withCompat")) {
+    // 匠魂3 联动（-Ptic3，连带前置 Mantle）
+    if (project.hasProperty("tic3")) {
         runtimeOnly fg.deobf("blank:Mantle-${minecraft_version}:${mantle_version}")
         runtimeOnly fg.deobf("blank:TConstruct-${minecraft_version}:${tconstruct_version}")
+    }
+
+    // 测试联动：Off-Hand Combat（-Poffhand，连带前置 Architectury API）
+    if (project.hasProperty("offhand")) {
+        runtimeOnly fg.deobf("blank:architectury:9.2.14-forge")
+        runtimeOnly fg.deobf("blank:off-hand-combat:2.0.0-forge")
     }
 
     // Example mod dependency with JEI - using fg.deobf() ensures the dependency is remapped to your development mappings

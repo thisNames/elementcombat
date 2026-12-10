@@ -9,15 +9,20 @@
 |---|---|
 | jar 位置 | 项目根目录 `libs/` |
 | 依赖方式 | 本地 flatDir（不走 Maven 仓库） |
-| 依赖性质 | `compileOnly`（编译期引用 API）+ `runtimeOnly`（开发联调，由 `-PwithCompat` 开关控制） |
-| 版本管理 | 版本号统一放 `gradle.properties`，`build.gradle` / `mods.toml` 用 `${变量}` 引用 |
+| 依赖性质 | `compileOnly`（编译期引用 API，始终声明）+ `runtimeOnly`（运行时加载，按模组开关控制） |
+| 开关 | 每个联动组一个开关，命名 = modId 简称（匠魂3 特例 `tic3`）；前置随主模组连带、不单独设开关 |
+| 版本管理 | 版本号统一放 `gradle.properties`，`build.gradle` / `mods.toml` 用 `${变量}` 引用（测试联动写死除外） |
 
 ## 二、依赖清单
 
-| 模组 | modId | 版本变量 | 当前版本 | 前置 |
-|---|---|---|---|---|
-| Mantle | `mantle` | `mantle_version` | 1.11.104 | 无 |
-| Tinkers' Construct 3 | `tconstruct` | `tconstruct_version` | 3.11.2.166 | Mantle |
+| 模组 | modId | 版本变量 | 当前版本 | 前置 | 联动层面 | 开关 |
+|---|---|---|---|---|---|---|
+| Mantle | `mantle` | `mantle_version` | 1.11.104 | 无 | 前置依赖 | 随 `tic3` |
+| Tinkers' Construct 3 | `tconstruct` | `tconstruct_version` | 3.11.2.166 | Mantle | 代码联动 | `-Ptic3` |
+| Architectury API | `architectury` | 写死 | 9.2.14-forge | 无 | 前置依赖 | 随 `offhand` |
+| Off-Hand Combat | `off-hand-combat` | 写死 | 2.0.0-forge | Architectury | 测试联动 | `-Poffhand` |
+
+> 联动层面：**代码联动**（有联动代码引用其 API，如 `tic3trigger` 引用 tconstruct）、**测试联动**（无代码引用，仅 dev 加载测试机制）、**前置依赖**（某联动的前置，随其主模组开关连带加载，无独立开关）。
 
 ## 三、新增一个联动模组
 
@@ -36,12 +41,13 @@ xxxlib_version=1.0.0
 xxx_version=1.0.0
 ```
 
-### 3. `build.gradle` dependencies 加声明
+### 3. `build.gradle` dependencies 加声明（按模组开关，连带前置）
 ```groovy
 compileOnly fg.deobf("blank:XxxLib-${minecraft_version}:${xxxlib_version}")
 compileOnly fg.deobf("blank:XxxMod-${minecraft_version}:${xxx_version}")
 
-if (project.hasProperty("withCompat")) {
+// XxxMod 联动（-Pxxx，连带前置 XxxLib）
+if (project.hasProperty("xxx")) {
     runtimeOnly fg.deobf("blank:XxxLib-${minecraft_version}:${xxxlib_version}")
     runtimeOnly fg.deobf("blank:XxxMod-${minecraft_version}:${xxx_version}")
 }
@@ -62,17 +68,20 @@ xxxlib_version: xxxlib_version, xxx_version: xxx_version,
     side="BOTH"
 ```
 
-### 6. 回到「二、依赖清单」追加一行
+### 6. 回到「二、依赖清单」追加一行（填「联动层面」：代码联动 / 测试联动 / 前置依赖）
 
 ## 四、注意事项
 
 - **flatDir 无传递性**：主模组的前置必须显式 `runtimeOnly`，否则开发环境运行会因缺前置崩溃。
 - **mods.toml 不声明前置**：前置由主模组自己的 `mods.toml` 声明，本模组不越权声明。
 - **`${}` 两条路**：`build.gradle` 的 `${}` 由 Gradle 直接读 `gradle.properties`；`mods.toml` 的 `${}` 由 `processResources` 的 `expand` 替换，变量必须先加进 `replaceProperties`。
+- **坐标一致才去重**：多个联动组重复声明同一模组（如模组 A 也依赖 tconstruct），Gradle 按 `group:name:version` 去重，不会重复加载；前提是坐标完全一致（含版本），故所有组统一引用同一 `${变量}` 单点维护。
+- **Architectury 需 mixin remap**：Architectury（Loom 编译）需在 `runs.configureEach` 配 `mixin.env.remapRefMap` + `mixin.env.refMapRemappingFile`，否则 dev 环境崩 InvalidInjectionException。
 
 ## 五、测试
 
 | 场景 | 命令 |
 |---|---|
 | 无联动（默认） | `gradlew.bat runClient` |
-| 启用联动 | `gradlew.bat runClient -PwithCompat` |
+| 匠魂3 联动 | `gradlew.bat runClient -Ptic3` |
+| 测试联动（副手战斗） | `gradlew.bat runClient -Poffhand` |
