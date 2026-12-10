@@ -23,6 +23,7 @@
 | 15 | 元素药水 | 9 个药水注册 + 9 个酿造配方（表驱动）+ 配置开关 + 物品栏展示 | `63ec2ab` |
 | 16 | 物品触发 | itemtrigger 数据驱动：规则数据 / 解析 / 索引 / 加载调度四职责分离 + item 哈希索引 | `69f03ae` |
 | 17 | 附魔触发 | enchanttrigger：元素攻击附魔（稀有 + 近战武器）+ ITrigger 自动调度 + 附魔书展示 | `0c1ba79` |
+| 18 | 匠魂3 联动 | tic3trigger：元素攻击能力（纯标识 ModifierModule）+ ITrigger 自动调度 + 可选联动门控 | `-` |
 
 ---
 
@@ -223,7 +224,7 @@
 
 ---
 
-## 附魔触发（最新阶段）
+## 附魔触发
 
 **目标**：实现附魔触发方式 `enchanttrigger` —— 攻击者主手武器持有元素攻击附魔时触发对应元素，附魔作为资格标识、走 `ITrigger` 自动调度。
 
@@ -238,3 +239,22 @@
 - 附魔参数：`Rarity.RARE`（稀有）+ `EnchantmentCategory.WEAPON`（重写 `canEnchant` 限定剑/斧）+ `EquipmentSlot.MAINHAND`；
 - `isDiscoverable` / `isTradeable` 默认 true（附魔台可出 + 村民交易）。
 - `getMaxLevel` 读对应元素 `X_MAX_LEVEL` 配置
+
+---
+
+## 匠魂3 联动能力触发（最新阶段）
+
+**目标**：联动匠魂3（可选联动，装了才启用）—— 玩家给匠魂工具添加元素攻击能力后，攻击触发对应元素攻击。
+
+**结构**：
+- `tic3trigger/Tic3Trigger`：入口（implements ITrigger），读主手匠魂工具的 modifier 等级 → 映射元素 → `onHit`。
+- `tic3trigger/Tic3TriggerInit`：注册编排（能力注册 + 对象注册）。
+- `tic3trigger/modifier/Tic3Modifiers`：元素攻击能力注册（ModifierId + ModifierModule.LOADER）。
+- `tic3trigger/modifier/ElementAttackModule`：元素攻击能力模块（纯标识，无战斗 hook）。
+
+**设计要点**：
+- 能力 = 纯标识（与附魔触发同构），伤害走 `TriggerDispatcher`，影响走元素层 `onHit`；
+- 触发方式选型：匠魂3 modifier 的战斗 hook（getMeleeDamage / afterMeleeHit / onDamageDealt）均无 event、无法 setAmount，故走分离写法（第 4 种 ITrigger）；
+- 多元素共存：3 个 upgrade 槽位容纳火/冰/雷，与附魔触发一致；
+- 可选联动：`TriggerInit` 里 `ModList.isLoaded("tconstruct")` 门控注册，防 NoClassDefFoundError；
+- 配方 JSON：普通 modifier（5 材料固定 + `level.max` 3）限定 `tconstruct:modifiable/melee/primary`（近战主武器），强化材料对齐药水（岩浆块 / 蓝冰 / 紫水晶块）；

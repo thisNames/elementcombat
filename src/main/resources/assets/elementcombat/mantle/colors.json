@@ -1,0 +1,7 @@
+{
+    "modifier.elementcombat": {
+        "fire_attack": "#FE850A",
+        "ice_attack": "#5AC4D8",
+        "lightning_attack": "#F48DEB"
+    }
+}

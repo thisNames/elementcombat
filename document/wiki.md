@@ -69,6 +69,7 @@ element 内部按技术层（NA）拆（按需）：`combat/`、`effect/`、`cap
 | `codeing_format.md` | 代码格式化方案 | 本项目中代码格式、书写基本规范 |
 | `changelog.md` | 版本更新日志 | 版本发布版本更新记录 |
 | `dependencies.md` | 依赖（可选联动）管理说明 | 新增 / 升级联动模组 |
+| `tic3.md` | 联动匠魂3 元素能力 | 匠魂3 联动 API 调研结论 + 实现方案 |
 
 ## 六、开发规范与代码风格
 

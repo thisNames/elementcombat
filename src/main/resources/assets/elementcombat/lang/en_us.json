@@ -51,5 +51,8 @@
     "item.elementcombat.element_stick.lightning": "Lightning Element Stick",
     "enchantment.elementcombat.fire_attack": "Flame Blessing",
     "enchantment.elementcombat.ice_attack": "Frost Blessing",
-    "enchantment.elementcombat.lightning_attack": "Thunder Blessing"
+    "enchantment.elementcombat.lightning_attack": "Thunder Blessing",
+    "modifier.elementcombat.fire_attack": "Flame Blessing",
+    "modifier.elementcombat.ice_attack": "Frost Blessing",
+    "modifier.elementcombat.lightning_attack": "Thunder Blessing"
 }

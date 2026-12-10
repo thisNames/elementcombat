@@ -8,6 +8,8 @@ public final class ElementCombatConstants {
 
     // 模组 ID
     public static final String MODID = "elementcombat";
+    // 匠魂 3 模组 ID
+    public static final String TIC3_MODID = "tconstruct";
 
     private ElementCombatConstants() {
     }

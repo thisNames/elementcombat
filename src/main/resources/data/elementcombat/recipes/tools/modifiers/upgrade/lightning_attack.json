@@ -1,0 +1,30 @@
+{
+    "type": "tconstruct:modifier",
+    "inputs": [
+        {
+            "item": "minecraft:amethyst_block"
+        },
+        {
+            "item": "minecraft:amethyst_block"
+        },
+        {
+            "item": "minecraft:amethyst_block"
+        },
+        {
+            "item": "minecraft:amethyst_block"
+        },
+        {
+            "item": "minecraft:amethyst_block"
+        }
+    ],
+    "level": {
+        "max": 3
+    },
+    "result": "elementcombat:lightning_attack",
+    "slots": {
+        "upgrades": 1
+    },
+    "tools": {
+        "tag": "tconstruct:modifiable/melee/primary"
+    }
+}

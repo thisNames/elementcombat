@@ -119,12 +119,18 @@ src/main/java/com/animator70/elementcombat/
    │  └─ item/
    │     ├─ ElementStickItem.java         元素木棍物品定义（不可堆叠 + 发光）
    │     └─ ItemTriggerItems.java         物品注册（element_stick + 4 个 NBT 变体展示）
-   └─ enchanttrigger/                     附魔触发（业务，AN）
-      ├─ EnchantTrigger.java              入口（implements ITrigger，持有「附魔 → 元素」映射）
-      ├─ EnchantTriggerInit.java          注册编排（附魔注册 + 对象注册 + 创造物品栏展示）
-      └─ enchantment/
-         ├─ TriggerEnchantments.java      附魔注册（3 个元素攻击附魔 + 附魔书展示）
-         └─ ElementAttackEnchantment.java 元素攻击附魔（通用类：稀有 + 武器 + 主手）
+   ├─ enchanttrigger/                     附魔触发（业务，AN）
+   │  ├─ EnchantTrigger.java              入口（implements ITrigger，持有「附魔 → 元素」映射）
+   │  ├─ EnchantTriggerInit.java          注册编排（附魔注册 + 对象注册 + 创造物品栏展示）
+   │  └─ enchantment/
+   │     ├─ TriggerEnchantments.java      附魔注册（3 个元素攻击附魔 + 附魔书展示）
+   │     └─ ElementAttackEnchantment.java 元素攻击附魔（通用类：稀有 + 武器 + 主手）
+   └─ tic3trigger/                        匠魂3 能力触发（业务，AN，可选联动）
+      ├─ Tic3Trigger.java                 入口（implements ITrigger，读匠魂工具能力等级 → 元素）
+      ├─ Tic3TriggerInit.java             注册编排（能力注册 + 触发器对象注册）
+      └─ modifier/
+         ├─ Tic3Modifiers.java            元素攻击能力注册（ModifierId + ModifierModule.LOADER）
+         └─ ElementAttackModule.java      元素攻击能力模块（纯标识，无战斗 hook）
 ```
 
 ---

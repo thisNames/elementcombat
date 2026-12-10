@@ -1,0 +1,30 @@
+{
+    "type": "tconstruct:modifier",
+    "inputs": [
+        {
+            "item": "minecraft:magma_block"
+        },
+        {
+            "item": "minecraft:magma_block"
+        },
+        {
+            "item": "minecraft:magma_block"
+        },
+        {
+            "item": "minecraft:magma_block"
+        },
+        {
+            "item": "minecraft:magma_block"
+        }
+    ],
+    "level": {
+        "max": 3
+    },
+    "result": "elementcombat:fire_attack",
+    "slots": {
+        "upgrades": 1
+    },
+    "tools": {
+        "tag": "tconstruct:modifiable/melee/primary"
+    }
+}

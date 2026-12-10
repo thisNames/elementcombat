@@ -1,0 +1,14 @@
+{
+    "elementcombat:fire_attack": [
+        "elementcombat:gui/modifiers/fire_attack",
+        "tconstruct:gui/modifiers/book"
+    ],
+    "elementcombat:ice_attack": [
+        "elementcombat:gui/modifiers/ice_attack",
+        "tconstruct:gui/modifiers/book"
+    ],
+    "elementcombat:lightning_attack": [
+        "elementcombat:gui/modifiers/lightning_attack",
+        "tconstruct:gui/modifiers/book"
+    ]
+}

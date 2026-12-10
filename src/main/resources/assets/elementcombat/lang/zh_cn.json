@@ -51,5 +51,8 @@
     "item.elementcombat.element_stick.lightning": "雷元素棍",
     "enchantment.elementcombat.fire_attack": "烈焰加护",
     "enchantment.elementcombat.ice_attack": "寒冰加护",
-    "enchantment.elementcombat.lightning_attack": "雷霆加护"
+    "enchantment.elementcombat.lightning_attack": "雷霆加护",
+    "modifier.elementcombat.fire_attack": "烈焰加护",
+    "modifier.elementcombat.ice_attack": "寒冰加护",
+    "modifier.elementcombat.lightning_attack": "雷霆加护"
 }

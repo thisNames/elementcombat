@@ -56,6 +56,7 @@ public class ElementCombatConfig {
     public static final ForgeConfigSpec.BooleanValue TRIGGER_EFFECT_ENABLED;
     public static final ForgeConfigSpec.BooleanValue TRIGGER_ITEM_ENABLED;
     public static final ForgeConfigSpec.BooleanValue TRIGGER_ENCHANT_ENABLED;
+    public static final ForgeConfigSpec.BooleanValue TRIGGER_TIC3_ENABLED;
 
     // —— 元素药水酿造配方开关 ——
     public static final ForgeConfigSpec.BooleanValue FIRE_ATTACK_ENABLE;
@@ -290,6 +291,15 @@ public class ElementCombatConfig {
 
         TRIGGER_ENCHANT_ENABLED = builder
                 .comment("附魔触发开关：攻击者主手武器持有对应元素攻击附魔时触发元素攻击。true = 开启（默认）；false = 关闭。")
+                .define("enabled", true);
+
+        builder.pop();
+
+        // 匠魂3 触发
+        builder.push("tic3Trigger");
+
+        TRIGGER_TIC3_ENABLED = builder
+                .comment("匠魂3 触发开关：攻击者主手匠魂工具持有对应元素攻击能力时触发元素攻击。true = 开启（默认）；false = 关闭。")
                 .define("enabled", true);
 
         builder.pop();

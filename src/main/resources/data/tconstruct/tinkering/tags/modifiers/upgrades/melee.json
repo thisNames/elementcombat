@@ -1,0 +1,8 @@
+{
+    "replace": false,
+    "values": [
+        "elementcombat:fire_attack",
+        "elementcombat:ice_attack",
+        "elementcombat:lightning_attack"
+    ]
+}

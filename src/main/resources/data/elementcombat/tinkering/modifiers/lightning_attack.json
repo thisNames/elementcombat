@@ -1,0 +1,10 @@
+{
+    "level_display": "tconstruct:default",
+    "modules": [
+        {
+            "type": "elementcombat:element_attack"
+        }
+    ],
+    "priority": 100,
+    "tooltip_display": "always"
+}
