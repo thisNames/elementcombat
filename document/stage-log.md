@@ -23,7 +23,7 @@
 | 15 | 元素药水 | 9 个药水注册 + 9 个酿造配方（表驱动）+ 配置开关 + 物品栏展示 | `63ec2ab` |
 | 16 | 物品触发 | itemtrigger 数据驱动：规则数据 / 解析 / 索引 / 加载调度四职责分离 + item 哈希索引 | `69f03ae` |
 | 17 | 附魔触发 | enchanttrigger：元素攻击附魔（稀有 + 近战武器）+ ITrigger 自动调度 + 附魔书展示 | `0c1ba79` |
-| 18 | 匠魂3 联动 | tic3trigger：元素攻击能力（纯标识 ModifierModule）+ ITrigger 自动调度 + 可选联动门控 | `-` |
+| 18 | 匠魂3 联动 | tic3trigger：元素攻击能力（纯标识 ModifierModule）+ ITrigger 自动调度 + 可选联动门控 | `b6ff4c5` |
 
 ---
 
