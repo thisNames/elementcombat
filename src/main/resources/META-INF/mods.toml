@@ -75,6 +75,15 @@ description='''${mod_description}'''
     ordering="AFTER"
     side="BOTH"
 
+# 冰火传说（Ice and Fire）可选联动
+# 前置 citadel 无需在此声明，那是 iceandfire 自己的强依赖，由其 mods.toml 保证加载
+[[dependencies.${mod_id}]]
+    modId="iceandfire"
+    mandatory=false
+    versionRange="[${iceandfire_version},)"
+    ordering="AFTER"
+    side="BOTH"
+
 # Features are specific properties of the game environment, that you may want to declare you require. This example declares
 # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't
 # stop your mod loading on the server for example.

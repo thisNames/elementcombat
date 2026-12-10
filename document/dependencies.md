@@ -21,6 +21,8 @@
 | Tinkers' Construct 3 | `tconstruct` | `tconstruct_version` | 3.11.2.166 | Mantle | 代码联动 | `-Ptic3` |
 | Architectury API | `architectury` | 写死 | 9.2.14-forge | 无 | 前置依赖 | 随 `offhand` |
 | Off-Hand Combat | `off-hand-combat` | 写死 | 2.0.0-forge | Architectury | 测试联动 | `-Poffhand` |
+| Citadel | `citadel` | `citadel_version` | 2.6.3 | 无 | 前置依赖 | 随 `iaf` |
+| Ice and Fire | `iceandfire` | `iceandfire_version` | 2.1.13-1.20.1 | Citadel | 代码联动（预留） | `-Piaf` |
 
 > 联动层面：**代码联动**（有联动代码引用其 API，如 `tic3trigger` 引用 tconstruct）、**测试联动**（无代码引用，仅 dev 加载测试机制）、**前置依赖**（某联动的前置，随其主模组开关连带加载，无独立开关）。
 
@@ -85,3 +87,4 @@ xxxlib_version: xxxlib_version, xxx_version: xxx_version,
 | 无联动（默认） | `gradlew.bat runClient` |
 | 匠魂3 联动 | `gradlew.bat runClient -Ptic3` |
 | 测试联动（副手战斗） | `gradlew.bat runClient -Poffhand` |
+| 冰火传说联动 | `gradlew.bat runClient -Piaf` |
