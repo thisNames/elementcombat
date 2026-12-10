@@ -14,5 +14,12 @@
     "files.insertFinalNewline": true,
     "files.trimFinalNewlines": true,
     "files.trimTrailingWhitespace": true,
-    "editor.formatOnSave": true
+    "editor.formatOnSave": true,
+    "files.watcherExclude": {
+        ".gradle/**": true,
+        "bin/**": true,
+        "build/**": true,
+        "run/**": true,
+        "template/**": true,
+    }
 }
