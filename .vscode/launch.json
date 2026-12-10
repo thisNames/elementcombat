@@ -3,7 +3,7 @@
     "configurations": [
         {
             "type": "java",
-            "name": "runClient",
+            "name": "runc",
             "request": "launch",
             "mainClass": "cpw.mods.bootstraplauncher.BootstrapLauncher",
             "projectName": "elementcombat",
@@ -18,7 +18,7 @@
         },
         {
             "type": "java",
-            "name": "runData",
+            "name": "rund",
             "request": "launch",
             "mainClass": "cpw.mods.bootstraplauncher.BootstrapLauncher",
             "projectName": "elementcombat",
@@ -48,7 +48,7 @@
         },
         {
             "type": "java",
-            "name": "runServer",
+            "name": "runs",
             "request": "launch",
             "mainClass": "cpw.mods.bootstraplauncher.BootstrapLauncher",
             "projectName": "elementcombat",

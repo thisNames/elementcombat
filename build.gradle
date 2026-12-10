@@ -166,6 +166,11 @@ dependencies {
         runtimeOnly fg.deobf("blank:off-hand-combat:2.0.0-forge")
     }
 
+    // 测试联动：JEI（配方查看，-Pjei）
+    if (project.hasProperty("jei")) {
+        runtimeOnly fg.deobf("blank:jei-1.20.1-forge:15.56.0.205")
+    }
+
     // Example mod dependency with JEI - using fg.deobf() ensures the dependency is remapped to your development mappings
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly fg.deobf("mezz.jei:jei-${mc_version}-common-api:${jei_version}")
