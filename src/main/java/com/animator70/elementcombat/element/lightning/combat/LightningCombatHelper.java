@@ -51,20 +51,22 @@ public final class LightningCombatHelper {
      * 闪电链特效：挑选链式目标 → 对每个链式目标结算伤害并施加感电/转换 → 视觉同步。
      */
     private static void applyChainImpacts(LivingEntity attacker, LivingEntity target, int level, double multiplier) {
-        List<LivingEntity> chainTargets = ChainLightningHelper.selectTargets(
-                target.level(), target, attacker, level);
+        List<LivingEntity> chainTargets = ChainLightningHelper.selectTargets(target.level(), target, attacker, level);
 
         float chainDamageBase = (float) (ElementCombatConfig.LIGHTNING_CHAIN_DAMAGE_BASE.get() * multiplier);
         float chainDamageDecay = ElementCombatConfig.LIGHTNING_CHAIN_DAMAGE_DECAY.get().floatValue();
 
         List<LivingEntity> chain = new ArrayList<>();
+
         chain.add(target);
 
         for (int i = 0; i < chainTargets.size(); i++) {
             LivingEntity chained = chainTargets.get(i);
+
             chain.add(chained);
 
             float damage = chainDamageBase * Math.max(1.0F - i * chainDamageDecay, 0.1F);
+
             hurtChained(target.level(), chained, attacker, damage, level, multiplier);
         }
 
@@ -99,6 +101,7 @@ public final class LightningCombatHelper {
         }
 
         float strength = (float) (ElementCombatConfig.LIGHTNING_KNOCKBACK_BASE.get() * multiplier);
+
         KnockbackHelper.knockback(target, attacker, strength);
     }
 
@@ -127,7 +130,9 @@ public final class LightningCombatHelper {
             LivingEntity attacker,
             float damage,
             int attackLevel) {
+        // 我要参与反应
         double reactionDamage = ReactionTrigger.applyShockedReactions(entity, attackLevel);
+        // 总伤害 = 电击伤害 + 反应伤害
         float totalDamage = damage + (float) reactionDamage;
 
         // 是否使用原版雷击
@@ -136,6 +141,7 @@ public final class LightningCombatHelper {
         } else {
             // 链式伤害击杀归属：true=归属玩家（拉仇恨 + 掉经验/掉落物），false=不归属（不拉仇恨）
             Entity owner = ElementCombatConfig.LIGHTNING_CHAIN_KILL_CREDIT.get() ? attacker : null;
+
             entity.hurt(level.damageSources().indirectMagic(attacker, owner), totalDamage);
         }
     }
@@ -144,6 +150,7 @@ public final class LightningCombatHelper {
      * 把「中心 + 链式目标」的坐标通过包发给客户端渲染闪电链粒子（仅服务端、至少两个点）。
      */
     private static void sendChainVisual(Level level, List<LivingEntity> chain) {
+        // 至少两个点，且非客户端
         if (!level.isClientSide && chain.size() >= 2 && level instanceof ServerLevel serverLevel) {
             List<Vec3> positions = new ArrayList<>();
 
@@ -151,6 +158,7 @@ public final class LightningCombatHelper {
                 positions.add(e.position().add(0.0D, e.getBbHeight() / 2.0D, 0.0D));
             }
 
+            // 发送闪电链粒子
             ModNetwork.sendChainLightning(serverLevel, chain.get(0).blockPosition(), positions);
         }
     }

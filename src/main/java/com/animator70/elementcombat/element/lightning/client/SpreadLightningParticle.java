@@ -30,7 +30,6 @@ public class SpreadLightningParticle extends LightningChainParticle {
 
     // 蔓延完成后完整显示的 tick 数
     private static final int HOLD_DURATION = 5;
-
     // 淡出 tick 数
     private static final int FADE_DURATION = 5;
 
@@ -46,15 +45,15 @@ public class SpreadLightningParticle extends LightningChainParticle {
     @Override
     public void render(VertexConsumer buffer, Camera camera, float partialTicks) {
         // 蔓延进度（0~1）
-        float progress = this.spreadDuration > 0
-                ? Math.min(1.0F, this.age / (float) this.spreadDuration)
-                : 1.0F;
+        float progress = this.spreadDuration > 0 ? Math.min(1.0F, this.age / (float) this.spreadDuration) : 1.0F;
 
         // 不透明度：蔓延 + 完整显示阶段保持满，之后淡出
         int alpha = 255;
         int fadeStart = this.spreadDuration + HOLD_DURATION;
+
         if (this.age > fadeStart) {
             float fadeFraction = (this.age - fadeStart) / (float) FADE_DURATION;
+
             alpha = (int) (255 * (1.0F - Math.min(1.0F, fadeFraction)));
         }
         if (alpha <= 0) {
@@ -85,6 +84,7 @@ public class SpreadLightningParticle extends LightningChainParticle {
         if (visible >= total) {
             return segments;
         }
+
         return new ArrayList<>(segments.subList(0, visible));
     }
 }

@@ -27,6 +27,7 @@ public final class SuperconductReaction {
      */
     public static double apply(LivingEntity target, int level, ElementType applied) {
         ElementType other = (applied == ElementType.ICE) ? ElementType.LIGHTNING : ElementType.ICE;
+
         double damage = ReactionEngine.react(
                 target,
                 level,
@@ -36,6 +37,7 @@ public final class SuperconductReaction {
         if (damage > 0) {
             applyImpacts(target);
         }
+
         return damage;
     }
 

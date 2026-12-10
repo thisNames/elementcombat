@@ -35,6 +35,7 @@ public class Tic3Trigger implements ITrigger {
         }
 
         float total = 0.0F;
+
         total += tryTrigger(attacker, target, used, Tic3Modifiers.FIRE_ATTACK, ElementType.FIRE,
                 ElementCombatConfig.FIRE_MAX_LEVEL.get());
         total += tryTrigger(attacker, target, used, Tic3Modifiers.ICE_ATTACK, ElementType.ICE,

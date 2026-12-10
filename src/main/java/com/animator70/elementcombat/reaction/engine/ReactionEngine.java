@@ -42,7 +42,9 @@ public final class ReactionEngine {
             int appliedLevel,
             MobEffect existingEffect,
             MobEffect reactionMarker) {
+        // 是否存在效果？
         MobEffectInstance existing = resolveExistingInstance(target, existingEffect, reactionMarker);
+
         if (existing == null) {
             return 0.0D;
         }
@@ -58,6 +60,7 @@ public final class ReactionEngine {
         // 施加标记效果（一次）
         target.addEffect(new MobEffectInstance(reactionMarker, cooldown, 0));
 
+        // 基础伤害 * 本次反应伤害
         return ElementCombatConfig.REACTION_BASE_DAMAGE.get() * percentage;
     }
 

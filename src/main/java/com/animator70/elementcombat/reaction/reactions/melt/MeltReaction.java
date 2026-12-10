@@ -25,6 +25,7 @@ public final class MeltReaction {
      */
     public static double apply(LivingEntity target, int level, ElementType applied) {
         ElementType other = (applied == ElementType.ICE) ? ElementType.FIRE : ElementType.ICE;
+
         double damage = ReactionEngine.react(
                 target,
                 level,
@@ -34,6 +35,7 @@ public final class MeltReaction {
         if (damage > 0) {
             applyImpacts(target);
         }
+
         return damage;
     }
 

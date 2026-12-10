@@ -31,7 +31,7 @@ public class IceElement implements IElement {
         double multiplier = AttackMultipliers.of(level);
 
         IceCombatHelper.applyImpacts(target, level, multiplier);
-        
+
         return IceDamage.calculate(target, level, multiplier);
     }
 }

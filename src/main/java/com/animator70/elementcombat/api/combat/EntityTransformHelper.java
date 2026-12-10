@@ -30,8 +30,7 @@ public final class EntityTransformHelper {
 
     /**
      * 只有苦力怕受伤的世界达成！
-     * 只把苦力怕转换成闪电苦力怕：通过 Access Transformer 直接设置 DATA_IS_POWERED 同步字段，
-     * 不走原版 thunderHit（无需雷击转换的其他变体，也不涉及点燃）。
+     * 只把苦力怕转换成闪电苦力怕：通过 Access Transformer 直接设置 DATA_IS_POWERED 同步字段。
      */
     private static void applyMagicCreeperConversion(LivingEntity entity) {
         if (entity instanceof Creeper creeper && !creeper.isPowered()) {

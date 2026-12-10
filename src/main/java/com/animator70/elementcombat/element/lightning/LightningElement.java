@@ -42,7 +42,10 @@ public class LightningElement implements IElement {
 
         double multiplier = AttackMultipliers.of(level);
         float damage = LightningDamage.calculate(target, level, multiplier);
+
+        // 应用影响
         LightningCombatHelper.applyImpacts(attacker, target, level, multiplier);
+
         return damage;
     }
 }

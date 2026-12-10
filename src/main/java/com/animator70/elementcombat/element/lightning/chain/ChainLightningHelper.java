@@ -37,11 +37,13 @@ public final class ChainLightningHelper {
             LivingEntity center,
             LivingEntity attacker,
             int attackLevel) {
+        // 选择范围
         int range = Math.min(
                 ElementCombatConfig.LIGHTNING_SEARCH_RANGE.get(),
                 ElementCombatConfig.LIGHTNING_SEARCH_RANGE_BASE.get()
                         + (attackLevel - 1) * ElementCombatConfig.LIGHTNING_RANGE_PER_LEVEL.get());
 
+        // 最大目标数
         int maxTargets = Math.min(
                 ElementCombatConfig.LIGHTNING_MAX_TARGETS.get(),
                 ElementCombatConfig.LIGHTNING_MAX_TARGETS_BASE.get()
@@ -67,12 +69,15 @@ public final class ChainLightningHelper {
             LivingEntity attacker,
             LivingEntity center,
             boolean pvpAllowed) {
+        // 攻击者自己
         if (entity == attacker) {
             return false;
         }
+        // 中心目标
         if (entity == center) {
             return false;
         }
+        // 死亡或无敌实体
         if (entity.isDeadOrDying() || entity.isInvulnerable()) {
             return false;
         }
@@ -84,11 +89,12 @@ public final class ChainLightningHelper {
      * 判断“目标玩家”是否应被排除在闪电链之外。
      */
     private static boolean shouldExcludePlayerTarget(LivingEntity attacker, LivingEntity target, boolean pvpAllowed) {
+        // 攻击者是玩家、目标是玩家、!PVP（游戏规则）
         return attacker instanceof Player && target instanceof Player && !pvpAllowed;
     }
 
     /**
-     * 方向均衡选择：从候选目标中挑出最多 maxCount 个，让它们相对中心的方向尽量分散。
+     * 方向均衡选择：从候选目标中挑出最多 maxCount 个，让它们相对中心的方向尽量分散。（采用贪心算法+方向均衡）
      */
     private static List<LivingEntity> selectBalanced(List<LivingEntity> candidates, LivingEntity center, int maxCount) {
         List<LivingEntity> selected = new ArrayList<>();

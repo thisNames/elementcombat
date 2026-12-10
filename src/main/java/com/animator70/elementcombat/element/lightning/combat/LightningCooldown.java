@@ -59,8 +59,10 @@ public final class LightningCooldown {
 
         if (lastTrigger == null || now - lastTrigger >= cooldown) {
             set(attacker.getUUID(), now);
+
             return true;
         }
+
         return false;
     }
 }

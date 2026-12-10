@@ -25,6 +25,7 @@ public final class OverloadReaction {
      */
     public static double apply(LivingEntity target, int level, ElementType applied) {
         ElementType other = (applied == ElementType.FIRE) ? ElementType.LIGHTNING : ElementType.FIRE;
+
         double damage = ReactionEngine.react(
                 target,
                 level,
@@ -34,6 +35,7 @@ public final class OverloadReaction {
         if (damage > 0) {
             applyImpacts(target);
         }
+
         return damage;
     }
 

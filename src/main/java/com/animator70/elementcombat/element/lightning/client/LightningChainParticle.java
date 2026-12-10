@@ -122,6 +122,7 @@ public class LightningChainParticle extends Particle {
     public void render(VertexConsumer buffer, Camera camera, float partialTicks) {
         float lifeFraction = this.age / (float) this.lifetime;
         int alpha = (int) (255 * (1.0F - lifeFraction));
+
         if (alpha <= 0) {
             return;
         }
@@ -135,8 +136,13 @@ public class LightningChainParticle extends Particle {
     /**
      * 把一批分段画成“外层 + 内芯”的双层发光四边形
      */
-    protected void renderSegments(VertexConsumer buffer, Vec3 cam, List<Vec3[]> segments, double widthScale,
+    protected void renderSegments(
+            VertexConsumer buffer,
+            Vec3 cam,
+            List<Vec3[]> segments,
+            double widthScale,
             int alpha) {
+        // 如果不透明度为 0，则不渲染
         if (alpha <= 0) {
             return;
         }
@@ -149,6 +155,8 @@ public class LightningChainParticle extends Particle {
             Vec3 c = segment[1].subtract(cam);
             Vec3 dir = c.subtract(a);
             double len = dir.length();
+
+            // 如果分段长度过短，则跳过渲染
             if (len < 1.0E-4D) {
                 continue;
             }
@@ -196,6 +204,8 @@ public class LightningChainParticle extends Particle {
         int levels = this.totalLength < 2.0D ? 2 : 4;
         double roughness = 0.3D + this.rand.nextDouble() * 0.2D;
         List<Vec3> mainPoints = displace(start, end, levels, roughness);
+
+        // 添加链条
         addChain(mainPoints, this.mainSegments);
 
         double lengthScale = Math.min(this.totalLength / 3.0D, 1.0D);
@@ -205,6 +215,8 @@ public class LightningChainParticle extends Particle {
             if (this.rand.nextFloat() < branchChance) {
                 double spreadAngle = 55.0D + this.rand.nextDouble() * 20.0D;
                 double lengthFactor = 0.3D + this.rand.nextDouble() * 0.2D;
+
+                // 递归生成分支
                 growBranch(mainPoints, i, totalLength, spreadAngle, lengthFactor, 1);
             }
         }
@@ -220,6 +232,7 @@ public class LightningChainParticle extends Particle {
             double spreadAngle,
             double lengthFactor,
             int depth) {
+        // 从父链的 index 位置取出两个点，计算分支方向和长度
         Vec3 from = parentPoints.get(index);
         Vec3 prev = parentPoints.get(index - 1);
         Vec3 next = parentPoints.get(index + 1);
@@ -230,6 +243,8 @@ public class LightningChainParticle extends Particle {
         Vec3 to = from.add(branchDir.scale(branchLength));
 
         List<Vec3> branchPoints = displace(from, to, 2, 0.5D);
+
+        // 添加链条
         addChain(branchPoints, this.branchSegments);
 
         if (depth > 0) {
@@ -246,6 +261,7 @@ public class LightningChainParticle extends Particle {
      */
     private List<Vec3> displace(Vec3 start, Vec3 end, int levels, double roughness) {
         List<Vec3> pts = new ArrayList<>();
+
         pts.add(start);
         pts.add(end);
 
@@ -256,19 +272,23 @@ public class LightningChainParticle extends Particle {
             for (int i = 0; i < pts.size() - 1; i++) {
                 Vec3 a = pts.get(i);
                 Vec3 b = pts.get(i + 1);
+
                 next.add(a);
 
                 Vec3 dir = b.subtract(a);
                 Vec3 mid = a.add(dir.scale(0.5D));
                 Vec3 perpendicular = randomPerpendicular(dir);
                 double offsetMagnitude = dir.length() * rough * (this.rand.nextDouble() * 2.0D - 1.0D);
+
                 next.add(mid.add(perpendicular.scale(offsetMagnitude)));
             }
 
             next.add(pts.get(pts.size() - 1));
+
             pts = next;
             rough *= 0.7D;
         }
+
         return pts;
     }
 
@@ -301,14 +321,17 @@ public class LightningChainParticle extends Particle {
         Vec3 n = dir.normalize();
 
         Vec3 axis = n.cross(new Vec3(0.0D, 1.0D, 0.0D));
+
         if (axis.lengthSqr() < 1.0E-4D) {
             axis = n.cross(new Vec3(1.0D, 0.0D, 0.0D));
         }
+
         axis = axis.normalize();
 
         double angle = this.rand.nextDouble() * Math.PI * 2.0D;
         double cos = Math.cos(angle);
         double sin = Math.sin(angle);
+
         return axis.scale(cos).add(n.cross(axis).scale(sin)).normalize();
     }
 }

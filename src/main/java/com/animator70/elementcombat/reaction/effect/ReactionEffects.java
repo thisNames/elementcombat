@@ -20,10 +20,15 @@ public final class ReactionEffects {
             ForgeRegistries.MOB_EFFECTS,
             ElementCombatConstants.MODID);
 
-    public static final RegistryObject<MobEffect> MELT = MOB_EFFECTS.register("melt", MeltEffect::new);
-    public static final RegistryObject<MobEffect> SUPERCONDUCT = MOB_EFFECTS.register("superconduct",
+    public static final RegistryObject<MobEffect> MELT = MOB_EFFECTS.register(
+            "melt",
+            MeltEffect::new);
+    public static final RegistryObject<MobEffect> SUPERCONDUCT = MOB_EFFECTS.register(
+            "superconduct",
             SuperconductEffect::new);
-    public static final RegistryObject<MobEffect> OVERLOAD = MOB_EFFECTS.register("overload", OverloadEffect::new);
+    public static final RegistryObject<MobEffect> OVERLOAD = MOB_EFFECTS.register(
+            "overload",
+            OverloadEffect::new);
 
     public static void register(IEventBus bus) {
         MOB_EFFECTS.register(bus);
