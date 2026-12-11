@@ -24,7 +24,7 @@
 | 16 | 物品触发 | itemtrigger 数据驱动：规则数据 / 解析 / 索引 / 加载调度四职责分离 + item 哈希索引 | `69f03ae` |
 | 17 | 附魔触发 | enchanttrigger：元素攻击附魔（稀有 + 近战武器）+ ITrigger 自动调度 + 附魔书展示 | `0c1ba79` |
 | 18 | 匠魂3 联动 | tic3trigger：元素攻击能力（纯标识 ModifierModule）+ ITrigger 自动调度 + 可选联动门控 | `b6ff4c5` |
-| 19 | 冰火传说联动 | iaftrigger：mixin @Overwrite 覆盖龙武器默认元素特效 + 可选联动门控（defaultRequire:0） | - |
+| 19 | 冰火传说联动 | iaftrigger：mixin @Overwrite 覆盖龙武器默认元素特效 + 可选联动门控（defaultRequire:0） | `196e8ce` |
 
 ---
 
