@@ -138,13 +138,14 @@ dependencies {
 
     // 可选联动：compileOnly 始终声明（编译期可引用 API）；runtimeOnly 按模组开关控制（默认不加载 = 未安装）
     // flatDir 坐标：group 用 blank（忽略），name-version 对应 ./libs/<name>-<version>.jar，版本取自 gradle.properties
+    // 联动模组 ================================
     // Mantle（地幔：tic3 前置）
     compileOnly fg.deobf("blank:Mantle-${minecraft_version}:${mantle_version}")
     // TConstruct（匠魂 3：联动、mods.toml 需声明）
     compileOnly fg.deobf("blank:TConstruct-${minecraft_version}:${tconstruct_version}")
 
     // 匠魂3 联动（-Ptic3，连带前置 Mantle）
-    if (project.hasProperty("tic3")) {
+    if (project.hasProperty("tic3") || project.hasProperty("all")) {
         runtimeOnly fg.deobf("blank:Mantle-${minecraft_version}:${mantle_version}")
         runtimeOnly fg.deobf("blank:TConstruct-${minecraft_version}:${tconstruct_version}")
     }
@@ -155,19 +156,20 @@ dependencies {
     compileOnly fg.deobf("blank:iceandfire:${iceandfire_version}-beta-5")
 
     // 冰火传说联动（-Piaf，连带前置 Citadel）
-    if (project.hasProperty("iaf")) {
+    if (project.hasProperty("iaf") || project.hasProperty("all")) {
         runtimeOnly fg.deobf("blank:citadel:${citadel_version}-${minecraft_version}")
         runtimeOnly fg.deobf("blank:iceandfire:${iceandfire_version}-beta-5")
     }
 
+    // 测试模组 ================================
     // 测试联动：Off-Hand Combat（-Poffhand，连带前置 Architectury API）
-    if (project.hasProperty("offhand")) {
+    if (project.hasProperty("offhand") || project.hasProperty("all")) {
         runtimeOnly fg.deobf("blank:architectury:9.2.14-forge")
         runtimeOnly fg.deobf("blank:off-hand-combat:2.0.0-forge")
     }
 
     // 测试联动：JEI（配方查看，-Pjei）
-    if (project.hasProperty("jei")) {
+    if (project.hasProperty("jei") || project.hasProperty("all")) {
         runtimeOnly fg.deobf("blank:jei-1.20.1-forge:15.56.0.205")
     }
 
