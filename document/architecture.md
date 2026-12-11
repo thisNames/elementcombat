@@ -116,6 +116,8 @@ Element Combat 架构（树）说明：`architecture.tree`
 
 > 未来扩展：若需「用户通过配置决定元素反应」，规则变为运行时才确定的「未知表」，则必须改为表驱动（规则对象 + 引擎遍历），并处理效果资源映射与客户端同步，成本高一个量级。仅在确有可配置需求时再做。表驱动与策略模式的关系见 `document/technical_issues.md` 第二十章。
 
+> 依据（为什么当前 n=3）：元素反应是「两两无序组合」（不自反、不重复、不做高阶组合），数量 = `C(n,2) = n(n−1)/2`，递推 `f(n) = f(n−1) + (n−1)`——平方级增长。非线性增量乘在「内容（每反应一套特效/数值/语义/测试）、平衡（一元素强弱取决于它与其他所有元素的反应）、认知（玩家背 `C(n,2)` 个组合）」三项最贵成本上，故「两两全组合」随 n 增长不可行。通行剪枝法：控 n / 稀疏图 / 结果归类 / 规则生成。本项目选「控 n」：n=3 恰为 `C(3,2)=3` 反应，增量在源头失效，也让「硬编码已知表」可行（n 小、表可手写）。
+
 ### 8. 配置分层（COMMON + CLIENT，不跨端同步）
 
 - 配置按「读取端」拆两个文件：`ElementCombatConfig`（COMMON，服务端数值/机制）+ `ElementCombatClientConfig`（CLIENT，客户端视觉）。
@@ -157,6 +159,14 @@ Element Combat 架构（树）说明：`architecture.tree`
 - 加载用 `SimplePreparableReloadListener`（prepare 后台读文件 / apply 主线程建索引），`/reload` 重建索引；
 - 数据-行为分离：`ItemTriggerEntry`（纯数据）/ `ItemTriggerParser`（解析）/ `ItemTriggerIndex`（索引）/ `ItemTriggerReloadListener`（调度）四职责分离；
 - 性能：Item 单例 identity hash 做索引 key，O(1) 定位 + k≈1 次 NBT 部分匹配，无缓存。
+
+### 14. 元素攻击的冷却策略与中心伤害定位
+
+- **中心伤害 = 独立伤害层**：`onHit` 返回的额外伤害经 `TriggerDispatcher` 的 `setAmount` 叠加，是「命令式、动态、命中即结算」的独立加算，而非「声明式、常驻」的属性修饰符；随等级线性增长（`baseDamage × (1 + (level−1) × levelMultiplier)`），且不参与原版攻击冷却衰减（`setAmount` 是 `LivingHurtEvent` 阶段的事后加法，衰减已在 `Player.attack` 内完成）。
+- **冷却按元素分**：雷整体冷却（`LightningCooldown`），火 / 冰无冷却。判据 = 冷却看「是否需平衡 / 是否溢出」，不看「是否额外伤害」：
+  - 雷的 AOE（中心 + 链式 + 反应）整体偏强，整体冷却是对强 AOE 的平衡；拆成「只冷却链式」会造出「半次雷击」（中心触发反应却无链式特效），故不拆；
+  - 火 / 冰的「影响」是状态刷新（点燃 / 减速 / 标记），重复施加仅刷新、无溢出，故不冷却。
+- 冷却职责留在 `onHit` 编排层（见决策 9），不下移 combat helper（见 `technical_issues.md` 第六节）。
 
 ---
 
