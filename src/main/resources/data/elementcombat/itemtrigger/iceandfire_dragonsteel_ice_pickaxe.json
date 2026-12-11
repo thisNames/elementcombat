@@ -1,0 +1,11 @@
+{
+    "ingredient": {
+        "item": "iceandfire:dragonsteel_ice_pickaxe"
+    },
+    "elements": [
+        {
+            "element": "ice",
+            "level": 2
+        }
+    ]
+}

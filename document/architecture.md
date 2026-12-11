@@ -86,6 +86,7 @@ Element Combat 架构（树）说明：`architecture.tree`
 - trigger 领域统一持有「触发内容 → 元素」映射（`EffectTrigger` 里 effect → ElementType；`ItemTrigger` 里 item → ElementType，由数据包配置；`EnchantTrigger` 里 enchantment → ElementType）。
 - **trigger 领域的职责 = 所有「触发入口」的集合**：`ITrigger` 是「自动调度」的契约（实现它即注册进 `TriggerRegistry`，由 `TriggerDispatcher` 统一 `setAmount` 叠加防无敌帧）。所有含伤害的触发方式都必须走此调度——附魔钩子（`doPostAttack` / `doPostHurt`）无 event、时序在伤害结算后，无法 `setAmount`，故不用于伤害结算。
 - 新增触发方式时 element 零改动。
+- **trigger 领域还包含「触发兼容层」**：`iaftrigger` 不实现 `ITrigger`、不产生触发，只负责拦截第三方模组（冰火传说）龙武器的默认元素特效，让本模组触发（itemtrigger）无重复接管。它是「触发」的配套，故归 trigger 领域——`ITrigger` 不是 trigger 领域的准入门槛。
 
 ### 4. 注册模式（模块自注册 + 注册编排收敛）
 

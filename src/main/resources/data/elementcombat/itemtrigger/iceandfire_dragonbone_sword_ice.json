@@ -1,0 +1,11 @@
+{
+    "ingredient": {
+        "item": "iceandfire:dragonbone_sword_ice"
+    },
+    "elements": [
+        {
+            "element": "ice",
+            "level": 1
+        }
+    ]
+}

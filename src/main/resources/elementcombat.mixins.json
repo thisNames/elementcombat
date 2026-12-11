@@ -1,0 +1,15 @@
+{
+    "required": true,
+    "package": "com.animator70.elementcombat.trigger.iaftrigger.mixin",
+    "compatibilityLevel": "JAVA_17",
+    "refmap": "elementcombat.refmap.json",
+    "mixins": [
+        "DragonSteelOverridesMixin",
+        "ItemAlchemySwordMixin"
+    ],
+    "client": [],
+    "injectors": {
+        "defaultRequire": 0
+    },
+    "minVersion": "0.8"
+}

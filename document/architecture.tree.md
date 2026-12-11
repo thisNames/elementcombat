@@ -125,12 +125,16 @@ src/main/java/com/animator70/elementcombat/
    │  └─ enchantment/
    │     ├─ TriggerEnchantments.java      附魔注册（3 个元素攻击附魔 + 附魔书展示）
    │     └─ ElementAttackEnchantment.java 元素攻击附魔（通用类：稀有 + 武器 + 主手）
-   └─ tic3trigger/                        匠魂3 能力触发（业务，AN，可选联动）
-      ├─ Tic3Trigger.java                 入口（implements ITrigger，读匠魂工具能力等级 → 元素）
-      ├─ Tic3TriggerInit.java             注册编排（能力注册 + 触发器对象注册）
-      └─ modifier/
-         ├─ Tic3Modifiers.java            元素攻击能力注册（ModifierId + ModifierModule.LOADER）
-         └─ ElementAttackModule.java      元素攻击能力模块（纯标识，无战斗 hook）
+   ├─ tic3trigger/                        匠魂3 能力触发（业务，AN，可选联动）
+   │  ├─ Tic3Trigger.java                 入口（implements ITrigger，读匠魂工具能力等级 → 元素）
+   │  ├─ Tic3TriggerInit.java             注册编排（能力注册 + 触发器对象注册）
+   │  └─ modifier/
+   │     ├─ Tic3Modifiers.java            元素攻击能力注册（ModifierId + ModifierModule.LOADER）
+   │     └─ ElementAttackModule.java      元素攻击能力模块（纯标识，无战斗 hook）
+   └─ iaftrigger/                         冰火传说拦截（业务，AN，可选联动，触发兼容层）
+      └─ mixin/
+         ├─ DragonSteelOverridesMixin.java  @Overwrite 覆盖龙钢默认特效（interface default，remap=false）
+         └─ ItemAlchemySwordMixin.java      @Overwrite 覆盖元素龙骨剑默认特效（保留克制伤害，super 保耐久）
 ```
 
 ---

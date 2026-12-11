@@ -24,6 +24,7 @@
 | 16 | 物品触发 | itemtrigger 数据驱动：规则数据 / 解析 / 索引 / 加载调度四职责分离 + item 哈希索引 | `69f03ae` |
 | 17 | 附魔触发 | enchanttrigger：元素攻击附魔（稀有 + 近战武器）+ ITrigger 自动调度 + 附魔书展示 | `0c1ba79` |
 | 18 | 匠魂3 联动 | tic3trigger：元素攻击能力（纯标识 ModifierModule）+ ITrigger 自动调度 + 可选联动门控 | `b6ff4c5` |
+| 19 | 冰火传说联动 | iaftrigger：mixin @Overwrite 覆盖龙武器默认元素特效 + 可选联动门控（defaultRequire:0） | - |
 
 ---
 
@@ -242,7 +243,7 @@
 
 ---
 
-## 匠魂3 联动能力触发（最新阶段）
+## 匠魂3 联动能力触发
 
 **目标**：联动匠魂3（可选联动，装了才启用）—— 玩家给匠魂工具添加元素攻击能力后，攻击触发对应元素攻击。
 
@@ -258,3 +259,22 @@
 - 多元素共存：3 个 upgrade 槽位容纳火/冰/雷，与附魔触发一致；
 - 可选联动：`TriggerInit` 里 `ModList.isLoaded("tconstruct")` 门控注册，防 NoClassDefFoundError；
 - 配方 JSON：普通 modifier（5 材料固定 + `level.max` 3）限定 `tconstruct:modifiable/melee/primary`（近战主武器），强化材料对齐药水（岩浆块 / 蓝冰 / 紫水晶块）；
+
+---
+
+## 冰火传说联动（最新阶段）
+
+**目标**：联动冰火传说（可选联动，装了才启用）—— 拦截龙武器默认元素特效（点燃 / 冰冻 / 落雷），让 itemtrigger 数据包配置的元素攻击接管，避免特效重复。
+
+**结构**：
+- `iaftrigger/mixin/DragonSteelOverridesMixin`：`@Overwrite(remap = false)` 覆盖「龙钢」接口 default `hurtEnemy`，保留银/蚁螈额外伤害，删三种龙钢特效。
+- `iaftrigger/mixin/ItemAlchemySwordMixin`：`@Overwrite` 覆盖「元素龙骨剑」`hurtEnemy`，保留对龙克制伤害，删默认特效，末尾 `super` 保留耐久。
+
+**设计要点**：
+- iaftrigger 是「触发兼容层」：不实现 ITrigger、零触发逻辑，只做拦截；元素攻击触发由 itemtrigger 数据包（配武器 id）承担，两者运行时通过同一武器 id 碰头、代码零耦合；
+- 两套龙武器特效分两处：龙钢（`DragonSteelOverrides` 接口 default，5 工具 × 3 元素）+ 元素龙骨剑（`ItemAlchemySword`，3 把剑），故需两个 mixin 点；
+- mixin 基建：mixingradle 0.7 + annotationProcessor 0.8.5 + `elementcombat.mixins.json` + jar manifest `MixinConfigs`；
+- 门控：`elementcombat.mixins.json` 的 `defaultRequire: 0`（Mixin 官方可选 target 机制），未装冰火传说时 target 类缺失 → 静默跳过、mixin 类不加载（防 NoClassDefFoundError），不碰 `ModList` 规避 mixin 阶段 NPE；
+- `@Overwrite` 需带 `@author`/`@reason` Javadoc，否则编译告警；
+- 龙钢 super 耐久在 `ItemModXxx` 另一行天然保留；元素龙骨剑末尾 `super.hurtEnemy` 保留耐久；
+- 克制伤害保留：火对冰龙 +13.5、冰对火龙 +13.5、电对火龙/冰龙 +9.5（仍受 `IafConfig` 开关控制）。

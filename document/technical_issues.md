@@ -418,3 +418,41 @@ ItemTriggerEntry 纯数据 record（含内部 ElementLevel），解析归 Parser
 门控有效性前提：门控类（`TriggerInit`）只 import 自己的薄门面（`Tic3TriggerInit`），对可选依赖类的引用全部隔离在门面下游——这些类只有 `register` 被执行才会加载，而 `register` 被 `ModList.isLoaded(...)` 门控。若在门控类的字段类型 / 方法签名里直接写可选依赖类型，隔离即被破坏。
 
 > 正是 JVM 的「运行期按需加载」，让 Forge/Fabric 模组系统天然支持弱依赖。
+
+---
+
+## 三十九、关于 mixin 注入方式选型：`@Inject(cancellable=true)` vs `@Overwrite`（例：iaftrigger）
+
+`@Inject(cancellable = true)` 与 `@Overwrite` 都能「拦方法」，但粒度不同：
+
+- `@Inject(cancellable = true)`：HEAD cancel 跳过**整个方法体**，方法内「要保留的逻辑」（克制伤害 / 耐久）会一起被拦，只能手动补回（脏补丁）。
+- `@Overwrite`：整体重写方法体，但能**显式保留 / 删除任意逻辑**，末尾 `super.hurtEnemy` 即可保留耐久。
+
+判据：目标是「拦掉方法里一部分、保留另一部分」→ 用 `@Overwrite` 重写；`@Inject cancel` 只适合「整个方法都要拦」且不在乎被跳过内容。
+
+补充：`@Overwrite` 必须带 Javadoc `@author` + `@reason`，否则 Mixin 编译告警。
+
+---
+
+## 四十、关于 mixin 可选联动门控：`ModList.isLoaded` vs `defaultRequire: 0`（例：iaftrigger vs tic3trigger）
+
+可选联动的门控，「时机」决定能用什么 API：
+
+- **运行时门控**（如 `TriggerInit` 里注册能力/触发器）→ Forge 已初始化，`ModList` 就绪，用 `ModList.isLoaded(...)`。
+- **mixin 加载期门控**（`IMixinConfigPlugin.shouldApplyMixin`）→ 早于 `ModList` 初始化，`ModList.get()` 返回 null，`ModList.get().isLoaded(...)` 直接 NPE。
+
+mixin 弱依赖应改用 Mixin 原生 `defaultRequire: 0`：target 类缺失时静默跳过，既不依赖 `ModList`，也防 NoClassDefFoundError。
+
+判据：先问「门控发生在哪个阶段」，再选 API——运行时门控用 `ModList`，mixin 阶段门控只能用 Mixin 自身机制。
+
+> 与三十八节互补：三十八节讲运行时类加载隔离（`ModList.isLoaded` 门控），本节讲 mixin 阶段类加载隔离（`defaultRequire: 0`）。
+
+---
+
+## 四十一、关于 mixin `@Overwrite` 的独占性：功能互斥冲突必然
+
+`@Overwrite` 是 **独占改写** —— 同一方法只能被 overwrite 一次，两个 mod 都 `@Overwrite` 同一方法 → `MixinApplyError` 崩溃。`@Inject` 虽可共存，但按 priority 排序、行为顺序依赖。
+
+因此功能互斥的 mod（都接管同一份资源，如龙武器默认特效）共存冲突是 **必然** 的，不是配置能调和的 —— mixin 门控读不到用户配置，运行时开关也不可行。
+
+结论：功能互斥的 mod 要么别同装，要么一方主动让位/做兼容；`iaf.md` 文档里写明兼容性提示即可，不为边缘冲突场景牺牲 `@Overwrite` 的干净性。
