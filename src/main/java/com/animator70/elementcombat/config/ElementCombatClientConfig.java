@@ -42,7 +42,7 @@ public class ElementCombatClientConfig {
 
         LIGHTNING_CHAIN_WIDTH = builder
                 .comment("闪电链宽度系数：越大越粗、越小越细。")
-                .defineInRange("chainWidth", 0.3D, 0.2D, 3.0D);
+                .defineInRange("chainWidth", 1.0D, 0.2D, 3.0D);
 
         LIGHTNING_SPREAD_DURATION = builder
                 .comment("闪电链蔓延成型时长（tick）。0 = 瞬时成型（默认）；想蔓延推荐 5（有蔓延感且不拖沓）。")
