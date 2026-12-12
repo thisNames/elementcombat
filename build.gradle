@@ -185,6 +185,11 @@ dependencies {
         runtimeOnly fg.deobf("blank:jei-1.20.1-forge:15.56.0.205")
     }
 
+    // 联动测试：Configured（配置调整，-Pcfg）
+    if (project.hasProperty("cfg") || project.hasProperty("all")) {
+        runtimeOnly fg.deobf("blank:configured-forge:1.20.1-2.2.3")
+    }
+
     // Example mod dependency with JEI - using fg.deobf() ensures the dependency is remapped to your development mappings
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly fg.deobf("mezz.jei:jei-${mc_version}-common-api:${jei_version}")

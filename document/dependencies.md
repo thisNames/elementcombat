@@ -25,6 +25,7 @@
 | Citadel | `citadel` | `citadel_version` | 2.6.3 | 无 | 前置依赖 | 随 `iaf` |
 | Ice and Fire | `iceandfire` | `iceandfire_version` | 2.1.13-1.20.1 | Citadel | 代码联动（mixin） | `-Piaf` |
 | JEI | `jei` | 固定 | 15.56.0.205 | 无 | 测试联动 | `-Pjei` |
+| Configured | `configured` | 固定 | 2.2.3 | 无 | 测试联动 | `-Pcfg` |
 
 > 联动层面：**代码联动**（有联动代码引用其 API，如 `tic3trigger` 引用 tconstruct）、**测试联动**（无代码引用，仅 dev 加载测试机制查看等）、**前置依赖**（某联动的前置，随其主模组开关连带加载，无独立开关）。
 
@@ -92,3 +93,4 @@ xxxlib_version: xxxlib_version, xxx_version: xxx_version,
 | 副手战斗（测试联动） | `gradlew.bat runClient -Poffhand` |
 | 冰火传说（联动） | `gradlew.bat runClient -Piaf` |
 | JEI（配方查看） | `gradlew.bat runClient -Pjei` |
+| Configured（配置查看） | `gradlew.bat runClient -Pcfg` |
