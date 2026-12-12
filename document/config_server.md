@@ -38,6 +38,7 @@
 | `chainKillCredit` | 魔法电模式下链式伤害是否归属攻击者（拉仇恨 + 算玩家击杀，掉经验/玩家击杀掉落物） | `true` | — |
 | `immobilize` | 感电是否定身（`true` = 定身；`false` = 仅作反应标记，此时击退才生效） | `true` | — |
 | `knockbackBase` | 闪电链击退基础强度（中心 + 链式统一，方向远离攻击者，`0` = 不击退；需 `immobilize = false` 生效） | `0.0` | `0.0 ~ 10.0` |
+| `chainExcludePassive` | 闪电链是否排除被动生物（`false` = 链到所有生物；`true` = 只链到敌对与中立，即 `Enemy` 或 `NeutralMob`） | `false` | — |
 
 ---
 

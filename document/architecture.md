@@ -168,6 +168,15 @@ Element Combat 架构（树）说明：`architecture.tree`
   - 火 / 冰的「影响」是状态刷新（点燃 / 减速 / 标记），重复施加仅刷新、无溢出，故不冷却。
 - 冷却职责留在 `onHit` 编排层（见决策 9），不下移 combat helper（见 `technical_issues.md` 第六节）。
 
+### 15. 闪电链目标类型过滤：chainExcludePassive（排除被动生物）
+
+- 配置 `chainExcludePassive`（默认 `false`）：`false` = 链到所有生物（现状）；`true` = 只链到敌对与中立生物。
+- 判定 `isPassiveMob = !(Player || Enemy || NeutralMob)`：「被动」= 非玩家、非敌对、非中立；「敌对」用 `Enemy` 接口。
+- 作用域：只作用于链式候选过滤（`canChainTo`），不碰中心伤害 —— 配置管「被动行为」（链式自动扩散，玩家不可控），不管「主动行为」（玩家主动打中心）。
+- 「智能闪电」取舍：默认 `false` 保持雷的「无差别」特质，语义偏离由用户主动开启。
+
+> 命名与 API 的取舍论证见 `technical_issues.md` 四十四。
+
 ---
 
 ## 五、如何新增一个元素

@@ -4,6 +4,8 @@ import com.animator70.elementcombat.config.ElementCombatConfig;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -81,8 +83,25 @@ public final class ChainLightningHelper {
         if (entity.isDeadOrDying() || entity.isInvulnerable()) {
             return false;
         }
+        // 玩家目标只受 PVP 规则约束（见 shouldExcludePlayerTarget）
+        if (shouldExcludePlayerTarget(attacker, entity, pvpAllowed)) {
+            return false;
+        }
+        // 被动生物过滤：chainExcludePassive=true 时排除：非敌对的非玩家生物
+        if (ElementCombatConfig.LIGHTNING_CHAIN_EXCLUDE_PASSIVE.get() && isPassiveMob(entity)) {
+            return false;
+        }
 
-        return !shouldExcludePlayerTarget(attacker, entity, pvpAllowed);
+        return true;
+    }
+
+    /**
+     * 判断目标是否为「被动生物」：非玩家、非敌对（Enemy）、非中立（NeutralMob）。
+     * 仅当 chainExcludePassive=true 时用于过滤。
+     */
+    private static boolean isPassiveMob(LivingEntity entity) {
+        // 德摩根定律 !A && !B && !C = !(A || B || C)
+        return !(entity instanceof Player || entity instanceof Enemy || entity instanceof NeutralMob);
     }
 
     /**
