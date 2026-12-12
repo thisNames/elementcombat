@@ -27,8 +27,13 @@
 - 喝下元素药水
 - 手持元素武器
 - 近战武器附魔
-- 匠魂 3 的武器能力（需安装 [Tinkers Construct 3](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct)）
-- 龙血 / 龙钢武器（需安装 [Ice and Fire: Dragons](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons)）
+
+## 联动模组
+
+以下联动均为可选，不装也不影响：
+
+- [Tinkers Construct 3](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct) — 匠魂近战武器能力赋予元素攻击
+- [Ice and Fire: Dragons](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons) — 龙血 / 龙钢近战武器自带元素攻击
 
 ## 配置
 
