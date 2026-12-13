@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -62,7 +63,7 @@ public class FrozenEffectEvents {
     }
 
     /**
-     * FROZEN 效果被移除（牛奶 / 命令 / 死亡等）：清 Capability + 同步解除
+     * FROZEN 效果被移除（牛奶 / 命令等）：清 Capability + 同步解除
      */
     @SubscribeEvent
     public static void onEffectRemoved(MobEffectEvent.Remove event) {
@@ -76,6 +77,32 @@ public class FrozenEffectEvents {
             FrozenCapability.get(entity).ifPresent(cap -> cap.setFrozenTicks(0));
             ModNetwork.sendFrozen(entity, 0);
 
+            spawnBreakEffects(entity);
+        }
+    }
+
+    /**
+     * 实体死亡：若仍处于冰冻状态，播放碎冰音效 + 粒子。
+     * 死亡不触发 MobEffectEvent.Remove（原版 die 不清效果），故在此补碎冰反馈；
+     * 冰块视觉随实体死亡自动消失，这里只补「碎冰动作」，不做裂纹渐变（那是效果自然到期的专属）。
+     *
+     * 双响风险：本方法依赖「死亡不触发 MobEffectEvent.Remove」这一当前版本行为。
+     * 若未来原版 die() 清效果、或其他模组在死亡时移除 FROZEN，死亡瞬间会同时命中
+     * 本方法与 onEffectRemoved，导致碎冰双响。
+     *
+     * 届时在 onEffectRemoved 加 `entity.isDeadOrDying()` 短路跳过碎冰即可（死亡路径已负责碎冰）。
+     */
+    @SubscribeEvent
+    public static void onLivingDeath(LivingDeathEvent event) {
+        LivingEntity entity = event.getEntity();
+
+        // 服务端权威、客户端忽略
+        if (entity.level().isClientSide) {
+            return;
+        }
+
+        // 如果实体死亡时还携带了 FROZEN 效果，则播放碎冰音效 + 粒子
+        if (entity.hasEffect(IceEffects.FROZEN.get())) {
             spawnBreakEffects(entity);
         }
     }
