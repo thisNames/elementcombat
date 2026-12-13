@@ -10,7 +10,7 @@ Element Combat 架构说明：`architecture.md`
 src/main/java/com/animator70/elementcombat/
 │
 ├─ ElementCombat.java                     组装层（唯一知道所有模块的地方）
-├─ ElementCombatConstants.java            模组全局常量（MODID 等，供各模块共享，避免反向依赖主类）
+├─ ElementCombatConstants.java            模组全局常量（MODID / 联动模组 MODID 等，供各模块共享，避免反向依赖主类）
 ├─ ModCreativeTab.java                    创造物品栏（模组级基础设施 + 物品展示贡献注册中心）
 │
 ├─ network/                               网络基础设施（全局单例）
@@ -107,7 +107,10 @@ src/main/java/com/animator70/elementcombat/
    │  │  └─ LightningAttackEffect.java    雷元素触发效果
    │  └─ potion/
    │     ├─ TriggerPotions.java           药水注册（9 个 Potion：3 元素 × base/long/strong）
-   │     └─ TriggerPotionBrewing.java     酿造配方注册（表驱动）
+   │     ├─ BrewingRecipeSpec.java        酿造配方描述（材料 + 输入 + 输出 + 开关，package-private 共享）
+   │     ├─ TriggerPotionBrewing.java     酿造配方入口（门控选来源 + 时长/等级恒定配方 + 注册）
+   │     ├─ DefaultBrewingRecipes.java    默认基础配方（原版材料：岩浆块/蓝冰/紫水晶块）
+   │     └─ IafBrewingRecipes.java        冰火传说基础配方（龙血/龙心，唯一 import IafItemRegistry）
    ├─ itemtrigger/                        物品触发（业务，AN，数据驱动）
    │  ├─ ItemTrigger.java                 入口（implements ITrigger，查询索引 + 命中判定 + 结算）
    │  ├─ ItemTriggerInit.java             注册编排（收敛物品注册 + 触发器对象注册）

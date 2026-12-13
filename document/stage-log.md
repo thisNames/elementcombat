@@ -25,6 +25,7 @@
 | 17 | 附魔触发 | enchanttrigger：元素攻击附魔（稀有 + 近战武器）+ ITrigger 自动调度 + 附魔书展示 | `0c1ba79` |
 | 18 | 匠魂3 联动 | tic3trigger：元素攻击能力（纯标识 ModifierModule）+ ITrigger 自动调度 + 可选联动门控 | `b6ff4c5` |
 | 19 | 冰火传说联动 | iaftrigger：mixin @Overwrite 覆盖龙武器默认元素特效 + 可选联动门控（defaultRequire:0） | `196e8ce` |
+| 20 | 酿造配方来源拆分 | effecttrigger 药水酿造：基础配方按「来源」拆 Default/Iaf 两文件 + 入口门控选来源（冰火传说龙血/龙心可选联动） | `（待提交）` |
 
 ---
 
@@ -262,7 +263,7 @@
 
 ---
 
-## 冰火传说联动（最新阶段）
+## 冰火传说联动
 
 **目标**：联动冰火传说（可选联动，装了才启用）—— 拦截龙武器默认元素特效（点燃 / 冰冻 / 落雷），让 itemtrigger 数据包配置的元素攻击接管，避免特效重复。
 
@@ -278,3 +279,22 @@
 - `@Overwrite` 需带 `@author`/`@reason` Javadoc，否则编译告警；
 - 龙钢 super 耐久在 `ItemModXxx` 另一行天然保留；元素龙骨剑末尾 `super.hurtEnemy` 保留耐久；
 - 克制伤害保留：火对冰龙 +13.5、冰对火龙 +13.5、电对火龙/冰龙 +9.5（仍受 `IafConfig` 开关控制）。
+
+---
+
+## 酿造配方来源拆分（最新阶段）
+
+**目标**：effecttrigger 药水酿造基础配方支持「装了 iceandfire 用龙血/龙心材料，否则用原版默认材料」的可选联动，架构上按「来源」分离、功能上互斥。
+
+**结构**：
+- `potion/BrewingRecipeSpec`：酿造配方描述（package-private record：材料 + 输入 + 输出 + 开关），三文件共享。
+- `potion/DefaultBrewingRecipes`：默认基础配方（岩浆块 / 蓝冰 / 紫水晶块），纯数据。
+- `potion/IafBrewingRecipes`：冰火传说基础配方（龙血 ×3 + 龙心 ×3 共 6 条），唯一 import `IafItemRegistry`。
+- `potion/TriggerPotionBrewing`：入口引擎（门控选来源 + 时长/等级恒定配方 + 过滤注册）。
+
+**设计要点**：
+- 架构分离 + 功能互斥：门控在入口 if-else 判断加载哪个来源类，配方类零门控逻辑、互不 import。
+- 时长（红石）/等级（萤石）恒定、单来源，留在引擎不拆（YAGNI）。
+- 开关共享：默认与 iceandfire 基础配方共用 `X_ATTACK_ENABLE`；龙血/龙心同绑一个开关。
+- 未装 iceandfire 时 `IafBrewingRecipes` 类不加载（入口 else 分支不执行），隔离最彻底。
+- 门控用 `ModList.isLoaded(IAF_MODID)`（运行时门控，FMLCommonSetup 阶段，与 tic3trigger 同构）。

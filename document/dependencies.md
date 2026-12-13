@@ -23,7 +23,7 @@
 | Architectury API | `architectury` | 固定 | 9.2.14-forge | 无 | 前置依赖 | 随 `offhand` |
 | Off-Hand Combat | `off-hand-combat` | 固定 | 2.0.0-forge | Architectury | 测试联动 | `-Poffhand` |
 | Citadel | `citadel` | `citadel_version` | 2.6.3 | 无 | 前置依赖 | 随 `iaf` |
-| Ice and Fire | `iceandfire` | `iceandfire_version` | 2.1.13-1.20.1 | Citadel | 代码联动（mixin） | `-Piaf` |
+| Ice and Fire | `iceandfire` | `iceandfire_version` | 2.1.13-1.20.1 | Citadel | 代码联动 | `-Piaf` |
 | JEI | `jei` | 固定 | 15.56.0.205 | 无 | 测试联动 | `-Pjei` |
 | Configured | `configured` | 固定 | 2.2.3 | 无 | 测试联动 | `-Pcfg` |
 
@@ -85,12 +85,14 @@ xxxlib_version: xxxlib_version, xxx_version: xxx_version,
 
 ## 五、测试
 
+> 开发环境：VSCode
+
 | 场景 | 命令 |
 |---|---|
-| 无联动（默认） | `gradlew.bat runClient` |
-| 加载所有 | `gradlew.bat runClient -Pall` |
-| 匠魂3（联动） | `gradlew.bat runClient -Ptic3` |
-| 副手战斗（测试联动） | `gradlew.bat runClient -Poffhand` |
-| 冰火传说（联动） | `gradlew.bat runClient -Piaf` |
-| JEI（配方查看） | `gradlew.bat runClient -Pjei` |
-| Configured（配置查看） | `gradlew.bat runClient -Pcfg` |
+| 无联动（默认） | `gradlew.bat runc` |
+| 加载所有 | `gradlew.bat runc -Pall` |
+| 匠魂3（联动） | `gradlew.bat runc -Ptic3` |
+| 副手战斗（测试联动） | `gradlew.bat runc -Poffhand` |
+| 冰火传说（联动） | `gradlew.bat runc -Piaf` |
+| JEI（配方查看） | `gradlew.bat runc -Pjei` |
+| Configured（配置查看） | `gradlew.bat runc -Pcfg` |

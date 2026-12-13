@@ -286,7 +286,7 @@ public class ElementCombatConfig {
         builder.push("itemTrigger");
 
         TRIGGER_ITEM_ENABLED = builder
-                .comment("物品触发开关：攻击者手持对应触发物品时触发元素攻击（预留）。true = 开启（默认）；false = 关闭。")
+                .comment("物品触发开关：攻击者手持对应触发物品时触发元素攻击。true = 开启（默认）；false = 关闭。")
                 .define("enabled", true);
 
         builder.pop();

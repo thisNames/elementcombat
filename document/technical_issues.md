@@ -530,3 +530,20 @@ if (this.invulnerableTime > 10 && amount <= this.lastHurt) {
     - 判据：面向用户的命名以「无歧义」优先。
 
 > 玩法层面的「智能闪电」取舍与判定细节见 `architecture.md` 决策 15。
+
+---
+
+## 四十五、关于按「来源」拆分：架构分离 + 功能互斥（例：effecttrigger 药水酿造）
+
+同一职责存在多个「来源」时，按来源拆成独立模块、入口门控做互斥选择，而非单模块内「替换」；前提是目标机制支持多份共存。以 effecttrigger 药水酿造为例：
+
+- **架构分离**：配方按「来源」拆独立类（`DefaultBrewingRecipes` / `IafBrewingRecipes`），纯数据、零门控逻辑、互不 import。
+- **功能互斥**：门控在入口（`TriggerPotionBrewing`）if-else 判断加载哪个来源类；未装 iceandfire 时 `IafBrewingRecipes` 类不加载（入口 else 分支不执行）。
+
+判据：
+
+- 门控归入口、不归各配方类：让配方类保持纯数据，互斥关系集中在唯一入口（与 tic3trigger 的 `TriggerInit` 门控同构）。
+- 只有「基础配方」是可变来源；时长（红石）/等级（萤石）恒定、单来源，按 YAGNI 不拆（拆了无收益）。
+- 数据模型 `BrewingRecipeSpec` 抽出为 package-private record 供三文件共享（原为引擎私有 record）。
+- `ingredient` 用静态 `Item` 而非 `Supplier<Item>`：分离方案无需动态替换，且 `.get()` 求值时机已在 FMLCommonSetup（物品已注册），非 null。
+- `IafBrewingRecipes` 是唯一 import `IafItemRegistry` 的类（配方类自身即「薄门面」），方法签名只暴露 net.minecraft 类型，隔离不依赖额外门面类。
