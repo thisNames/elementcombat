@@ -50,6 +50,17 @@ public class FrozenCapability {
     }
 
     /**
+     * 客户端每 tick 递减剩余冰冻 tick（供裂纹 / 渐变动画读取剩余时长）。
+     * 服务端不调用——服务端的剩余时长由 FROZEN 效果自身管理。
+     * 调用：FrozenCapability.get(entity).ifPresent(FrozenCapability::tick);
+     */
+    public void tick() {
+        if (this.frozenTicks > 0) {
+            this.frozenTicks--;
+        }
+    }
+
+    /**
      * 获取实体的冰冻 Capability
      */
     public static LazyOptional<FrozenCapability> get(Entity entity) {

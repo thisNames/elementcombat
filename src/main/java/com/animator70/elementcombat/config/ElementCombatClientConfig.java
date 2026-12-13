@@ -17,6 +17,9 @@ public class ElementCombatClientConfig {
     public static final ForgeConfigSpec.DoubleValue LIGHTNING_CHAIN_WIDTH;
     public static final ForgeConfigSpec.IntValue LIGHTNING_SPREAD_DURATION;
 
+    // —— 冰元素（冰块）视觉 ——
+    public static final ForgeConfigSpec.DoubleValue ICE_BLOCK_WIDTH;
+
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -47,6 +50,17 @@ public class ElementCombatClientConfig {
         LIGHTNING_SPREAD_DURATION = builder
                 .comment("闪电链蔓延成型时长（tick）。0 = 瞬时成型（默认）；想蔓延推荐 5（有蔓延感且不拖沓）。")
                 .defineInRange("spreadDuration", 0, 0, 20);
+
+        builder.pop();
+        builder.pop();
+
+        // 冰元素（视觉）
+        builder.push("element");
+        builder.push("ice");
+
+        ICE_BLOCK_WIDTH = builder
+                .comment("冰块宽度系数（仅 x/z，高度 y 不变）：1.0 = 现状完全包裹；<1 收窄露出四肢；>1 加宽。")
+                .defineInRange("blockWidth", 1.0D, 0.2D, 3.0D);
 
         builder.pop();
         builder.pop();

@@ -547,3 +547,13 @@ if (this.invulnerableTime > 10 && amount <= this.lastHurt) {
 - 数据模型 `BrewingRecipeSpec` 抽出为 package-private record 供三文件共享（原为引擎私有 record）。
 - `ingredient` 用静态 `Item` 而非 `Supplier<Item>`：分离方案无需动态替换，且 `.get()` 求值时机已在 FMLCommonSetup（物品已注册），非 null。
 - `IafBrewingRecipes` 是唯一 import `IafItemRegistry` 的类（配方类自身即「薄门面」），方法签名只暴露 net.minecraft 类型，隔离不依赖额外门面类。
+
+---
+
+## 四十六、关于非等比缩放 + 归一化 UV 导致贴图变形（例：冰块宽度缩放）
+
+给面贴纹理，UV 有两种映射：**归一化铺满**（固定 `0~1`，纹理铺满整面）与**世界空间边长平铺**（UV = 面物理边长，1 方块 = 1 张纹理）。
+
+判据：等比缩放时两者等价；**非等比缩放**（如只缩 x/z、y 不变）时，归一化 UV 会沿拉伸方向拉长纹理，必须改用边长平铺，让 UV 跟随面的物理边长，格子才保持原比例。
+
+以冰块为例：加「宽度」配置（仅 x/z）后，归一化 UV 把 frosted_ice 纹理横向拉长；改按边长平铺后，裂纹格子恒为正方形、随缩放重复平铺而非变形。
