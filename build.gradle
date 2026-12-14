@@ -194,6 +194,11 @@ dependencies {
         runtimeOnly fg.deobf("blank:configured-forge:1.20.1-2.2.3")
     }
 
+    // Spark（火花性能查看）
+    if(project.hasProperty("${spark_p}") || project.hasProperty("${all_p}")) {
+        runtimeOnly fg.deobf("blank:spark:1.10.53-forge")
+    }
+
     // Example mod dependency with JEI - using fg.deobf() ensures the dependency is remapped to your development mappings
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly fg.deobf("mezz.jei:jei-${mc_version}-common-api:${jei_version}")
@@ -225,7 +230,7 @@ tasks.named('processResources', ProcessResources).configure {
 
             // 编译参数 -P
             all_p: all_p, tconstruct_p: tconstruct_p, iceandfire_p: iceandfire_p, offhand_p: offhand_p,
-            jei_p: jei_p, configured_p: configured_p,
+            jei_p: jei_p, configured_p: configured_p, spark_p: spark_p,
 
             // 加载模组版本
             mantle_version: mantle_version, tconstruct_version: tconstruct_version,
