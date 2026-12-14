@@ -60,7 +60,7 @@ public class ElementCombatClientConfig {
 
         ICE_BLOCK_WIDTH = builder
                 .comment("冰块宽度系数（仅 x/z，高度 y 不变）：1.0 = 现状完全包裹；<1 收窄露出四肢；>1 加宽。")
-                .defineInRange("blockWidth", 1.0D, 0.2D, 3.0D);
+                .defineInRange("blockWidth", 0.5D, 0.2D, 3.0D);
 
         builder.pop();
         builder.pop();

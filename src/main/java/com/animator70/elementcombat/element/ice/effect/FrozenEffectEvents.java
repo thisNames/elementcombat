@@ -111,8 +111,10 @@ public class FrozenEffectEvents {
      * 播放原版碎冰音效 + 生成原版冰块碎裂粒子（效果消失时调用，模拟冰块碎裂融化）
      */
     private static void spawnBreakEffects(LivingEntity entity) {
-        entity.playSound(SoundEvents.GLASS_BREAK, 1.0F, 1.0F);
+        // 音效
+        playIceBreakSound(entity);
 
+        // 粒子
         if (entity.level() instanceof ServerLevel serverLevel) {
             BlockState iceState = Blocks.ICE.defaultBlockState();
             double x = entity.getX();
@@ -126,5 +128,12 @@ public class FrozenEffectEvents {
                     new BlockParticleOption(ParticleTypes.BLOCK, iceState),
                     x, y, z, 8, dx, dy, dz, 0.1D);
         }
+    }
+
+    /**
+     * 播放原版玻璃碎音效作为：碎冰音效
+     */
+    private static void playIceBreakSound(LivingEntity entity) {
+        entity.playSound(SoundEvents.GLASS_BREAK, 1.0F, 1.0F);
     }
 }
