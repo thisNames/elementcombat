@@ -26,6 +26,7 @@
 | 18 | 匠魂3 联动 | tic3trigger：元素攻击能力（纯标识 ModifierModule）+ ITrigger 自动调度 + 可选联动门控 | `b6ff4c5` |
 | 19 | 冰火传说联动 | iaftrigger：mixin @Overwrite 覆盖龙武器默认元素特效 + 可选联动门控（defaultRequire:0） | `196e8ce` |
 | 20 | 酿造配方来源拆分 | effecttrigger 药水酿造：基础配方按「来源」拆 Default/Iaf 两文件 + 入口门控选来源（冰火传说龙血/龙心可选联动） | `892fe67` |
+| 21 | 反应特效网络化 | 反应特效粒子从「服务端 sendParticles」改为「服务端发坐标 + 客户端渲染」，扩散系数迁 client，对齐闪电链范式 | — |
 
 ---
 
@@ -282,7 +283,7 @@
 
 ---
 
-## 酿造配方来源拆分（最新阶段）
+## 酿造配方来源拆分
 
 **目标**：effecttrigger 药水酿造基础配方支持「装了 iceandfire 用龙血/龙心材料，否则用原版默认材料」的可选联动，架构上按「来源」分离、功能上互斥。
 
@@ -298,3 +299,20 @@
 - 开关共享：默认与 iceandfire 基础配方共用 `X_ATTACK_ENABLE`；龙血/龙心同绑一个开关。
 - 未装 iceandfire 时 `IafBrewingRecipes` 类不加载（入口 else 分支不执行），隔离最彻底。
 - 门控用 `ModList.isLoaded(IAF_MODID)`（运行时门控，FMLCommonSetup 阶段，与 tic3trigger 同构）。
+
+---
+
+## 反应特效网络化（最新阶段）
+
+**目标**：反应特效粒子从「服务端 sendParticles」改为「服务端发坐标 + 客户端渲染」，让粒子扩散范围成为客户端个人可调配置。
+
+**结构**：
+- `reaction/ReactionType`：反应类型枚举（MELT / SUPERCONDUCT / OVERLOAD）。
+- `reaction/network/ReactionEffectPacket`：反应特效同步包（服务端 → 客户端，只带反应类型 + 中心坐标）。
+- `reaction/client/ReactionEffectRenderer`：反应特效渲染代理（@OnlyIn(CLIENT)，读客户端配置，本地 addParticle 渲染）。
+- 三个反应模块 `XxxReaction.spawnXxxParticles`：从 sendParticles 改为 `ModNetwork.sendReactionEffect(...)`，音效保留在服务端。
+- `ModNetwork`：注册 ReactionEffectPacket + `sendReactionEffect(level, pos, type)`（NEAR + reaction.syncDistance）。
+
+**设计要点**：
+- 客户端渲染器复现原版 sendParticles 的散布（位置 = 中心 + 高斯随机偏移），系数 1.0 时视觉零变化。
+- 配置迁移：扩散系数 `particleSpreadScale` 从 common 迁到 client；同步半径 `syncDistance` 新增于 common。

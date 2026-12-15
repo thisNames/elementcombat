@@ -2,15 +2,15 @@ package com.animator70.elementcombat.reaction.reactions.superconduct;
 
 import com.animator70.elementcombat.api.element.ElementStatusHelper;
 import com.animator70.elementcombat.api.element.ElementType;
+import com.animator70.elementcombat.network.ModNetwork;
+import com.animator70.elementcombat.reaction.ReactionType;
 import com.animator70.elementcombat.reaction.effect.ReactionEffects;
 import com.animator70.elementcombat.reaction.engine.ReactionEngine;
 import com.animator70.elementcombat.reaction.sound.ReactionSounds;
 
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
-
-import org.joml.Vector3f;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * 超导反应模块：冰 + 电。
@@ -50,22 +50,17 @@ public final class SuperconductReaction {
     }
 
     /**
-     * 超导粒子：亮紫色粒子 + 大冰晶（服务端发包，原版粒子）。
+     * 超导粒子：发包给客户端渲染（亮紫色粒子 + 大冰晶）。
      */
     private static void spawnSuperconductParticles(LivingEntity target) {
         if (!(target.level() instanceof ServerLevel serverLevel)) {
             return;
         }
 
-        double x = target.getX();
-        double y = target.getY() + target.getBbHeight() / 2.0D;
-        double z = target.getZ();
+        Vec3 pos = new Vec3(target.getX(), target.getY() + target.getBbHeight() / 2.0D, target.getZ());
 
-        serverLevel.sendParticles(new DustParticleOptions(
-                new Vector3f(0.706F, 0.302F, 1.0F), 2.5F), x, y, z, 15, 1.0D, 1.0D, 1.0D, 0.25D);
-
-        serverLevel.sendParticles(new DustParticleOptions(
-                new Vector3f(0.8F, 0.9F, 1.0F), 3.5F), x, y, z, 10, 1.0D, 1.0D, 1.0D, 0.15D);
+        // 发送粒子包
+        ModNetwork.sendReactionEffect(serverLevel, pos, ReactionType.SUPERCONDUCT);
     }
 
     /**

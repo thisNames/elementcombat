@@ -9,6 +9,12 @@ import net.minecraftforge.common.ForgeConfigSpec;
 public class ElementCombatClientConfig {
     public static final ForgeConfigSpec SPEC;
 
+    // —— 反应特效（粒子扩散范围）视觉 ——
+    public static final ForgeConfigSpec.DoubleValue REACTION_GLOBAL_PARTICLE_SPREAD_SCALE;
+    public static final ForgeConfigSpec.DoubleValue MELT_PARTICLE_SPREAD_SCALE;
+    public static final ForgeConfigSpec.DoubleValue SUPERCONDUCT_PARTICLE_SPREAD_SCALE;
+    public static final ForgeConfigSpec.DoubleValue OVERLOAD_PARTICLE_SPREAD_SCALE;
+
     // —— 雷元素（闪电链）视觉 ——
     public static final ForgeConfigSpec.IntValue LIGHTNING_OUTER_COLOR;
     public static final ForgeConfigSpec.IntValue LIGHTNING_INNER_COLOR;
@@ -22,6 +28,33 @@ public class ElementCombatClientConfig {
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+
+        // 反应特效（粒子扩散范围）
+        builder.push("reaction");
+
+        REACTION_GLOBAL_PARTICLE_SPREAD_SCALE = builder
+                .comment("全局粒子扩散范围系数：作用于所有反应，实际系数 = 全局 × 各反应局部系数。1.0 = 现状不变。")
+                .defineInRange("globalParticleSpreadScale", 1.0D, 0.2D, 3.0D);
+
+        builder.push("melt");
+        MELT_PARTICLE_SPREAD_SCALE = builder
+                .comment("融化反应粒子扩散范围系数：1.0 = 现状不变；<1 收缩（粒子更集中），>1 扩大。")
+                .defineInRange("particleSpreadScale", 1.0D, 0.2D, 3.0D);
+        builder.pop();
+
+        builder.push("superconduct");
+        SUPERCONDUCT_PARTICLE_SPREAD_SCALE = builder
+                .comment("超导反应粒子扩散范围系数：1.0 = 现状不变；<1 收缩（粒子更集中），>1 扩大。")
+                .defineInRange("particleSpreadScale", 1.0D, 0.2D, 3.0D);
+        builder.pop();
+
+        builder.push("overload");
+        OVERLOAD_PARTICLE_SPREAD_SCALE = builder
+                .comment("超载反应粒子扩散范围系数：1.0 = 现状不变；<1 收缩（粒子更集中），>1 扩大。")
+                .defineInRange("particleSpreadScale", 0.5D, 0.2D, 3.0D);
+        builder.pop();
+
+        builder.pop();
 
         // 雷元素（视觉）
         builder.push("element");

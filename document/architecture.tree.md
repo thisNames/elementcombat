@@ -33,6 +33,7 @@ src/main/java/com/animator70/elementcombat/
 │
 ├─ reaction/                              元素反应领域（跨元素共享）
 │  ├─ ReactionInit.java                   注册编排（收敛 effect / sound）
+│  ├─ ReactionType.java                   反应类型枚举
 │  ├─ engine/ReactionEngine.java          反应引擎（判定 + 伤害计算 + 打标记，通用一份）
 │  ├─ trigger/ReactionTrigger.java        对外唯一入口（硬编码「施加元素 → 反应」映射）
 │  ├─ reactions/                          反应模块（自包含配对 + 标记 + 特效）
@@ -44,6 +45,8 @@ src/main/java/com/animator70/elementcombat/
 │  │  ├─ MeltEffect.java                  融化标记
 │  │  ├─ SuperconductEffect.java          超导标记
 │  │  └─ OverloadEffect.java              超载标记
+│  ├─ network/ReactionEffectPacket.java   反应特效同步包
+│  ├─ client/ReactionEffectRenderer.java  反应特效渲染代理
 │  └─ sound/ReactionSounds.java           反应音效注册（superconduct）
 │
 ├─ element/                               元素领域（各元素高内聚）

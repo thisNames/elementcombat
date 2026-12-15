@@ -185,6 +185,16 @@ Element Combat 架构（树）说明：`architecture.tree`
 
 判据：范式主体由状态共存性决定——**共存走反应，互斥走克制**；冲突仅在「同一对元素既要求互斥又要求共存」时发生，不要求互斥的单向附带影响（如冰灭火）不构成冲突。
 
+### 17. 渲染职责分离：服务端发坐标 + 客户端渲染
+
+特效（粒子）的「视觉渲染」与「触发逻辑」（伤害 + 标记）职责分离：服务端只发「事实」（反应类型 + 中心坐标），客户端决定「表现」（粒子类型 / 扩散范围），视觉参数读 client 配置（个人可调）。
+
+判据（视觉 vs 机制）：扩散范围是「纯视觉」参数（不影响伤害），放 client 配置；同步半径是「服务端决定广播范围」的机制参数，放 common 配置。
+
+以反应特效为例：三个反应模块 `spawnXxxParticles` 改为 `ModNetwork.sendReactionEffect(...)`，客户端 `ReactionEffectRenderer` 按 `ReactionType` 分发渲染，对齐闪电链既有范式（`ChainLightningPacket` → `ClientLightningRenderer`）。`ReactionType` 枚举作为网络包轻量标识——当前硬编码 3 反应下枚举即可；未来若走「运行时可配置反应」需换运行时标识（见决策 7）。
+
+好处：职责分离、客户端个人可调、为复杂自定义特效（电弧环绕）铺路——网络协议 `(type, pos)` 不变，未来只在渲染器加分支。
+
 ---
 
 ## 五、如何新增一个元素
@@ -194,7 +204,7 @@ Element Combat 架构（树）说明：`architecture.tree`
 1. **在 `api/element/ElementType.java` 增加枚举值**：
    ```java
    public enum ElementType {
-      FIRE, ICE, LIGHTNING, WIND
+      FIRE, ICE, LIGHTNING, WIND // <- 新来的需要登记
    }
    ```
 
@@ -287,23 +297,35 @@ Element Combat 架构（树）说明：`architecture.tree`
 
 以新增「蒸发反应（水 + 火）」为例（假设已新增水元素）：
 
-1. **在 `reaction/reactions/` 新增反应模块**（自包含：配对元素 + 反应标记 + 特效）：
+1. **在 `reaction/reactions/` 新增反应模块**（自包含：配对元素 + 反应标记 + 音效 + 发粒子包）：
    ```txt
    reaction/reactions/evaporate/
    └─ EvaporateReaction.java    apply（编排伤害 + 影响）
    ```
 
-2. **在 `reaction/effect/ReactionEffects` 注册反应标记**：
+2. **在 `reaction/ReactionType` 增加反应类型枚举值**：
+   ```java
+   public enum ReactionType {
+       MELT, SUPERCONDUCT, OVERLOAD, EVAPORATE // <- 新来的需要登记
+   }
+   ```
+
+3. **在 `reaction/effect/ReactionEffects` 注册反应标记**：
    ```java
    public static final RegistryObject<MobEffect> EVAPORATE = MOB_EFFECTS.register("evaporate", EvaporateEffect::new);
    ```
 
-3. **在 `reaction/trigger/ReactionTrigger` 补充「施加元素 → 反应」映射**：
+4. **在 `reaction/trigger/ReactionTrigger` 补充「施加元素 → 反应」映射**：
    ```java
    total += EvaporateReaction.apply(target, level, ElementType.FIRE);
    ```
 
-反应模块内部（配对判定、伤害计算、粒子 / 音效）复用 `engine/ReactionEngine.react` 通用引擎 + `apply` 编排伤害 + 影响，具体技术实现对齐现有 `reaction/reactions/` 模块。
+5. **在 `reaction/client/ReactionEffectRenderer` 增加蒸发渲染分支**（读客户端扩散系数，本地渲染粒子）：
+   ```java
+   case EVAPORATE -> spawnEvaporate(level, pos);
+   ```
+
+反应模块内部（配对判定、伤害计算）复用 `engine/ReactionEngine.react` 通用引擎 + `apply` 编排伤害 + 影响；粒子经 `ModNetwork.sendReactionEffect(...)` 发包、由客户端 `ReactionEffectRenderer` 渲染（见决策 17），音效留在服务端 `playSound`。具体技术实现对齐现有 `reaction/reactions/` 模块。
 
 ---
 

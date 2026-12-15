@@ -14,6 +14,7 @@ public class ElementCombatConfig {
     public static final ForgeConfigSpec.DoubleValue REACTION_BASE_DAMAGE;
     public static final ForgeConfigSpec.IntValue REACTION_BASE_DURATION;
     public static final ForgeConfigSpec.DoubleValue REACTION_COOLDOWN_PER_LEVEL;
+    public static final ForgeConfigSpec.DoubleValue REACTION_SYNC_DISTANCE;
 
     // —— 雷元素（闪电链）——
     public static final ForgeConfigSpec.IntValue LIGHTNING_SEARCH_RANGE;
@@ -91,6 +92,10 @@ public class ElementCombatConfig {
         REACTION_COOLDOWN_PER_LEVEL = builder
                 .comment("反应冷却每级增量系数：冷却 = 基础 × (1 + (等级 - 1) × 此值)。")
                 .defineInRange("cooldownPerLevel", 0.5D, 0.0D, 10.0D);
+
+        REACTION_SYNC_DISTANCE = builder
+                .comment("反应特效粒子同步半径（格）：只向该范围内玩家发送反应特效包。")
+                .defineInRange("syncDistance", 64.0D, 8.0D, 256.0D);
 
         builder.pop();
 

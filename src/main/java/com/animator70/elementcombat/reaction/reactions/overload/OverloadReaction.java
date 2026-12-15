@@ -2,13 +2,15 @@ package com.animator70.elementcombat.reaction.reactions.overload;
 
 import com.animator70.elementcombat.api.element.ElementStatusHelper;
 import com.animator70.elementcombat.api.element.ElementType;
+import com.animator70.elementcombat.network.ModNetwork;
+import com.animator70.elementcombat.reaction.ReactionType;
 import com.animator70.elementcombat.reaction.effect.ReactionEffects;
 import com.animator70.elementcombat.reaction.engine.ReactionEngine;
 
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * 超载反应模块：火 + 电。
@@ -48,19 +50,17 @@ public final class OverloadReaction {
     }
 
     /**
-     * 超载粒子：爆炸（改小）+ 火焰（加量）（服务端发包，原版粒子）。
+     * 超载粒子：发包给客户端渲染（爆炸 + 火焰）。
      */
     private static void spawnOverloadParticles(LivingEntity target) {
         if (!(target.level() instanceof ServerLevel serverLevel)) {
             return;
         }
 
-        double x = target.getX();
-        double y = target.getY() + target.getBbHeight() / 2.0D;
-        double z = target.getZ();
+        Vec3 pos = new Vec3(target.getX(), target.getY() + target.getBbHeight() / 2.0D, target.getZ());
 
-        serverLevel.sendParticles(ParticleTypes.EXPLOSION, x, y, z, 4, 0.3D, 0.3D, 0.3D, 0.1D);
-        serverLevel.sendParticles(ParticleTypes.FLAME, x, y, z, 14, 0.5D, 0.5D, 0.5D, 0.2D);
+        // 发送粒子包
+        ModNetwork.sendReactionEffect(serverLevel, pos, ReactionType.OVERLOAD);
     }
 
     /**
