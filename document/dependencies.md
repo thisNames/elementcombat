@@ -27,6 +27,8 @@
 | JEI | `jei` | 固定 | 15.56.0.205 | 无 | 测试联动 | `-Pjei` |
 | Configured | `configured` | 固定 | 2.2.3 | 无 | 测试联动 | `-Pcfg` |
 | Spark | `spark` | 固定 | 1.10.53 | 无 | 性能查看 | `-Pspark` |
+| Progressive Mechanics Library | `pml` | `pml_version` | 1.0.5b | 无 | 前置依赖 | 随 `fn` |
+| Forgotten Nunchakus | `fn` | `fn_version` | 1.0.5e | Progressive Mechanics Library | 代码联动 | `-Pfn` |
 
 > 联动层面：**代码联动**（有联动代码引用其 API，如 `tic3trigger` 引用 tconstruct）、**测试联动**（无代码引用，仅 dev 加载测试机制查看等）、**前置依赖**（某联动的前置，随其主模组开关连带加载，无独立开关）。
 

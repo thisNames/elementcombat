@@ -84,6 +84,14 @@ description='''${mod_description}'''
     ordering="AFTER"
     side="BOTH"
 
+# 被遗忘的双截棍（Forgotten-Nunchakus）可选联动
+[[dependencies.${mod_id}]]
+    modId="fn"
+    mandatory=false
+    versionRange="[${fn_version},)"
+    ordering="AFTER"
+    side="BOTH"
+
 # Features are specific properties of the game environment, that you may want to declare you require. This example declares
 # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't
 # stop your mod loading on the server for example.
