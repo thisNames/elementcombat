@@ -27,7 +27,7 @@
 | 19 | 冰火传说联动 | iaftrigger：mixin @Overwrite 覆盖龙武器默认元素特效 + 可选联动门控（defaultRequire:0） | `196e8ce` |
 | 20 | 酿造配方来源拆分 | effecttrigger 药水酿造：基础配方按「来源」拆 Default/Iaf 两文件 + 入口门控选来源（冰火传说龙血/龙心可选联动） | `892fe67` |
 | 21 | 反应特效网络化 | 反应特效粒子从「服务端 sendParticles」改为「服务端发坐标 + 客户端渲染」，扩散系数迁 client，对齐闪电链范式 | `f5872f3` |
-| 22 | iaf 拦截开关化 + 修复遗留隐患 | 龙武器默认特效拦截改为可配置（`trigger.iafTrigger` 3 开关）；修复阶段 19 的 interface mixin 抽象声明隐患（改 `extends`） | `-` |
+| 22 | iaf 拦截开关化 + 修复遗留隐患 | 龙武器默认特效拦截改为可配置（`trigger.iafTrigger` 3 开关）；修复阶段 19 的 interface mixin 抽象声明隐患（改 `extends`） | `f84f9f6` |
 
 ---
 
