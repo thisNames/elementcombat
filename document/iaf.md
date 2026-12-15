@@ -43,7 +43,7 @@
     - 末尾 `super.hurtEnemy` 保留耐久。
 
 3. 门控：
-    - 删 `IafMixinPlugin`，改用 `elementcombat.mixins.json` 的 `defaultRequire: 0`（Mixin 官方可选 target 机制）：
+    - 删 `IafMixinPlugin`，改用 `elementcombat-iaf.mixins.json` 的 `defaultRequire: 0`（Mixin 官方可选 target 机制）：
     - 未装冰火传说时 target 类缺失 → 静默跳过，mixin 类不加载（防 NoClassDefFoundError）。
     - 不碰 `ModList`，规避 mixin 阶段 `ModList.get()` 为 null 的时序 NPE。
 
@@ -98,7 +98,7 @@
 ## 六、Mixin 基建
 
 - 插件：`org.spongepowered.mixin` 0.7.+（buildscript classpath + plugins）+ `org.spongepowered:mixin:0.8.5:processor`（annotationProcessor）。
-- 配置：`elementcombat.mixins.json`（package + mixins 列表 + refmap + `defaultRequire: 0`）。
+- 配置：`elementcombat-iaf.mixins.json`（package = `...trigger.iaftrigger.mixin` + mixins 列表 + refmap + `defaultRequire: 0`）。
 - 注册：jar manifest `MixinConfigs` 属性（Forge 1.20.1 自动加载）。
 - run 配置已预留 `mixin.env.remapRefMap` / `refMapRemappingFile`（原为 Architectury 加）。
 
@@ -125,7 +125,7 @@
 
 ### 迁移项
 - 两个 mixin：`DragonSteelOverridesMixin` / `ItemAlchemySwordMixin`；
-- `elementcombat.mixins.json`（含 `defaultRequire: 0` 门控）；
+- `elementcombat-iaf.mixins.json`（含 `defaultRequire: 0` 门控）；
 - IAF 的 `compileOnly` 依赖 + `mods.toml` 弱依赖声明（移到 addon 的构建文件）；
 - 给 IAF 武器配元素攻击的 itemtrigger 数据包 JSON（可选，写在哪里都一样）
 - 与主模组的版本对应关系。

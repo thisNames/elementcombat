@@ -59,6 +59,7 @@
 ### 添加
 - 反应粒子扩散范围客户端配置
 - IceandFire: Dragons 拦截开关化 + 修复遗留隐患
+- 联动【Forgotten Nunchakus】：拦截龙双截棍默认元素特效
 
 ### 修改
 - 调整 reaction 内部架构，采用：服务端客户端分离模式；

@@ -134,3 +134,16 @@
 | `useVanillaFire` | 是否还原 IAF 火元素武器默认特效（点燃 + 击退） | `false` | — |
 | `useVanillaIce` | 是否还原 IAF 冰元素武器默认特效（冰冻 + 减速 + 击退） | `false` | — |
 | `useVanillaLightning` | 是否还原 IAF 雷元素武器默认特效（落雷 + 击退） | `false` | — |
+
+---
+
+## `[trigger.fnTrigger]` 被遗忘的双截棍拦截（触发兼容层）
+
+> 拦截被遗忘的双截棍（FN）龙双截棍默认特效；`false` = 拦截（由本模组元素攻击接管），`true` = 还原 FN 源特效。
+> Combo 连击逻辑与对龙克制伤害不受开关影响；雷对龙克制（+4）内联在闪电链里，随闪电链被迫整体拦截。
+
+| 配置项 | 说明 | 默认 | 范围 |
+|---|---|---|---|
+| `useVanillaFire` | 是否还原 FN 火元素双截棍默认特效 | `false` | — |
+| `useVanillaIce` | 是否还原 FN 冰元素双截棍默认特效 | `false` | — |
+| `useVanillaLightning` | 是否还原 FN 雷元素双截棍默认特效 | `false` | — |

@@ -1,0 +1,11 @@
+{
+    "ingredient": {
+        "item": "fn:firedragonbone_nunchakus"
+    },
+    "elements": [
+        {
+            "element": "fire",
+            "level": 1
+        }
+    ]
+}

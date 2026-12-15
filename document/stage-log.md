@@ -28,6 +28,7 @@
 | 20 | 酿造配方来源拆分 | effecttrigger 药水酿造：基础配方按「来源」拆 Default/Iaf 两文件 + 入口门控选来源（冰火传说龙血/龙心可选联动） | `892fe67` |
 | 21 | 反应特效网络化 | 反应特效粒子从「服务端 sendParticles」改为「服务端发坐标 + 客户端渲染」，扩散系数迁 client，对齐闪电链范式 | `f5872f3` |
 | 22 | iaf 拦截开关化 + 修复遗留隐患 | 龙武器默认特效拦截改为可配置（`trigger.iafTrigger` 3 开关）；修复阶段 19 的 interface mixin 抽象声明隐患（改 `extends`） | `f84f9f6` |
+| 23 | 双截棍联动 | fntrigger：mixin @Overwrite 覆盖龙双截棍默认元素特效 + 可选联动门控（defaultRequire:0） | `-` |
 
 ---
 
@@ -276,8 +277,8 @@
 **设计要点**：
 - iaftrigger 是「触发兼容层」：不实现 ITrigger、零触发逻辑，只做拦截；元素攻击触发由 itemtrigger 数据包（配武器 id）承担，两者运行时通过同一武器 id 碰头、代码零耦合；
 - 两套龙武器特效分两处：龙钢（`DragonSteelOverrides` 接口 default，5 工具 × 3 元素）+ 元素龙骨剑（`ItemAlchemySword`，3 把剑），故需两个 mixin 点；
-- mixin 基建：mixingradle 0.7 + annotationProcessor 0.8.5 + `elementcombat.mixins.json` + jar manifest `MixinConfigs`；
-- 门控：`elementcombat.mixins.json` 的 `defaultRequire: 0`（Mixin 官方可选 target 机制），未装冰火传说时 target 类缺失 → 静默跳过、mixin 类不加载（防 NoClassDefFoundError），不碰 `ModList` 规避 mixin 阶段 NPE；
+- mixin 基建：mixingradle 0.7 + annotationProcessor 0.8.5 + `elementcombat-iaf.mixins.json` + jar manifest `MixinConfigs`；
+- 门控：`elementcombat-iaf.mixins.json` 的 `defaultRequire: 0`（Mixin 官方可选 target 机制），未装冰火传说时 target 类缺失 → 静默跳过、mixin 类不加载（防 NoClassDefFoundError），不碰 `ModList` 规避 mixin 阶段 NPE；
 - `@Overwrite` 需带 `@author`/`@reason` Javadoc，否则编译告警；
 - 龙钢 super 耐久在 `ItemModXxx` 另一行天然保留；元素龙骨剑末尾 `super.hurtEnemy` 保留耐久；
 - 克制伤害保留：火对冰龙 +13.5、冰对火龙 +13.5、电对火龙/冰龙 +9.5（仍受 `IafConfig` 开关控制）。
@@ -320,7 +321,7 @@
 
 ---
 
-## iaf 拦截开关化 + 修复阶段 19 遗留隐患（最新阶段）
+## iaf 拦截开关化 + 修复阶段 19 遗留隐患
 
 **目标**：冰火传说龙武器默认特效拦截从「写死拦截」改为「可配置开关」，把取舍交给玩家；顺带修复阶段 19 遗留的 interface mixin 抽象声明隐患。
 
@@ -340,3 +341,23 @@
 - 本次新增 `isDragonsteelFire/Ice/Lightning` 抽象声明后，目标接口未 @Overwrite 的 `appendHoverText` 也调用它们 → 立即触发 `AbstractMethodError`（进存档构建搜索树时崩溃）。
 - 修复：接口改为 `extends DragonSteelOverrides<T>` 继承 default 方法，删除所有抽象声明；`getAttackDamage` 与 `isDragonsteelXxx` 两颗雷一并拆除。
 - 教训：interface mixin 引用目标接口 default 方法，必须用 `extends` 继承，不能用 abstract 声明（详见 `iaf.md` 第四节）。
+
+---
+
+## 双截棍联动（最新阶段）
+
+**目标**：联动被遗忘的双截棍（可选联动，装了才启用）——拦截龙双截棍默认元素特效，让 itemtrigger 数据包配置的元素攻击接管，避免特效重复。
+
+**结构**：
+- `fntrigger/FnIafCompat`：FN × IAF 交互门面，唯一 import IAF 类（预处理期隔离，防未装 IAF 时 mixin 预处理崩）。
+- `fntrigger/mixin/FireDragonBoneNunchakuMixin`：`@Overwrite` 覆盖火龙骨双截棍 `hurtEnemy`，保留 Combo + 对冰龙克制伤害，拦截点燃 / 击退。
+- `fntrigger/mixin/IceDragonBoneNunchakuMixin`：`@Overwrite` 覆盖冰龙骨双截棍 `hurtEnemy`，保留 Combo + 对火龙克制伤害，拦截冰冻 / 减速 / 击退。
+- `fntrigger/mixin/LightningDragonBoneNunchakuMixin`：`@Overwrite` 覆盖雷龙骨双截棍 `hurtEnemy`，保留 Combo，拦截闪电链 / 击退（`@Shadow` 还原 `applyChainLightning`）。
+- `elementcombat-fn.mixins.json`：fn 的 mixin 配置（`package = ...fntrigger.mixin`，`defaultRequire: 0`）。
+
+**设计要点**：
+- fntrigger 是「触发兼容层」：不实现 `ITrigger`、零触发逻辑，只拦截默认特效；元素攻击触发由 itemtrigger 数据包承担，与 `iaftrigger` 同构。
+- 只拦特效不拦伤害（对齐 IAF）：对龙克制伤害（火/冰 +8）保留在开关外；雷对龙克制（+4）因内联在 `applyChainLightning`（与链伤害耦合），随闪电链被迫整体拦截。
+- 雷闪电链用 `@Shadow(remap = false)` 还原调用（FN 自有方法），而非复制链式算法。
+- 三层门控：`defaultRequire: 0`（未装 FN 静默跳过）+ 门面隔离 `FnIafCompat`（mixin 预处理期，IAF 类引用不能直接进方法体）+ `ModList.isLoaded("iceandfire")`（运行期，克制 / 冰冻代码）。
+- mixin 配置拆分为 `elementcombat-fn.mixins.json`（`package` 精确到各自 mixin 子包，避免与普通类 `TriggerInit` 撞包，详见 technical_issues 四十八节）。

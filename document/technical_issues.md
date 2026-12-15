@@ -569,3 +569,27 @@ if (this.invulnerableTime > 10 && amount <= this.lastHurt) {
 判据：接口 default 方法要「引用」只能 `extends` 继承；抽象声明是「覆盖」不是「引用」。
 
 补充对照：class mixin 引用目标类的实例方法，用的是 `@Shadow`（影子方法，只作内部调用入口、不注入回目标类），与 interface mixin 的 `extends` 是两套机制——各自的「正确引用姿势」不同，不可混用。
+
+---
+
+## 四十八、关于 mixin `package` 命名空间的隔离（例：fntrigger 拆配置）
+
+Mixin 配置文件的 `package` 声明的是「mixin 命名空间」：该包（及子包）下的类由 Mixin 类加载器接管，**落在该命名空间内的非 mixin 类（普通类）会被直接拒绝加载**（`IllegalClassLoadError: ... is in a defined mixin package ... cannot be referenced directly`）。
+
+判据：mixin `package` 必须精确到「只含 mixin 类的专用子包」（如 `xxx.mixin`），**不能与任何普通类的包重叠**；多个联动各自独立一个 mixin 配置文件，`package` 各指向自己的 mixin 子包。
+
+以 elementcombat 为例：为让 iaftrigger / fntrigger 共用一个配置，曾把 `package` 上提到 `com.animator70.elementcombat.trigger`，恰好覆盖了普通类 `TriggerInit` 所在的包 → 启动即崩（`TriggerInit` 非 mixin 却落在命名空间内，被拒绝加载，并连带拖崩同环境的其他 mod 的 mixin transformer）。改回两个配置文件、`package` 各精确到 `...trigger.iaftrigger.mixin` / `...trigger.fntrigger.mixin` 后消除。
+
+---
+
+## 四十九、关于 mixin 方法体引用可选依赖类：预处理期解析 vs 运行时门控（例：fntrigger）
+
+Mixin 的**预处理阶段**（类转换时）会扫描 mixin 类方法体的类型引用并读取元数据（用于 refmap 重映射判断），这个时机**早于任何运行时逻辑**（含 `ModList.isLoaded` 门控）。
+
+因此：mixin 方法体**直接引用**「可能缺失」的类（可选依赖的类），当该类不在 classpath 时，预处理直接抛 `ClassMetadataNotFoundException`——运行时的 `ModList.isLoaded(...)` 门控**防不住**预处理期（它还没执行到）。
+
+判据：mixin 方法体里的引用必须是「始终存在的类」；对可选依赖类的引用必须隔离到一个**门面类**（唯一 import 可选依赖类的地方），mixin 只调门面，门面方法内部再引用可选依赖类——借助 JVM 惰性类加载，门面方法只在 `ModList.isLoaded` 通过后被调用，可选依赖类执行时才解析。
+
+以 fntrigger 为例：火 / 冰 mixin 方法体原先直接 `instanceof EntityIceDragon` / 调 `EntityDataProvider.getCapability`，未装 IAF（只装 FN）时启动即崩（`ClassMetadataNotFoundException: EntityDataProvider`）。抽出 `FnIafCompat` 门面（`hurtIceDragon` / `hurtFireDragon` / `applyFrozen` 收拢 IAF 类引用）后，mixin 方法体只引用门面 → 预处理可解析，未装 IAF 也能启动。
+
+> 与三十八节互补：三十八节讲「运行时类加载隔离」（JVM 惰性 + `ModList` 门控），本节讲「mixin 预处理期」的额外约束——mixin 类的方法体引用比普通类更严格，不能直接引用可选依赖类。

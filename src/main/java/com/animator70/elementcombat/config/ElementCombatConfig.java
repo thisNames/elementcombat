@@ -65,6 +65,11 @@ public class ElementCombatConfig {
     public static final ForgeConfigSpec.BooleanValue IAF_USE_VANILLA_ICE;
     public static final ForgeConfigSpec.BooleanValue IAF_USE_VANILLA_LIGHTNING;
 
+    // —— 被遗忘的双截棍拦截（触发兼容层）——
+    public static final ForgeConfigSpec.BooleanValue FN_USE_VANILLA_FIRE;
+    public static final ForgeConfigSpec.BooleanValue FN_USE_VANILLA_ICE;
+    public static final ForgeConfigSpec.BooleanValue FN_USE_VANILLA_LIGHTNING;
+
     // —— 元素药水酿造配方开关 ——
     public static final ForgeConfigSpec.BooleanValue FIRE_ATTACK_ENABLE;
     public static final ForgeConfigSpec.BooleanValue FIRE_ATTACK_LONG_ENABLE;
@@ -332,6 +337,24 @@ public class ElementCombatConfig {
 
         IAF_USE_VANILLA_LIGHTNING = builder
                 .comment("是否还原冰火传说（IAF）雷元素武器默认特效（落雷 + 击退）。false = 拦截，由本模组元素攻击接管（默认）；true = 还原 IAF 源特效。")
+                .define("useVanillaLightning", false);
+
+        builder.pop();
+
+        // 被遗忘的双截棍拦截（触发兼容层）
+        builder.push("fnTrigger");
+
+        FN_USE_VANILLA_FIRE = builder
+                .comment("是否还原被遗忘的双截棍（FN）火元素双截棍默认特效（点燃 + 击退 + 对冰龙克制）。false = 拦截，由本模组元素攻击接管（默认）；true = 还原 FN 源特效。")
+                .define("useVanillaFire", false);
+
+        FN_USE_VANILLA_ICE = builder
+                .comment("是否还原被遗忘的双截棍（FN）冰元素双截棍默认特效（冰冻 + 减速 + 击退 + 对火龙克制）。false = 拦截，由本模组元素攻击接管（默认）；true = 还原 FN 源特效。")
+                .define("useVanillaIce", false);
+
+        FN_USE_VANILLA_LIGHTNING = builder
+                .comment(
+                        "是否还原被遗忘的双截棍（FN）雷元素双截棍默认特效（落雷 + 闪电链 + 击退，闪电链含对龙克制）。false = 拦截，由本模组元素攻击接管（默认）；true = 还原 FN 源特效。")
                 .define("useVanillaLightning", false);
 
         builder.pop();
