@@ -27,6 +27,7 @@
 | 19 | 冰火传说联动 | iaftrigger：mixin @Overwrite 覆盖龙武器默认元素特效 + 可选联动门控（defaultRequire:0） | `196e8ce` |
 | 20 | 酿造配方来源拆分 | effecttrigger 药水酿造：基础配方按「来源」拆 Default/Iaf 两文件 + 入口门控选来源（冰火传说龙血/龙心可选联动） | `892fe67` |
 | 21 | 反应特效网络化 | 反应特效粒子从「服务端 sendParticles」改为「服务端发坐标 + 客户端渲染」，扩散系数迁 client，对齐闪电链范式 | `f5872f3` |
+| 22 | iaf 拦截开关化 + 修复遗留隐患 | 龙武器默认特效拦截改为可配置（`trigger.iafTrigger` 3 开关）；修复阶段 19 的 interface mixin 抽象声明隐患（改 `extends`） | `-` |
 
 ---
 
@@ -302,7 +303,7 @@
 
 ---
 
-## 反应特效网络化（最新阶段）
+## 反应特效网络化
 
 **目标**：反应特效粒子从「服务端 sendParticles」改为「服务端发坐标 + 客户端渲染」，让粒子扩散范围成为客户端个人可调配置。
 
@@ -316,3 +317,26 @@
 **设计要点**：
 - 客户端渲染器复现原版 sendParticles 的散布（位置 = 中心 + 高斯随机偏移），系数 1.0 时视觉零变化。
 - 配置迁移：扩散系数 `particleSpreadScale` 从 common 迁到 client；同步半径 `syncDistance` 新增于 common。
+
+---
+
+## iaf 拦截开关化 + 修复阶段 19 遗留隐患（最新阶段）
+
+**目标**：冰火传说龙武器默认特效拦截从「写死拦截」改为「可配置开关」，把取舍交给玩家；顺带修复阶段 19 遗留的 interface mixin 抽象声明隐患。
+
+**结构**：
+- `config/ElementCombatConfig`：`trigger.iafTrigger` 下 3 个开关 `useVanillaFire` / `useVanillaIce` / `useVanillaLightning`（默认 `false`）。
+- `iaftrigger/mixin/DragonSteelOverridesMixin`：还原龙钢三组源特效（点燃 / 冰冻+减速 / 落雷 + 击退），各用开关包裹；接口改为 `extends DragonSteelOverrides<T>`。
+- `iaftrigger/mixin/ItemAlchemySwordMixin`：还原元素龙骨剑三组源特效（冰多挖掘疲劳），各用开关包裹。
+
+**设计要点**：
+- 开关语义：`false` = 拦截（向后兼容现状）；`true` = 还原 IAF 源特效；默认 `false`。
+- 边界：开关只切「特效」，不切「伤害」——对龙克制伤害（+13.5 / +9.5）、银蚁螈额外伤害、耐久均不受开关影响，仍只受 IAF 自身 `IafConfig.dragonWeaponXxxAbility` 控制。
+- 命名对齐：值名 `useVanillaXxx` 对齐 `element.lightning.useVanillaLightning`；作用域 `iafTrigger` 对齐现有 `effectTrigger` / `itemTrigger` / `enchantTrigger` / `tic3Trigger`。
+- 架构取舍：特效还原代码直接写在两个 mixin 方法体内，不抽「还原类」（两处参数天然不同，YAGNI）。
+
+**修复遗留隐患（重点）**：
+- 阶段 19 的 `DragonSteelOverridesMixin` 用抽象方法声明（`float getAttackDamage(T item);`）来「引用」目标接口的 default 方法，是颗潜伏雷——Mixin 会把 default 方法覆盖成 abstract；只因 `getAttackDamage` 仅在被 @Overwrite 的 `hurtEnemy` 里调用（走 Mixin 软实现转发）而恰好未引爆。
+- 本次新增 `isDragonsteelFire/Ice/Lightning` 抽象声明后，目标接口未 @Overwrite 的 `appendHoverText` 也调用它们 → 立即触发 `AbstractMethodError`（进存档构建搜索树时崩溃）。
+- 修复：接口改为 `extends DragonSteelOverrides<T>` 继承 default 方法，删除所有抽象声明；`getAttackDamage` 与 `isDragonsteelXxx` 两颗雷一并拆除。
+- 教训：interface mixin 引用目标接口 default 方法，必须用 `extends` 继承，不能用 abstract 声明（详见 `iaf.md` 第四节）。

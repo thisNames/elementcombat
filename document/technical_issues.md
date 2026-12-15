@@ -557,3 +557,15 @@ if (this.invulnerableTime > 10 && amount <= this.lastHurt) {
 判据：等比缩放时两者等价；**非等比缩放**（如只缩 x/z、y 不变）时，归一化 UV 会沿拉伸方向拉长纹理，必须改用边长平铺，让 UV 跟随面的物理边长，格子才保持原比例。
 
 以冰块为例：加「宽度」配置（仅 x/z）后，归一化 UV 把 frosted_ice 纹理横向拉长；改按边长平铺后，裂纹格子恒为正方形、随缩放重复平铺而非变形。
+
+---
+
+## 四十七、关于接口 default 方法的引用姿势：extends 继承 vs abstract 声明（例：iaftrigger）
+
+在接口里，声明一个与 default 方法同签名的**抽象方法**，语义是「覆盖（override）该 default、把它重新声明为 abstract」，而不是「引用它」——这是接口语法的既定语义：抽象声明会顶替 default 实现，让接口的该成员退回「无实现」。因此「想调用目标接口的 default 方法」时，不能靠抽象声明去"引用"，只能靠 `extends` 继承来获得。
+
+以 iaftrigger 的 `DragonSteelOverridesMixin`（interface mixin）为例：当初用 `float getAttackDamage(T item);` 抽象声明"引用"目标接口的 default 方法，Mixin 把它合并进目标接口、覆盖了 default 实现；于是目标接口另一个未被 `@Overwrite` 的 default 方法 `appendHoverText` 调用 `isDragonsteelFire` 时，实现类未实现这个被改成 abstract 的方法，抛 `AbstractMethodError`（进存档构建物品搜索树时崩）。改用 `extends DragonSteelOverrides<T>` 继承 default 方法后消除。
+
+判据：接口 default 方法要「引用」只能 `extends` 继承；抽象声明是「覆盖」不是「引用」。
+
+补充对照：class mixin 引用目标类的实例方法，用的是 `@Shadow`（影子方法，只作内部调用入口、不注入回目标类），与 interface mixin 的 `extends` 是两套机制——各自的「正确引用姿势」不同，不可混用。

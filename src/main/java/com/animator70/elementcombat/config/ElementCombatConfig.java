@@ -60,6 +60,11 @@ public class ElementCombatConfig {
     public static final ForgeConfigSpec.BooleanValue TRIGGER_ENCHANT_ENABLED;
     public static final ForgeConfigSpec.BooleanValue TRIGGER_TIC3_ENABLED;
 
+    // —— 冰火传说拦截（触发兼容层）——
+    public static final ForgeConfigSpec.BooleanValue IAF_USE_VANILLA_FIRE;
+    public static final ForgeConfigSpec.BooleanValue IAF_USE_VANILLA_ICE;
+    public static final ForgeConfigSpec.BooleanValue IAF_USE_VANILLA_LIGHTNING;
+
     // —— 元素药水酿造配方开关 ——
     public static final ForgeConfigSpec.BooleanValue FIRE_ATTACK_ENABLE;
     public static final ForgeConfigSpec.BooleanValue FIRE_ATTACK_LONG_ENABLE;
@@ -311,6 +316,23 @@ public class ElementCombatConfig {
         TRIGGER_TIC3_ENABLED = builder
                 .comment("匠魂3 触发开关：攻击者主手匠魂工具持有对应元素攻击能力时触发元素攻击。true = 开启（默认）；false = 关闭。")
                 .define("enabled", true);
+
+        builder.pop();
+
+        // 冰火传说拦截（触发兼容层）
+        builder.push("iafTrigger");
+
+        IAF_USE_VANILLA_FIRE = builder
+                .comment("是否还原冰火传说（IAF）火元素武器默认特效（点燃 + 击退）。false = 拦截，由本模组元素攻击接管（默认）；true = 还原 IAF 源特效。")
+                .define("useVanillaFire", false);
+
+        IAF_USE_VANILLA_ICE = builder
+                .comment("是否还原冰火传说（IAF）冰元素武器默认特效（冰冻 + 减速 + 击退）。false = 拦截，由本模组元素攻击接管（默认）；true = 还原 IAF 源特效。")
+                .define("useVanillaIce", false);
+
+        IAF_USE_VANILLA_LIGHTNING = builder
+                .comment("是否还原冰火传说（IAF）雷元素武器默认特效（落雷 + 击退）。false = 拦截，由本模组元素攻击接管（默认）；true = 还原 IAF 源特效。")
+                .define("useVanillaLightning", false);
 
         builder.pop();
 

@@ -34,12 +34,12 @@
 
 1. `DragonSteelOverridesMixin`：
     - mixin 到接口 default `hurtEnemy`，`@Overwrite(remap = false)` 整体重写。
-    - 保留银 / 蚁螈额外伤害，删除三种龙钢特效（点燃 / 冰冻 / 落雷 / 击退）。
+    - 保留银 / 蚁螈额外伤害；三种龙钢特效（点燃 / 冰冻 / 落雷 / 击退）是否还原由开关控制（默认拦截）。
     - 耐久在 `ItemModXxx` 另一行，天然保留。
 
 2. `ItemAlchemySwordMixin`：
     - mixin 到 `hurtEnemy`，`@Overwrite` 整体重写。
-    - 保留对龙克制伤害，删除默认特效（点燃 / 冰冻 / 减速 / 落雷 / 击退）
+    - 保留对龙克制伤害；默认特效（点燃 / 冰冻 / 减速 / 落雷 / 击退）是否还原由开关控制（默认拦截）。
     - 末尾 `super.hurtEnemy` 保留耐久。
 
 3. 门控：
@@ -47,14 +47,20 @@
     - 未装冰火传说时 target 类缺失 → 静默跳过，mixin 类不加载（防 NoClassDefFoundError）。
     - 不碰 `ModList`，规避 mixin 阶段 `ModList.get()` 为 null 的时序 NPE。
 
+4. 特效还原开关：
+    - 配置 `trigger.iafTrigger.useVanillaFire / useVanillaIce / useVanillaLightning`（默认 `false`）。
+    - `false` = 拦截（现状，由本模组元素攻击接管）；`true` = 还原 IAF 源特效。
+    - 开关只切「特效」，不切「伤害」：对龙克制伤害、银蚁螈额外伤害、耐久均不受开关影响，仍只受 IAF 自身 `IafConfig.dragonWeaponXxxAbility` 控制。
+    - 与第 3 点「门控」正交：门控 = 加载期（`defaultRequire: 0`，决定装没装 IAF）；开关 = 运行期（`useVanillaXxx`，决定拦不拦）。
+
 ### 兼容性提示
 
-本模组通过 mixin 重写了冰火传说的 `DragonSteelOverrides.hurtEnemy` 与 `ItemAlchemySword.hurtEnemy` 两个方法，并剥离了龙武器的默认特效（点燃 / 冰冻 / 落雷 / 击退）。因此：
+本模组通过 mixin 重写了冰火传说的 `DragonSteelOverrides.hurtEnemy` 与 `ItemAlchemySword.hurtEnemy` 两个方法，并剥离了（可配置还原，但不解决兼容性问题）龙武器的默认特效（点燃 / 冰冻 / 落雷 / 击退）。因此：
 
 1. 其他**同样 `@Overwrite` 这两个方法**的模组（如 [spartanfireextras](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-spartan-weaponry-extras) 也 overwrite 相同方法）与本模组同装时，会因 overwrite 冲突崩溃；
 2. 其他**依赖冰火龙武器默认特效**的模组：
     - 其依赖该默认特效的逻辑会**静默失效**（检测不到特效、不触发）。
-    - **不会崩溃，也不影响冰火龙武器本身的伤害 / 耐久 / 克制**，仅默认特效被剥离并交由本模组元素攻击接管。
+    - **不会崩溃，也不影响冰火龙武器本身的伤害 / 耐久 / 克制**，默认仅剥离默认特效（可由 `trigger.iafTrigger` 开关还原）并交由本模组元素攻击接管。
     - 也就是说：只剥离默认攻击特效（且由我们接管）→ 武器伤害/耐久/克制全保留 → 不闪退不 NPE；
     - 只有「另一模组也 @Overwrite 同一方法」才会硬崩溃。
 
@@ -65,8 +71,8 @@
 ## 四、关键技术点
 
 1. **mixin 到 interface default 方法**：
-    - `DragonSteelOverridesMixin` 用 `interface ... <T extends TieredItem>`，
-    - 承载，`@Overwrite(remap = false)` 覆盖 default `hurtEnemy`。
+    - `DragonSteelOverridesMixin` 声明为 `interface DragonSteelOverridesMixin<T extends TieredItem> extends DragonSteelOverrides<T>`，通过 `extends` 继承目标接口的 default 方法（`getAttackDamage` / `isDragonsteelFire/Ice/Lightning`），在 `@Overwrite` 的 `hurtEnemy` 里直接调用。
+    - **坑**：不能用抽象方法声明（如 `boolean isDragonsteelFire(Tier tier);`）来「引用」目标接口的 default 方法——Mixin 会把它覆盖成 abstract，导致目标接口**其他未被 @Overwrite 的 default 方法**（如 `appendHoverText`）调用它时抛 `AbstractMethodError`（实现类未实现这个被改成 abstract 的方法）。必须用 `extends` 继承，而非抽象声明。
 
 2. **`remap = false`**：
     - `DragonSteelOverrides.hurtEnemy` 是冰火传说自有接口方法（签名含 `TieredItem`），
