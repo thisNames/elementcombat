@@ -438,6 +438,8 @@ ItemTriggerEntry 纯数据 record（含内部 ElementLevel），解析归 Parser
 
 判据：目标是「拦掉方法里一部分、保留另一部分」→ 用 `@Overwrite` 重写；`@Inject cancel` 只适合「整个方法都要拦」且不在乎被跳过内容。
 
+以 swiaftrigger 为例：SWIAF 的特效 trait `onHitEntity` 是 void 纯特效（点燃 / 冰冻 / 落雷）、克制在隔壁 DamageBonus trait 类，整个方法都要拦、无返回值语义、无要保留的逻辑，故用 `@Inject(cancellable = true)` HEAD cancel 一行拦截，方法体零第三方类引用（门控仅 `defaultRequire: 0`）。这是「整个方法都要拦」的正面例证。
+
 补充：`@Overwrite` 必须带 Javadoc `@author` + `@reason`，否则 Mixin 编译告警。
 
 ---
@@ -599,3 +601,16 @@ Mixin 的**预处理阶段**（类转换时）会扫描 mixin 类方法体的类
 以 fntrigger 为例：火 / 冰 mixin 方法体原先直接 `instanceof EntityIceDragon` / 调 `EntityDataProvider.getCapability`，未装 IAF（只装 FN）时启动即崩（`ClassMetadataNotFoundException: EntityDataProvider`）。抽出 `FnIafCompat` 门面（`hurtIceDragon` / `hurtFireDragon` / `applyFrozen` 收拢 IAF 类引用）后，mixin 方法体只引用门面 → 预处理可解析，未装 IAF 也能启动。
 
 > 与三十八节互补：三十八节讲「运行时类加载隔离」（JVM 惰性 + `ModList` 门控），本节讲「mixin 预处理期」的额外约束——mixin 类的方法体引用比普通类更严格，不能直接引用可选依赖类。
+
+---
+
+## 五十、关于目标架构的职责分离度决定集成 / 拦截成本（例：iaftrigger / fntrigger / swiaftrigger）
+
+拦截 / 集成一个第三方系统时，方案复杂度与成本**不由己方架构决定，而由目标系统的职责分离度决定**：
+
+- 目标职责分离清晰（每个行为各归其位、入口单一）→ 拦截点纯、方法体无混入逻辑，可用最简手段（如 `@Inject(cancellable)`）一行拦截，门控也最简。
+- 目标职责堆叠（多个行为耦合在同一方法）→ 无纯入口，被迫整体重写并手动保留其余逻辑，还可能被迫引用目标以外的第三方类（门控多层）。
+
+以 elementcombat 三次「拦截默认特效」联动为例：IAF 特效内联、克制 + 耐久混入 `hurtEnemy` → `@Overwrite` 精确保留；FN 特效 + Combo + 克制全堆 `hurtEnemy` → `@Overwrite` 保留 Combo + 门面隔离（三层门控）；SWIAF 特效 / 克制拆到不同 trait 类、`onHitEntity` 纯特效 → `@Inject(cancellable)` 一行（一层门控）。
+
+推论：联动前先评估目标的职责分离度，即可预估集成成本；架构越分离，集成越便宜。这也解释了「门控层数」的差异——target 与被引用类的依赖距离近（硬依赖）则一层，远则需门面 + 运行时门控（详见三十九 / 四十九节）。

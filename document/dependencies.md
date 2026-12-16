@@ -101,6 +101,7 @@ xxxlib_version: xxxlib_version, xxx_version: xxx_version,
 | 副手战斗（测试联动） | `gradlew.bat runc -Poffhand` |
 | 冰火传说（联动） | `gradlew.bat runc -Piaf` |
 | 被遗忘的双截棍（联动） | `gradlew.bat runc -Pfn` |
+| 斯巴达武器冰火传说（联动） | `gradlew.bat runc -Pswiaf` |
 | JEI（配方查看） | `gradlew.bat runc -Pjei` |
 | Configured（配置查看） | `gradlew.bat runc -Pcfg` |
 | Spark 火花（性能查看） | `gradlew.bat runc -Pspark` |

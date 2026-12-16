@@ -29,6 +29,7 @@
 | 21 | 反应特效网络化 | 反应特效粒子从「服务端 sendParticles」改为「服务端发坐标 + 客户端渲染」，扩散系数迁 client，对齐闪电链范式 | `f5872f3` |
 | 22 | iaf 拦截开关化 + 修复遗留隐患 | 龙武器默认特效拦截改为可配置（`trigger.iafTrigger` 3 开关）；修复阶段 19 的 interface mixin 抽象声明隐患（改 `extends`） | `f84f9f6` |
 | 23 | 双截棍联动 | fntrigger：mixin @Overwrite 覆盖龙双截棍默认元素特效 + 可选联动门控（defaultRequire:0） | `2f9a096` |
+| 24 | 斯巴达武器冰火传说联动 | swiaftrigger：mixin @Inject(cancellable) 拦截龙武器默认元素特效 trait + 可选联动门控（defaultRequire:0） | `-` |
 
 ---
 
@@ -344,7 +345,7 @@
 
 ---
 
-## 双截棍联动（最新阶段）
+## 双截棍联动
 
 **目标**：联动被遗忘的双截棍（可选联动，装了才启用）——拦截龙双截棍默认元素特效，让 itemtrigger 数据包配置的元素攻击接管，避免特效重复。
 
@@ -361,3 +362,23 @@
 - 雷闪电链用 `@Shadow(remap = false)` 还原调用（FN 自有方法），而非复制链式算法。
 - 三层门控：`defaultRequire: 0`（未装 FN 静默跳过）+ 门面隔离 `FnIafCompat`（mixin 预处理期，IAF 类引用不能直接进方法体）+ `ModList.isLoaded("iceandfire")`（运行期，克制 / 冰冻代码）。
 - mixin 配置拆分为 `elementcombat-fn.mixins.json`（`package` 精确到各自 mixin 子包，避免与普通类 `TriggerInit` 撞包，详见 technical_issues 四十八节）。
+
+---
+
+## 斯巴达武器冰火传说联动（最新阶段）
+
+**目标**：联动斯巴达的武器：冰火传说（SWIAF，可选联动，装了才启用）——拦截龙武器默认元素特效 trait，让 itemtrigger 数据包配置的元素攻击接管，避免特效重复。
+
+**结构**：
+- `swiaftrigger/mixin/FlamedTraitMixin`：`@Inject(cancellable)` 拦截火特效 trait（`FlamedTrait.onHitEntity`，点燃 + 击退）。
+- `swiaftrigger/mixin/IcedTraitMixin`：`@Inject(cancellable)` 拦截冰特效 trait（`IcedTrait.onHitEntity`，冰冻 + 减速）。
+- `swiaftrigger/mixin/ShockedTraitMixin`：`@Inject(cancellable)` 拦截雷特效 trait（`ShockedTrait.onHitEntity`，击退 + 落雷）。
+- `elementcombat-swiaf.mixins.json`：swiaf 的 mixin 配置（`package = ...swiaftrigger.mixin`，`defaultRequire: 0`）。
+
+**设计要点**：
+- swiaftrigger 是「触发兼容层」第三个成员（iaf / fn / swiaf）：不实现 `ITrigger`、零触发逻辑，只拦截默认特效；元素攻击触发由 itemtrigger 数据包承担。
+- **拦截方式选型：`@Inject(cancellable)` 而非 `@Overwrite`**——SWIAF 架构清晰，特效 trait 的 `onHitEntity` 是 void 纯特效（点燃 / 冰冻 / 落雷），克制在隔壁 DamageBonus trait 类；无返回值语义、无 Combo 混入，故 `HEAD` cancel 干净利落，无需复制特效逻辑。对照：IAF / FN 的 `hurtEnemy` 是 boolean（耐久语义）+ FN 混 Combo，才被迫 `@Overwrite`。
+- 特效所有入口收敛到 `onHitEntity` 一个点：近战（`hurtEnemy` 直接调）、远程（`onRangedHitEntity` 转调）、投掷（`releaseUsing` / `hurtEnemy` 遍历），故一个注入点覆盖 24 种武器类型。
+- 只拦特效不拦伤害：对龙克制 trait（FireDragon / IceDragon / NonArthropod DamageBonus）不碰；中毒 trait（蚁螈毒针）非本模组三元素，不拦。
+- 门控一层：`defaultRequire: 0`（未装 SWIAF 静默跳过）；`@Inject` 方法体只引用本模组配置 + CallbackInfo，零第三方特效类引用，无需 FN 的门面隔离 / ModList 门控。
+- `onHitEntity` 是 `IMeleeTraitCallback` 接口方法（第三方），`remap = false`。

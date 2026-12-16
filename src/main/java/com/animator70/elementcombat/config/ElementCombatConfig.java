@@ -70,6 +70,11 @@ public class ElementCombatConfig {
     public static final ForgeConfigSpec.BooleanValue FN_USE_VANILLA_ICE;
     public static final ForgeConfigSpec.BooleanValue FN_USE_VANILLA_LIGHTNING;
 
+    // —— 斯巴达的武器：冰火传说拦截（触发兼容层）——
+    public static final ForgeConfigSpec.BooleanValue SWIAF_USE_VANILLA_FIRE;
+    public static final ForgeConfigSpec.BooleanValue SWIAF_USE_VANILLA_ICE;
+    public static final ForgeConfigSpec.BooleanValue SWIAF_USE_VANILLA_LIGHTNING;
+
     // —— 元素药水酿造配方开关 ——
     public static final ForgeConfigSpec.BooleanValue FIRE_ATTACK_ENABLE;
     public static final ForgeConfigSpec.BooleanValue FIRE_ATTACK_LONG_ENABLE;
@@ -355,6 +360,23 @@ public class ElementCombatConfig {
         FN_USE_VANILLA_LIGHTNING = builder
                 .comment(
                         "是否还原被遗忘的双截棍（FN）雷元素双截棍默认特效（落雷 + 闪电链 + 击退，闪电链含对龙克制）。false = 拦截，由本模组元素攻击接管（默认）；true = 还原 FN 源特效。")
+                .define("useVanillaLightning", false);
+
+        builder.pop();
+
+        // 斯巴达的武器：冰火传说拦截（触发兼容层）
+        builder.push("swiafTrigger");
+
+        SWIAF_USE_VANILLA_FIRE = builder
+                .comment("是否还原斯巴达的武器：冰火传说（SWIAF）火元素武器默认特效（点燃 + 击退）。false = 拦截，由本模组元素攻击接管（默认）；true = 还原 SWIAF 源特效。")
+                .define("useVanillaFire", false);
+
+        SWIAF_USE_VANILLA_ICE = builder
+                .comment("是否还原斯巴达的武器：冰火传说（SWIAF）冰元素武器默认特效（冰冻 + 减速）。false = 拦截，由本模组元素攻击接管（默认）；true = 还原 SWIAF 源特效。")
+                .define("useVanillaIce", false);
+
+        SWIAF_USE_VANILLA_LIGHTNING = builder
+                .comment("是否还原斯巴达的武器：冰火传说（SWIAF）雷元素武器默认特效（击退 + 落雷）。false = 拦截，由本模组元素攻击接管（默认）；true = 还原 SWIAF 源特效。")
                 .define("useVanillaLightning", false);
 
         builder.pop();

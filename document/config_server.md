@@ -147,3 +147,16 @@
 | `useVanillaFire` | 是否还原 FN 火元素双截棍默认特效 | `false` | — |
 | `useVanillaIce` | 是否还原 FN 冰元素双截棍默认特效 | `false` | — |
 | `useVanillaLightning` | 是否还原 FN 雷元素双截棍默认特效 | `false` | — |
+
+---
+
+## `[trigger.swiafTrigger]` 斯巴达武器冰火传说拦截（触发兼容层）
+
+> 拦截斯巴达的武器：冰火传说（SWIAF）龙武器默认特效 trait；`false` = 拦截（由本模组元素攻击接管），`true` = 还原 SWIAF 源特效。
+> 只拦火 / 冰 / 雷特效 trait；中毒 trait 与对龙克制 trait 不拦。
+
+| 配置项 | 说明 | 默认 | 范围 |
+|---|---|---|---|
+| `useVanillaFire` | 是否还原 SWIAF 火元素武器默认特效（点燃 + 击退） | `false` | — |
+| `useVanillaIce` | 是否还原 SWIAF 冰元素武器默认特效（冰冻 + 减速） | `false` | — |
+| `useVanillaLightning` | 是否还原 SWIAF 雷元素武器默认特效（击退 + 落雷） | `false` | — |

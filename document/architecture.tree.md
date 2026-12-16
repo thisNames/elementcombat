@@ -141,12 +141,17 @@ src/main/java/com/animator70/elementcombat/
    │  └─ mixin/
    │     ├─ DragonSteelOverridesMixin.java  @Overwrite 覆盖龙钢默认特效（interface default，remap=false）
    │     └─ ItemAlchemySwordMixin.java      @Overwrite 覆盖元素龙骨剑默认特效（保留克制伤害，super 保耐久）
-   └─ fntrigger/                          双截棍拦截（业务，AN，可选联动，触发兼容层）
-      ├─ FnIafCompat.java                 FN × IAF 交互门面（唯一 import IAF 类，预处理期隔离）
+   ├─ fntrigger/                          双截棍拦截（业务，AN，可选联动，触发兼容层）
+   │  ├─ FnIafCompat.java                 FN × IAF 交互门面（唯一 import IAF 类，预处理期隔离）
+   │  └─ mixin/
+   │     ├─ FireDragonBoneNunchakuMixin.java      @Overwrite 覆盖火龙骨双截棍默认特效（保留 Combo）
+   │     ├─ IceDragonBoneNunchakuMixin.java       @Overwrite 覆盖冰龙骨双截棍默认特效（保留 Combo）
+   │     └─ LightningDragonBoneNunchakuMixin.java @Overwrite 覆盖雷龙骨双截棍默认特效（保留 Combo，@Shadow 还原闪电链）
+   └─ swiaftrigger/                       斯巴达武器冰火传说拦截（业务，AN，可选联动，触发兼容层）
       └─ mixin/
-         ├─ FireDragonBoneNunchakuMixin.java      @Overwrite 覆盖火龙骨双截棍默认特效（保留 Combo）
-         ├─ IceDragonBoneNunchakuMixin.java       @Overwrite 覆盖冰龙骨双截棍默认特效（保留 Combo）
-         └─ LightningDragonBoneNunchakuMixin.java @Overwrite 覆盖雷龙骨双截棍默认特效（保留 Combo，@Shadow 还原闪电链）
+         ├─ FlamedTraitMixin.java         @Inject(cancellable) 拦截火特效 trait（点燃 + 击退）
+         ├─ IcedTraitMixin.java           @Inject(cancellable) 拦截冰特效 trait（冰冻 + 减速）
+         └─ ShockedTraitMixin.java        @Inject(cancellable) 拦截雷特效 trait（击退 + 落雷）
 ```
 
 ---
