@@ -7,6 +7,6 @@
 - 【完成】添加附魔触发方式 `trigger.enchanttrigger`
 - 【完成】联动【匠魂 3】添加能力触发 `trigger.tic3trigger`
 - 【完成】联动【冰火传说】拦截武器默认落雷+数据包配置物品 `trigger.iaftrigger`
-- 【待办】联动【被遗忘的双截棍 Forgotten-Nunchakus】拦截武器默认特效+数据包配置物品 `trigger.fntrigger`
+- 【完成】联动【被遗忘的双截棍 Forgotten-Nunchakus】拦截武器默认特效+数据包配置物品 `trigger.fntrigger`
 - 【待办】联动【斯巴达的武器：冰火传说】拦截武器默认特效+数据包配置物品 `trigger.spartandfire`
 - 【待办】新增风元素

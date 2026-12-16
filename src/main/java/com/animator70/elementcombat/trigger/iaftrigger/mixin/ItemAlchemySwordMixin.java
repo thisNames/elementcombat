@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 
 /**
- * 拦截冰火传说「元素龙骨剑」的默认元素特效（点燃 / 冰冻 / 落雷）。
+ * 「龙骨剑」的默认元素特效（点燃 / 冰冻 / 落雷）。
  *
  * 元素龙骨剑（{@code dragonbone_sword_fire / ice / lightning}）不走
  * {@code DragonSteelOverrides} 接口，而是直接内联重写在 {@link ItemAlchemySword#hurtEnemy}，
@@ -45,8 +45,7 @@ public abstract class ItemAlchemySwordMixin extends SwordItem {
 
     /**
      * @author animator70
-     * @reason 拦截元素龙骨剑默认元素特效，特效是否还原由本模组 trigger.iafTrigger 开关控制；保留对龙克制伤害，末尾 super
-     *         保留耐久
+     * @reason 拦截元素龙骨剑默认元素特效；保留对龙克制伤害，末尾 super 保留耐久
      */
     @Overwrite
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
@@ -104,7 +103,6 @@ public abstract class ItemAlchemySwordMixin extends SwordItem {
             }
         }
 
-        // 末尾 super 保留耐久扣减
         return super.hurtEnemy(stack, target, attacker);
     }
 }

@@ -33,7 +33,8 @@
 以下联动均为可选，不装也不影响：
 
 - [Tinkers Construct 3](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct) — 匠魂近战武器能力赋予元素攻击
-- [Ice and Fire: Dragons](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons) — 龙血 / 龙钢近战武器自带元素攻击
+- [Ice and Fire: Dragons](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons) — 龙血 / 龙钢近战武器自带元素攻击（元素药水酿造采用龙材料）
+- [Forgotten Nunchakus](https://www.curseforge.com/minecraft/mc-mods/forgotten-nunchakus) — 龙双截棍自带元素攻击
 
 ## 配置
 

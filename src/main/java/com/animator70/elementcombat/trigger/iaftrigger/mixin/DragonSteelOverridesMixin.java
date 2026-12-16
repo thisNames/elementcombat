@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 
 /**
- * 拦截冰火传说「龙钢」武器的默认元素特效（点燃 / 冰冻 / 落雷）。
+ * 「龙钢」武器的默认元素特效（点燃 / 冰冻 / 落雷）。
  *
  * 龙钢特效集中在接口 {@link DragonSteelOverrides} 的 default 方法 {@code hurtEnemy}
  * 5 种工具（剑 / 斧 / 镐 / 锹 / 锄）× 3 元素共享这一处。
@@ -43,7 +43,7 @@ public interface DragonSteelOverridesMixin<T extends TieredItem> extends DragonS
 
     /**
      * @author animator70
-     * @reason 拦截龙钢默认元素特效（点燃/冰冻/落雷），特效是否还原由本模组 trigger.iafTrigger 开关控制；保留银/蚁螈额外伤害
+     * @reason 拦截龙钢默认元素特效（点燃/冰冻/落雷）；保留银/蚁螈额外伤害
      */
     @Overwrite(remap = false)
     default void hurtEnemy(T item, ItemStack stack, LivingEntity target, LivingEntity attacker) {

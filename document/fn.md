@@ -24,7 +24,7 @@
 |---|---|
 | 火龙双截棍 | 点燃 15s + 击退 + 对冰龙 +8（`onFire` 伤害源） |
 | 冰龙双截棍 | 冰冻 300t（IAF `setFrozen`）+ 减速 III 300t + 击退 + 对火龙 +8（`drown` 伤害源） |
-| 雷龙双截棍 | 闪电链（伤害 5/4/3/2/1 + 对龙 +4 + 减速）+ 击退 |
+| 雷龙双截棍 | 小闪电链（伤害 5/4/3/2/1 + 对龙 +4 + 减速）+ 击退 |
 
 - **Combo 连击逻辑**：`ComboValue` / `ComboTimer`（`CommonSidedEvents` + `FNEnchantments.COMBO` 附魔加成），是双截棍核心，必须保留。
 - **耐久**：FN 双截棍耐久在 `onLeftClickEntity` 消耗，**不在** `hurtEnemy`，故 `hurtEnemy` 返回 `false`。
@@ -158,5 +158,7 @@ FN 与 IAF 同为「可选联动」，但 FN 的 mixin target 是 FN 类、方�
 3. **但「纯特效」场景现有架构已覆盖**：数据包 + 配置一行不改就能达成，`hurtEnemy` 注入无独立价值。
 
 结论：mixin 只拦截默认特效，触发交给数据包 + 配置表达；平衡问题留给配置，而非写死进 mixin。
+
+---
 
 > 感觉到作者 fn 写得挺放飞的 haha
