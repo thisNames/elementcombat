@@ -10,6 +10,8 @@
 | 冰 | 减速冻结、扑灭火焰 |
 | 雷 | 连锁闪电，群体打击，命中后定身 |
 
+---
+
 ## 元素反应
 
 不同元素状态在同一个敌人身上相遇时，会引爆强力反应，造成额外伤害与粒子特效：
@@ -20,6 +22,8 @@
 | 冰 + 雷 | 超导 |
 | 火 + 雷 | 超载 |
 
+---
+
 ## 获得元素能力
 
 多种方式自由叠加、互不冲突：
@@ -28,13 +32,28 @@
 - 手持元素武器
 - 近战武器附魔
 
+---
+
 ## 联动模组
 
-以下联动均为可选，不装也不影响：
+以下联动均为可选：
 
-- [Tinkers Construct 3](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct) — 匠魂近战武器能力赋予元素攻击
-- [Ice and Fire: Dragons](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons) — 龙血 / 龙钢近战武器自带元素攻击（元素药水酿造采用龙材料）
-- [Forgotten Nunchakus](https://www.curseforge.com/minecraft/mc-mods/forgotten-nunchakus) — 龙双截棍自带元素攻击
+#### [Tinkers Construct 3](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct)
+- 匠魂近战武器能力赋予元素攻击
+- [了解更多：tic3.md](https://github.com/thisNames/elementcombat/blob/master/document/tic3.md)
+
+#### [Ice and Fire: Dragons](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons)
+- 龙血 / 龙钢近战武器自带元素攻击
+- 元素药水酿造采用龙材料
+- 拦截默认影响、特效
+- [了解更多：iaf.md](https://github.com/thisNames/elementcombat/blob/master/document/iaf.md)
+
+#### [Forgotten Nunchakus](https://www.curseforge.com/minecraft/mc-mods/forgotten-nunchakus)
+- 龙血双截棍自带元素攻击
+- 拦截默认影响、特效
+- [了解更多：fn.md](https://github.com/thisNames/elementcombat/blob/master/document/fn.md)
+
+---
 
 ## 配置
 

@@ -17,6 +17,9 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = ElementCombatConstants.MODID)
 public class TriggerDispatcher {
 
+    /**
+     * 无敌帧判定之后
+     */
     @SubscribeEvent
     public static void onLivingHurt(LivingHurtEvent event) {
         // 触发器总开关关闭时直接跳过

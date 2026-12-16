@@ -510,6 +510,12 @@ if (this.invulnerableTime > 10 && amount <= this.lastHurt) {
 
 因此多人同时攻击、或环境伤害（如着火燃烧）与攻击撞在同一 tick，都会抢同一个无敌帧，伤害可能会被吞。故独立 hurt 撞无敌帧并非本模组特有问题，而是原版固有规则。
 
+补充两个精确点：
+
+1. **无敌帧判定在 `LivingHurtEvent` 之前**：`hurt()` 在无敌帧判定处提前 `return false`，`LivingHurtEvent` 根本没机会触发，`setAmount` 也执行不了。所谓「事件被吞」，准确说是「事件前面的判定先 return 了，事件没进」——因此「叠加伤害挂 `LivingHurtEvent`」也受此前置约束：主攻击的 `hurt()` 被无敌帧拦下时，叠加伤害与反应一并停摆。
+
+2. **原版是「规则内放行」，第三方是「规则外硬清」**：判定里 `amount <= lastHurt` 意味着更强的伤害（`amount > lastHurt`）天然穿透无敌帧——这是原版处理连续攻击的「软绕过」，原版从不主动写 `invulnerableTime = 0`。第三方模组直接 `invulnerableTime = 0` 是「硬清」，绕过保护机制（破坏防秒杀、破坏他模依赖无敌帧的逻辑），属于危险操作。
+
 ---
 
 ## 四十四、关于配置的最小实现与「非破坏性默认」（例：chainExcludePassive）
