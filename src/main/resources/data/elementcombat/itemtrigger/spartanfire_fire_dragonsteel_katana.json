@@ -1,0 +1,11 @@
+{
+    "ingredient": {
+        "item": "spartanfire:fire_dragonsteel_katana"
+    },
+    "elements": [
+        {
+            "element": "fire",
+            "level": 2
+        }
+    ]
+}

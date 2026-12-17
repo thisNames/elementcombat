@@ -68,4 +68,4 @@
 
 ### 1.0.7（）
 ### 添加
-- 联动 Spartan Fire，拦截龙血 / 龙钢武器默认特效
+- 联动 Spartan Weaponry: Ice and Fire，拦截武器默认特效 + 数据包配置物品。

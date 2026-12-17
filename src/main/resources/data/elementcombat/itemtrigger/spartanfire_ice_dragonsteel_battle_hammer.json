@@ -1,0 +1,11 @@
+{
+    "ingredient": {
+        "item": "spartanfire:ice_dragonsteel_battle_hammer"
+    },
+    "elements": [
+        {
+            "element": "ice",
+            "level": 2
+        }
+    ]
+}

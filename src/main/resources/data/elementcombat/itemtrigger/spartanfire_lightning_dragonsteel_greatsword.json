@@ -1,0 +1,11 @@
+{
+    "ingredient": {
+        "item": "spartanfire:lightning_dragonsteel_greatsword"
+    },
+    "elements": [
+        {
+            "element": "lightning",
+            "level": 2
+        }
+    ]
+}

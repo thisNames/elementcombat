@@ -1,0 +1,11 @@
+{
+    "ingredient": {
+        "item": "spartanfire:lightning_dragon_bone_halberd"
+    },
+    "elements": [
+        {
+            "element": "lightning",
+            "level": 1
+        }
+    ]
+}

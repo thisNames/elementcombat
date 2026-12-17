@@ -1,0 +1,11 @@
+{
+    "ingredient": {
+        "item": "spartanfire:flamed_dragon_bone_flanged_mace"
+    },
+    "elements": [
+        {
+            "element": "fire",
+            "level": 1
+        }
+    ]
+}

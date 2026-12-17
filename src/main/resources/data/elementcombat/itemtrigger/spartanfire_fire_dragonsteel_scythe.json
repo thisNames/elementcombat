@@ -1,0 +1,11 @@
+{
+    "ingredient": {
+        "item": "spartanfire:fire_dragonsteel_scythe"
+    },
+    "elements": [
+        {
+            "element": "fire",
+            "level": 2
+        }
+    ]
+}

@@ -374,6 +374,7 @@
 - `swiaftrigger/mixin/IcedTraitMixin`：`@Inject(cancellable)` 拦截冰特效 trait（`IcedTrait.onHitEntity`，冰冻 + 减速）。
 - `swiaftrigger/mixin/ShockedTraitMixin`：`@Inject(cancellable)` 拦截雷特效 trait（`ShockedTrait.onHitEntity`，击退 + 落雷）。
 - `elementcombat-swiaf.mixins.json`：swiaf 的 mixin 配置（`package = ...swiaftrigger.mixin`，`defaultRequire: 0`）。
+- `data/elementcombat/itemtrigger/spartanfire_*.json`：144 个 itemtrigger 数据包（6 材料 × 24 类型，龙血骨 level1 + 龙钢 level2）。
 
 **设计要点**：
 - swiaftrigger 是「触发兼容层」第三个成员（iaf / fn / swiaf）：不实现 `ITrigger`、零触发逻辑，只拦截默认特效；元素攻击触发由 itemtrigger 数据包承担。
@@ -382,3 +383,4 @@
 - 只拦特效不拦伤害：对龙克制 trait（FireDragon / IceDragon / NonArthropod DamageBonus）不碰；中毒 trait（蚁螈毒针）非本模组三元素，不拦。
 - 门控一层：`defaultRequire: 0`（未装 SWIAF 静默跳过）；`@Inject` 方法体只引用本模组配置 + CallbackInfo，零第三方特效类引用，无需 FN 的门面隔离 / ModList 门控。
 - `onHitEntity` 是 `IMeleeTraitCallback` 接口方法（第三方），`remap = false`。
+- 数据包收敛：拦截是全局的（`onHitEntity` 统一入口，24 种类型特效全拦），故数据包也必须全局覆盖（144 个全配），避免远程 / 投掷武器「拦了特效却没接管」；文件全堆 itemtrigger 目录，命名 `spartanfire_<物品ID>.json`。

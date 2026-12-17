@@ -1,0 +1,11 @@
+{
+    "ingredient": {
+        "item": "spartanfire:fire_dragonsteel_heavy_crossbow"
+    },
+    "elements": [
+        {
+            "element": "fire",
+            "level": 2
+        }
+    ]
+}

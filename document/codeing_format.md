@@ -31,3 +31,12 @@ VSCode 配置：
 ```
 
 ---
+
+## 方法命名规范（方案）
+
+### 普通方法：小驼峰（camelCase）
+- 一律小驼峰，如 `applyChainLightning`。
+
+### Mixin 方法
+- `@Overwrite` / `@Shadow`：方法名**必须与目标方法一致**（如 `hurtEnemy`、`applyChainLightning`），无自定义空间。
+- `@Inject` / `@Redirect` 等自定义方法名：`<本模组ID（全写）>_<目标模组ID（可简写）>_<方法名>`，双重前缀防撞名，如 `elementcombat_swiaf_cancelFlamed`。

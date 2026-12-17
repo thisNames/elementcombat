@@ -1,0 +1,11 @@
+{
+    "ingredient": {
+        "item": "spartanfire:iced_dragon_bone_parrying_dagger"
+    },
+    "elements": [
+        {
+            "element": "ice",
+            "level": 1
+        }
+    ]
+}
