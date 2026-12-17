@@ -1,6 +1,6 @@
 # Element Combat 快速上手（Wiki）
 
-> 给接手的开发者的「传承」文档：用最短时间了解项目全貌、架构、规范，知道该读哪些文档、怎么快速接手（适用于新、老开发者）。
+> 给开发者的「传承」文档：用最短时间了解项目全貌、架构、规范，知道该读哪些文档、怎么快速上（接）手（适用于新、老开发者）。
 
 ---
 
@@ -73,6 +73,8 @@ element 内部按技术层（NA）拆（按需）：`combat/`、`effect/`、`cap
 | `iaf.md` | 【联动】冰火传说（[Ice and Fire: Dragons](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons)） 拦截默认特效 | 冰火传说联动 mixin 拦截调研 + 实现方案 + 兼容性说明 |
 | `fn.md` | 【联动】被遗忘的双截棍（[Forgotten Nunchakus](https://www.curseforge.com/minecraft/mc-mods/forgotten-nunchakus)） 拦截默认特效 | 双截棍联动 mixin 拦截调研 + 实现方案 + 兼容性说明 |
 | `swiaf.md` | 【联动】斯巴达的武器：冰火传说（[SWIAF](https://www.curseforge.com/minecraft/mc-mods/spartan-weaponry-ice-and-fire)）拦截默认特效 | 武器联动 mixin 拦截调研 + 实现方案 |
+| `ttf.md` | 【联动】暮色森林（[The Twilight Forest](https://www.curseforge.com/minecraft/mc-mods/the-twilight-forest)）| 纯数据包联动实现方案 |
+| `swttf.md` | 【联动】斯达巴的武器：暮色森林（[SWTTF](https://www.curseforge.com/minecraft/mc-mods/spartan-weaponry-twilight-forest)）| 纯数据包联动实现方案 |
 | `datapacks.md` | 数据包配置 | 本项目数据包配置格式说明 |
 
 ## 六、开发规范与代码风格
@@ -109,7 +111,7 @@ element 内部按技术层（NA）拆（按需）：`combat/`、`effect/`、`cap
 
 - **最后：重构前验证**：纯搬移类重构，用 `refactoring_framework_test.md` 清单核对行为一致性。
 
-## 七、如何快速接手
+## 七、如何快速上手
 
 1. 读本文档（全貌）。
 2. 读 `architecture.md`（架构）+ `stage-log.md`（当前阶段）。

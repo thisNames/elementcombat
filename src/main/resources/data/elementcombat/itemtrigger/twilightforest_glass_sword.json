@@ -1,0 +1,19 @@
+{
+    "ingredient": {
+        "item": "twilightforest:glass_sword"
+    },
+    "elements": [
+        {
+            "element": "fire",
+            "level": 3
+        },
+        {
+            "element": "ice",
+            "level": 3
+        },
+        {
+            "element": "lightning",
+            "level": 3
+        }
+    ]
+}

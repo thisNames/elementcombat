@@ -1,0 +1,11 @@
+{
+    "ingredient": {
+        "item": "spartantwilight:fiery_heavy_crossbow"
+    },
+    "elements": [
+        {
+            "element": "fire",
+            "level": 1
+        }
+    ]
+}

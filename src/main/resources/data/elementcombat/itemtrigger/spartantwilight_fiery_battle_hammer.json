@@ -1,0 +1,11 @@
+{
+    "ingredient": {
+        "item": "spartantwilight:fiery_battle_hammer"
+    },
+    "elements": [
+        {
+            "element": "fire",
+            "level": 1
+        }
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "ingredient": {
+        "item": "twilightforest:ice_sword"
+    },
+    "elements": [
+        {
+            "element": "ice",
+            "level": 1
+        }
+    ]
+}

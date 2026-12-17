@@ -15,23 +15,25 @@
 
 ## 二、依赖清单
 
-| 模组 | modId | 版本变量 | 当前版本 | 前置 | 联动层面 | 开关 |
+| 模组 | modId | 版本变量 | 当前版本 | 前置 | 联动层面 | 直接开关 |
 |---|---|---|---|---|---|---|
 | ALL | O(∩_∩)O | O(∩_∩)O | O(∩_∩)O | O(∩_∩)O | O(∩_∩)O | `-Pall` |
-| Mantle | `mantle` | `mantle_version` | 1.11.104 | 无 | 前置依赖 | 随 `tic3` |
+| Mantle | `mantle` | `mantle_version` | 1.11.104 | 无 | 前置依赖 | 无 |
 | Tinkers' Construct 3 | `tconstruct` | `tconstruct_version` | 3.11.2.166 | Mantle | 代码联动 | `-Ptic3` |
-| Architectury API | `architectury` | 固定 | 9.2.14-forge | 无 | 前置依赖 | 随 `offhand` |
+| Architectury API | `architectury` | 固定 | 9.2.14-forge | 无 | 前置依赖 | 无 |
 | Off-Hand Combat | `off-hand-combat` | 固定 | 2.0.0-forge | Architectury | 测试联动 | `-Poffhand` |
-| Citadel | `citadel` | `citadel_version` | 2.6.3 | 无 | 前置依赖 | 随 `iaf` |
+| Citadel | `citadel` | `citadel_version` | 2.6.3 | 无 | 前置依赖 | 无 |
 | Ice and Fire | `iceandfire` | `iceandfire_version` | 2.1.13-1.20.1 | Citadel | 代码联动 | `-Piaf` |
 | JEI | `jei` | 固定 | 15.56.0.205 | 无 | 测试联动 | `-Pjei` |
 | Configured | `configured` | 固定 | 2.2.3 | 无 | 测试联动 | `-Pcfg` |
 | Spark | `spark` | 固定 | 1.10.53 | 无 | 性能查看 | `-Pspark` |
-| Progressive Mechanics Library | `pml` | `pml_version` | 1.0.5b | 无 | 前置依赖 | 随 `fn` |
+| Progressive Mechanics Library | `pml` | `pml_version` | 1.0.5b | 无 | 前置依赖 | 无 |
 | Forgotten Nunchakus | `fn` | `fn_version` | 1.0.5e | Progressive Mechanics Library | 代码联动 | `-Pfn` |
-| Spartan Weaponry | `spartanweaponry` | `sw_version` | 3.2.1 | 无 | 前置依赖 | 随 `swiaf` |
-| Spartan Weaponry Addon Toolkit | `spartantoolkit` | `sw_addon_toolkit_version` | 1.20.1-1.6.1 | Spartan Weaponry | 前置依赖 | 随 `swiaf` |
+| Spartan Weaponry | `spartanweaponry` | `sw_version` | 3.2.1 | 无 | 前置依赖 | 无 |
+| Spartan Weaponry Addon Toolkit | `spartantoolkit` | `sw_addon_toolkit_version` | 1.20.1-1.6.1 | Spartan Weaponry | 前置依赖 | 无 |
 | Spartan Weaponry: Ice and Fire | `spartanfire` | `sw_iceandfire_version` | 2.1.0 | Ice and Fire, Spartan Weaponry Addon Toolkit | 代码联动 | `-Pswiaf` |
+| The Twilight Forest | `twilightforest` | `the_twilight_forest_version` | 4.3.2508 | 无 | 数据包联动 | `-Pttf`|
+| Spartan Weaponry: Twilight Forest | `spartantwilight` | `sw_the_twilight_forest_version` | 1.20.1-3.1.1 | The Twilight Forest, Spartan Weaponry Addon Toolkit | 数据包联动 | `-Pswttf` |
 
 > 联动层面：**代码联动**（有联动代码引用其 API，如 `tic3trigger` 引用 tconstruct）、**测试联动**（无代码引用，仅 dev 加载测试机制查看等）、**前置依赖**（某联动的前置，随其主模组开关连带加载，无独立开关）。
 
@@ -102,6 +104,8 @@ xxxlib_version: xxxlib_version, xxx_version: xxx_version,
 | 冰火传说（联动） | `gradlew.bat runc -Piaf` |
 | 被遗忘的双截棍（联动） | `gradlew.bat runc -Pfn` |
 | 斯巴达武器冰火传说（联动） | `gradlew.bat runc -Pswiaf` |
+| 暮色森林（数据包联动）| `gradlew.bat runc -Pttf` |
+| 斯巴达的武器：暮色森林（数据包联动）| `gradlew.bat runc -Pswttf` |
 | JEI（配方查看） | `gradlew.bat runc -Pjei` |
 | Configured（配置查看） | `gradlew.bat runc -Pcfg` |
 | Spark 火花（性能查看） | `gradlew.bat runc -Pspark` |

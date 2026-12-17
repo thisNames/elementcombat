@@ -1,0 +1,11 @@
+{
+    "ingredient": {
+        "item": "twilightforest:ice_bow"
+    },
+    "elements": [
+        {
+            "element": "ice",
+            "level": 1
+        }
+    ]
+}

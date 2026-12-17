@@ -1,0 +1,11 @@
+{
+    "ingredient": {
+        "item": "spartantwilight:fiery_boomerang"
+    },
+    "elements": [
+        {
+            "element": "fire",
+            "level": 1
+        }
+    ]
+}

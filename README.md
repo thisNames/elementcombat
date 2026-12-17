@@ -58,6 +58,14 @@
 - 拦截默认影响、特效
 - [了解更多：swiaf.md](https://github.com/thisNames/elementcombat/blob/master/document/swiaf.md)
 
+### [The Twilight Forest](https://www.curseforge.com/minecraft/mc-mods/the-twilight-forest)
+- 炽铁剑、炽铁镐、寒冰剑、寒冰弓、玻璃剑自带元素攻击
+- [了解更多：ttf.md](https://github.com/thisNames/elementcombat/blob/master/document/ttf.md)
+
+### [Spartan Weaponry: Twilight Forest](https://www.curseforge.com/minecraft/mc-mods/spartan-weaponry-twilight-forest)
+- 炽铁材料武器自带元素攻击
+- [swttf.md](https://github.com/thisNames/elementcombat/blob/master/document/swttf.md)
+
 ---
 
 ## 配置

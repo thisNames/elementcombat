@@ -1,0 +1,11 @@
+{
+    "ingredient": {
+        "item": "twilightforest:fiery_pickaxe"
+    },
+    "elements": [
+        {
+            "element": "fire",
+            "level": 1
+        }
+    ]
+}

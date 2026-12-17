@@ -1,5 +1,11 @@
 {
     "type": "tconstruct:modifier",
+    "conditions": [
+        {
+            "type": "forge:mod_loaded",
+            "modid": "tconstruct"
+        }
+    ],
     "inputs": [
         {
             "item": "tconstruct:cinderslime_ingot"

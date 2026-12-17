@@ -124,3 +124,27 @@ ModifierUtil.getModifierLevel(ItemStack stack, ModifierId id) // → int
 4. 伤害统一走 `TriggerDispatcher.setAmount`，与 effect / item / enchant 三种触发方式共用同一套伤害结算语义。
 
 ---
+
+## 五、数据包门控（配方 conditions）
+
+**问题**：3 个元素 modifier 的升级配方（`fire_attack` / `ice_attack` / `lightning_attack`，见第二章「配方 JSON」）用了匠魂配方类型 `tconstruct:modifier`。没装匠魂时该配方类型不存在，`RecipeManager` 解析失败报 `Parsing error`——无害但污染日志，且配方在客户端 + 集成服务器各加载一遍、共报两次。
+
+**原因**：代码层已有门控（`TriggerInit` 用 `ModList.isLoaded("tconstruct")`），但数据包配方漏了门控，没装匠魂时仍会去解析这些配方。
+
+**方案**：配方顶层加 Forge 的 `conditions` 条件门控，没装匠魂时静默跳过：
+
+```json
+{
+    "type": "tconstruct:modifier",
+    "conditions": [
+        {
+            "type": "forge:mod_loaded",
+            "modid": "tconstruct"
+        }
+    ],
+    "inputs": [...
+    ]
+}
+```
+
+**结论**：可选联动的数据包（recipe 等引用了可选依赖 type 的 JSON）必须也加 `conditions` 门控。Java 门控（`ModList.isLoaded`）+ 数据包门控（`forge:mod_loaded` conditions）要同时做，缺一不可。
