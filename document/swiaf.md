@@ -346,6 +346,8 @@ SWIAF 架构清晰，特效 / 克制分离，全部是 `BetterWeaponTrait.onHitE
 | 龙霆骨血战锤 | `spartanfire_lightning_dragon_bone_warhammer.json` | `spartanfire:lightning_dragon_bone_warhammer` | lightning | 1 |
 | 龙霆钢战锤 | `spartanfire_lightning_dragonsteel_warhammer.json` | `spartanfire:lightning_dragonsteel_warhammer` | lightning | 2 |
 
+> 武器材料和类型咋这么多啊啊啊啊啊！(╯‵□′)╯︵┻━┻(╯‵□′)╯︵┻━┻(╯‵□′)╯︵┻━┻
+> ┳━┳ ノ( ゜-゜ノ) ┳━┳ ノ( ゜-゜ノ) ┳━┳ ノ( ゜-゜ノ)
 
 ## 八、未来规划（暂不实施）
 
