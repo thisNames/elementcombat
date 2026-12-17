@@ -29,7 +29,7 @@
 | 21 | 反应特效网络化 | 反应特效粒子从「服务端 sendParticles」改为「服务端发坐标 + 客户端渲染」，扩散系数迁 client，对齐闪电链范式 | `f5872f3` |
 | 22 | iaf 拦截开关化 + 修复遗留隐患 | 龙武器默认特效拦截改为可配置（`trigger.iafTrigger` 3 开关）；修复阶段 19 的 interface mixin 抽象声明隐患（改 `extends`） | `f84f9f6` |
 | 23 | 双截棍联动 | fntrigger：mixin @Overwrite 覆盖龙双截棍默认元素特效 + 可选联动门控（defaultRequire:0） | `2f9a096` |
-| 24 | 斯巴达武器冰火传说联动 | swiaftrigger：mixin @Inject(cancellable) 拦截龙武器默认元素特效 trait + 可选联动门控（defaultRequire:0） | `-` |
+| 24 | 斯巴达武器冰火传说联动 | swiaftrigger：mixin @Inject(cancellable) 拦截龙武器默认元素特效 trait + 可选联动门控（defaultRequire:0） | `930c330` |
 
 ---
 
