@@ -66,8 +66,8 @@
 
 ---
 
-### 1.0.7（）
+## 1.0.7（26.12.18）
 ### 添加
 - 联动 Spartan Weaponry: Ice and Fire：拦截武器默认特效 + 数据包配置物品。
 - 联动 The Twilight Forest：数据包配置物品（炽铁剑、炽铁镐、寒冰剑、寒冰弓、玻璃剑）。
-- 联动 Spartan Weaponry: Twilight Forest：数据包配置物品。
+- 联动 Spartan Weaponry: Twilight Forest：数据包配置物品（炽铁材料）。

@@ -64,7 +64,7 @@
 
 ### [Spartan Weaponry: Twilight Forest](https://www.curseforge.com/minecraft/mc-mods/spartan-weaponry-twilight-forest)
 - 炽铁材料武器自带元素攻击
-- [swttf.md](https://github.com/thisNames/elementcombat/blob/master/document/swttf.md)
+- [了解更多：swttf.md](https://github.com/thisNames/elementcombat/blob/master/document/swttf.md)
 
 ---
 
