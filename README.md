@@ -75,3 +75,7 @@
 - 数据包配置：[datapacks.md](https://github.com/thisNames/elementcombat/blob/master/document/datapacks.md)
 - 服务端配置：[config_server.md](https://github.com/thisNames/elementcombat/blob/master/document/config_server.md)
 - 客户端配置：[config_client.md](https://github.com/thisNames/elementcombat/blob/master/document/config_client.md)
+
+## 发布
+- [CurseForge](https://www.curseforge.com/minecraft/mc-mods/element-combat)
+- [Modrinth](https://modrinth.com/mod/element-combat)

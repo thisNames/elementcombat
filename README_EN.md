@@ -75,3 +75,7 @@ Values, durations, particle effects, and more can all be tweaked to your liking:
 - Datapack config: [datapacks.md](https://github.com/thisNames/elementcombat/blob/master/document/datapacks.md)
 - Server config: [config_server.md](https://github.com/thisNames/elementcombat/blob/master/document/config_server.md)
 - Client config: [config_client.md](https://github.com/thisNames/elementcombat/blob/master/document/config_client.md)
+
+## Publish
+- [CurseForge](https://www.curseforge.com/minecraft/mc-mods/element-combat)
+- [Modrinth](https://modrinth.com/mod/element-combat)
