@@ -71,3 +71,9 @@
 - 联动 Spartan Weaponry: Ice and Fire：拦截武器默认特效 + 数据包配置物品。
 - 联动 The Twilight Forest：数据包配置物品（炽铁剑、炽铁镐、寒冰剑、寒冰弓、玻璃剑）。
 - 联动 Spartan Weaponry: Twilight Forest：数据包配置物品（炽铁材料）。
+
+---
+
+## 1.0.8（）
+### 修复
+- 修复：闪电链触发冷却（cooldown）下限由 0 tick 上调为 4 tick（200ms），避免设为 0 时链式伤害在同一 tick 内反复链到附近目标，造成无限伤害循环导致游戏崩溃。

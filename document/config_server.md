@@ -32,11 +32,11 @@
 | `centerDamage` | 中心目标伤害 | `5.0` | `0.0 ~ 100.0` |
 | `chainDamageBase` | 链式基础伤害 | `4.0` | `0.0 ~ 100.0` |
 | `chainDamageDecay` | 链式伤害逐级递减比例 | `0.125` | `0.0 ~ 1.0` |
-| `cooldown` | 触发冷却（tick） | `10` | `0 ~ 200` |
+| `cooldown` | 闪电链触发冷却（tick），平衡 AOE 频率。下限 4（=200ms）为硬边界（设置过低会反复链到附近目标，造成无限伤害循环） | `10` | `4 ~ 200` |
 | `syncDistance` | 粒子同步半径（格） | `64.0` | `8.0 ~ 256.0` |
 | `useVanillaLightning` | 是否使用原版雷击（`false`=魔法电） | `false` | — |
 | `magicCreeperConversion` | 魔法电是否把苦力怕转闪电苦力怕 | `true` | — |
-| `chainKillCredit` | 魔法电模式下链式伤害是否归属攻击者（拉仇恨 + 算玩家击杀，掉经验/玩家击杀掉落物） | `true` | — |
+| `chainKillCredit` | 魔法电模式下链式伤害是否归属攻击者（`true`=拉仇恨+算击杀+掉经验/掉落，默认；`false`=无） | `true` | — |
 | `immobilize` | 感电是否定身（`true` = 定身；`false` = 仅作反应标记，此时击退才生效） | `true` | — |
 | `knockbackBase` | 闪电链击退基础强度（中心 + 链式统一，方向远离攻击者，`0` = 不击退；需 `immobilize = false` 生效） | `0.0` | `0.0 ~ 10.0` |
 | `chainExcludePassive` | 闪电链是否排除被动生物（`false` = 链到所有生物；`true` = 只链到敌对与中立，即 `Enemy` 或 `NeutralMob`） | `false` | — |

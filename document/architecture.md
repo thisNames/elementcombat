@@ -168,6 +168,7 @@ Element Combat 架构（树）说明：`architecture.tree`
 - **冷却按元素分**：雷整体冷却（`LightningCooldown`），火 / 冰无冷却。判据 = 冷却看「是否需平衡 / 是否溢出」，不看「是否额外伤害」：
   - 雷的 AOE（中心 + 链式 + 反应）整体偏强，整体冷却是对强 AOE 的平衡；拆成「只冷却链式」会造出「半次雷击」（中心触发反应却无链式特效），故不拆；
   - 火 / 冰的「影响」是状态刷新（点燃 / 减速 / 标记），重复施加仅刷新、无溢出，故不冷却。
+- **冷却下限是 cooldown 的本职边界**：链式伤害的 `hurt` 会同步触发 `LivingHurtEvent`，`chainKillCredit=true`（且 `useVanillaLightning=false`）时 `getEntity()` 为攻击者、会再次进入雷 `onHit` 构成同 tick 重入；下限 `4`（=200ms）是「防非法值」的边界，`cooldown=0` 这类值会被排除，避免栈溢出（见 `technical_issues.md` 五十一节）。
 - 冷却职责留在 `onHit` 编排层（见决策 9），不下移 combat helper（见 `technical_issues.md` 第六节）。
 
 ### 15. 闪电链目标类型过滤：chainExcludePassive（排除被动生物）

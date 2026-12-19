@@ -161,8 +161,8 @@ public class ElementCombatConfig {
                 .defineInRange("chainDamageDecay", 0.125D, 0.0D, 1.0D);
 
         LIGHTNING_COOLDOWN = builder
-                .comment("闪电链触发的冷却时间（tick）。防止手速过快时闪电链频繁叠加。")
-                .defineInRange("cooldown", 10, 0, 200);
+                .comment("闪电链触发冷却（tick），平衡 AOE 频率。下限 4（=200ms）为硬边界：设置过低时闪电链可能反复链到附近目标，造成无限伤害循环。")
+                .defineInRange("cooldown", 10, 4, 200);
 
         LIGHTNING_SYNC_DISTANCE = builder
                 .comment("闪电链粒子效果的同步半径（格）：只向该范围内玩家发送粒子包。建议不小于闪电链搜索半径。")
@@ -177,7 +177,7 @@ public class ElementCombatConfig {
                 .define("magicCreeperConversion", true);
 
         LIGHTNING_CHAIN_KILL_CREDIT = builder
-                .comment("魔法电模式下，链式伤害是否归属攻击者（拉仇恨 + 算玩家击杀，掉经验/玩家击杀掉落物）。true = 归属（默认）；false = 不归属（不拉仇恨，也不算玩家击杀）。")
+                .comment("魔法电模式下，链式伤害是否归属攻击者（true = 拉仇恨 + 算玩家击杀 + 掉经验/掉落，默认；false = 无）。")
                 .define("chainKillCredit", true);
 
         LIGHTNING_IMMOBILIZE = builder

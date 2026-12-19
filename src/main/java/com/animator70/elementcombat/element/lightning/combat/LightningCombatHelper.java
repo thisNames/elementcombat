@@ -139,7 +139,8 @@ public final class LightningCombatHelper {
         if (ElementCombatConfig.LIGHTNING_USE_VANILLA.get()) {
             entity.hurt(level.damageSources().lightningBolt(), totalDamage);
         } else {
-            // 链式伤害击杀归属：true=归属玩家（拉仇恨 + 掉经验/掉落物），false=不归属（不拉仇恨）
+            // 链式伤害击杀归属：true=归属玩家（拉仇恨+掉经验/掉落），false=不归属。
+            // owner 非空时 getEntity() 为攻击者，链式目标会连带触发元素攻击（同 tick 重入由 cooldown 边界下限挡住）。
             Entity owner = ElementCombatConfig.LIGHTNING_CHAIN_KILL_CREDIT.get() ? attacker : null;
 
             entity.hurt(level.damageSources().indirectMagic(attacker, owner), totalDamage);
