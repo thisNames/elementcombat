@@ -5,6 +5,7 @@ import com.animator70.elementcombat.config.ElementCombatConfig;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -35,6 +36,10 @@ public class TriggerDispatcher {
         }
         // 客户端不处理
         if (attacker.level().isClientSide) {
+            return;
+        }
+        // 仅玩家触发（playerOnly）：元素攻击为玩家专属技能时，非玩家直接短路
+        if (ElementCombatConfig.TRIGGER_PLAYER_ONLY.get() && !(attacker instanceof Player)) {
             return;
         }
 

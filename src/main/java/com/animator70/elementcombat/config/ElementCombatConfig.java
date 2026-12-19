@@ -55,6 +55,7 @@ public class ElementCombatConfig {
 
     // —— 触发器 ——
     public static final ForgeConfigSpec.BooleanValue TRIGGER_ENABLED;
+    public static final ForgeConfigSpec.BooleanValue TRIGGER_PLAYER_ONLY;
     public static final ForgeConfigSpec.BooleanValue TRIGGER_EFFECT_ENABLED;
     public static final ForgeConfigSpec.BooleanValue TRIGGER_ITEM_ENABLED;
     public static final ForgeConfigSpec.BooleanValue TRIGGER_ENCHANT_ENABLED;
@@ -261,6 +262,10 @@ public class ElementCombatConfig {
         TRIGGER_ENABLED = builder
                 .comment("触发器总开关。true = 开启（默认）；false = 关闭（所有触发方式均不生效）。")
                 .define("enabled", true);
+
+        TRIGGER_PLAYER_ONLY = builder
+                .comment("是否仅玩家可触发元素攻击。false = 所有活体实体均可触发（默认）；true = 仅玩家触发（元素攻击为玩家专属技能）。")
+                .define("playerOnly", false);
 
         // 效果触发
         builder.push("effectTrigger");
